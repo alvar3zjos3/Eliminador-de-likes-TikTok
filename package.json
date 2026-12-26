@@ -1,0 +1,23 @@
+{
+  "name": "eliminador-de-likes-tiktok",
+  "version": "2.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "test:browser": "node --test tests/browser.js",
+    "build": "node tools/build.js",
+    "format:check": "prettier --check .",
+    "test:firefox": "node --test tests/firefox.js",
+    "test:webkit": "node --test tests/webkit.js"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "playwright": "1.66.1",
+    "prettier": "3.10.3"
+  }
+}

@@ -1,78 +1,236 @@
 {
-  "appTitle": { "message": "Penghapus like TikTok" },
-  "step1": {
-    "message": "Masuk ke TikTok, atur opsi di bawah ini, lalu klik Mulai."
+  "lang": {
+    "message": "id"
   },
-  "step2": {
-    "message": "Langkah 2: Kembali ke sini dan klik tombol di bawah untuk memulai proses."
+  "appTitle": {
+    "message": "Hapus suka TikTok"
   },
-  "startButton": { "message": "Mulai Menghapus Likes" },
-  "list1": { "message": "Ekstensi akan membuka profil TikTok Anda" },
-  "list2": { "message": "Masuk ke tab \"Disukai\"" },
-  "list3": { "message": "Buka setiap video yang disukai" },
-  "list4": { "message": "Hapus like dan lanjut ke berikutnya" },
-  "list5": { "message": "Ulangi sampai semua likes dihapus" },
-  "note": {
-    "message": "Gunakan interval untuk menghindari batas. Anda dapat menjeda, melanjutkan, dan mengunduh laporan dari panel di dalam halaman."
+  "description": {
+    "message": "Hapus semua suka secara otomatis atau pilih video. Tersedia filter dan laporan CSV atau JSON."
   },
-  "tip": {
-    "message": "Segarkan profil TikTok Anda setelah selesai untuk memastikan hasilnya."
+  "login": {
+    "message": "Masuk"
   },
-  "linkReposts": { "message": "Hapus Semua Repost" },
-  "linkFavorite": { "message": "Hapus Semua Favorit" },
-  "linkGitHub": { "message": "GitHub" },
-  "notLoggedIn": { "message": "Masuk ke TikTok terlebih dahulu." },
-  "signInTiktok": { "message": "Masuk ke TikTok" },
-  "configTitle": { "message": "Pengaturan" },
-  "useKeywords": {
-    "message": "Filter berdasarkan kata kunci; hapus centang untuk menghapus semua"
+  "title": {
+    "message": "Suka kamu"
   },
-  "intervalMode": { "message": "Interval (detik)" },
-  "intervalRange": { "message": "Min. - Maks." },
-  "intervalRangeBetween": { "message": "Antara minimum dan maksimum detik" },
-  "intervalSet": { "message": "Nilai tetap" },
-  "seconds": { "message": "detik" },
-  "reportFormat": { "message": "Format laporan" },
-  "keywordsPlaceholder": { "message": "mis. cat, memecoin" },
-  "intervalSetPlaceholder": { "message": "1, 3, 5" },
-  "pagePauseLabel": { "message": "Jeda antar halaman (detik)" },
-  "panelTitle": { "message": "TikTok Likes Remover" },
-  "statusPreparing": { "message": "Mempersiapkan..." },
-  "statusPaused": { "message": "Dijeda" },
-  "statusResuming": { "message": "Melanjutkan..." },
-  "btnPause": { "message": "Jeda" },
-  "btnResume": { "message": "Lanjutkan" },
-  "btnDownloadReport": { "message": "Unduh laporan" },
-  "statusWaiting": { "message": "Mengidentifikasi akun Anda..." },
-  "statusListing": { "message": "Memuat likes..." },
-  "statusPageRemoving": {
-    "message": "Halaman $1$: menghapus $2$ dari $3$ item...",
-    "placeholders": {
-      "1": { "content": "$1" },
-      "2": { "content": "$2" },
-      "3": { "content": "$3" }
-    }
+  "hint": {
+    "message": "Tinjau video dan pilih suka yang ingin dihapus."
   },
-  "statusDone": { "message": "Selesai! Semua likes telah diproses." },
-  "statusNone": { "message": "Tidak ada likes ditemukan." },
-  "statusErrorNoAccount": {
-    "message": "Tidak dapat mengidentifikasi akun Anda. Muat ulang TikTok dan coba lagi."
+  "scope": {
+    "message": "Mode penghapusan"
   },
-  "statusErrorRedirectedForyou": {
-    "message": "Anda diarahkan ke 'Untuk Anda' karena belum login. Masuk ke TikTok, buka ekstensi, dan klik Mulai lagi."
+  "all": {
+    "message": "Semua"
   },
-  "statusErrorRemove": {
-    "message": "Gagal menghapus $1$.",
-    "placeholders": { "1": { "content": "$1" } }
+  "filter": {
+    "message": "Filter kata kunci"
   },
-  "panelClose": { "message": "Tutup" },
-  "statsPages": { "message": "Halaman" },
-  "statsRemoved": { "message": "Dihapus" },
-  "statsListed": { "message": "Terdaftar" },
-  "statsFailed": { "message": "Gagal" },
-  "statusStoppedFailures": {
-    "message": "Dihentikan: $1$ kegagalan berturut-turut. Unduh laporan untuk melihat yang gagal.",
-    "placeholders": { "1": { "content": "$1" } }
+  "keywordHint": {
+    "message": "Pisahkan dengan koma"
   },
-  "statusBetweenPages": { "message": "Jeda sebelum halaman berikutnya..." }
+  "sample": {
+    "message": "wisata, musik"
+  },
+  "settings": {
+    "message": "Jeda dan laporan"
+  },
+  "interval": {
+    "message": "Interval"
+  },
+  "range": {
+    "message": "Rentang"
+  },
+  "fixed": {
+    "message": "Tetap"
+  },
+  "values": {
+    "message": "Detik (1–10)"
+  },
+  "pagePause": {
+    "message": "Jeda halaman (dtk)"
+  },
+  "format": {
+    "message": "Laporan"
+  },
+  "review": {
+    "message": "Tinjau suka"
+  },
+  "safe": {
+    "message": "Perlu konfirmasi sebelum menghapus."
+  },
+  "invalidSettings": {
+    "message": "Interval 1–10 dtk berurutan. Jeda 0–120 dtk."
+  },
+  "invalidFilter": {
+    "message": "Masukkan minimal satu kata."
+  },
+  "unavailable": {
+    "message": "Tidak bisa memulai"
+  },
+  "selectAll": {
+    "message": "Pilih semua"
+  },
+  "prev": {
+    "message": "Sebelumnya"
+  },
+  "next": {
+    "message": "Berikutnya"
+  },
+  "selected": {
+    "message": "Pilihan"
+  },
+  "listed": {
+    "message": "Video ditinjau"
+  },
+  "pages": {
+    "message": "Halaman dibaca"
+  },
+  "removed": {
+    "message": "Dihapus"
+  },
+  "failed": {
+    "message": "Belum dikonfirmasi"
+  },
+  "continue": {
+    "message": "Lanjutkan"
+  },
+  "pause": {
+    "message": "Jeda"
+  },
+  "stop": {
+    "message": "Hentikan"
+  },
+  "question": {
+    "message": "Hapus suka ini?"
+  },
+  "warning": {
+    "message": "Video tetap ada di TikTok. Ekstensi tidak dapat membatalkan tindakan ini."
+  },
+  "back": {
+    "message": "Kembali ke daftar"
+  },
+  "remove": {
+    "message": "Hapus suka"
+  },
+  "video": {
+    "message": "Buka video"
+  },
+  "cancel": {
+    "message": "Batal"
+  },
+  "likes": {
+    "message": "suka"
+  },
+  "stopping": {
+    "message": "Menghentikan…"
+  },
+  "pending": {
+    "message": "Biarkan kedua tab terbuka. Permintaan aktif masih bisa selesai setelah dijeda atau dihentikan."
+  },
+  "download": {
+    "message": "Unduh laporan"
+  },
+  "listing": {
+    "message": "Meninjau video…"
+  },
+  "none": {
+    "message": "Tidak ada hasil"
+  },
+  "selection": {
+    "message": "Tinjau pilihan"
+  },
+  "selectHint": {
+    "message": "Hapus centang pada video yang ingin tetap disukai."
+  },
+  "running": {
+    "message": "Menghapus suka…"
+  },
+  "paused": {
+    "message": "Dijeda"
+  },
+  "resume": {
+    "message": "Lanjutkan"
+  },
+  "finished": {
+    "message": "Selesai"
+  },
+  "reload": {
+    "message": "Muat ulang profil TikTok untuk memeriksa hasil."
+  },
+  "expired": {
+    "message": "Sesi kedaluwarsa"
+  },
+  "busy": {
+    "message": "Sesi lain aktif"
+  },
+  "opening": {
+    "message": "Membuka profil…"
+  },
+  "keep": {
+    "message": "Biarkan tab ini dan TikTok terbuka."
+  },
+  "stopped": {
+    "message": "Dihentikan"
+  },
+  "network": {
+    "message": "Gagal terhubung ke TikTok"
+  },
+  "rateLimited": {
+    "message": "TikTok membatasi permintaan"
+  },
+  "sessionChanged": {
+    "message": "Profil berubah atau ditutup"
+  },
+  "invalidData": {
+    "message": "Respons TikTok tidak valid"
+  },
+  "incomplete": {
+    "message": "Daftar tidak lengkap"
+  },
+  "loginRequired": {
+    "message": "Periksa sesi TikTok"
+  },
+  "timeout": {
+    "message": "Waktu tunggu habis"
+  },
+  "check": {
+    "message": "Periksa video terakhir sebelum mencoba lagi. Tidak ada perubahan lain."
+  },
+  "restart": {
+    "message": "Buka lagi ekstensi nanti."
+  },
+  "auto": {
+    "message": "Otomatis"
+  },
+  "manual": {
+    "message": "Manual"
+  },
+  "autoHint": {
+    "message": "Hapus semua suka dengan satu konfirmasi."
+  },
+  "autoFilter": {
+    "message": "Hapus suka yang sesuai filter saja."
+  },
+  "removeAll": {
+    "message": "Hapus semua suka"
+  },
+  "removeMatches": {
+    "message": "Hapus hasil filter"
+  },
+  "autoQuestion": {
+    "message": "Hapus semua suka?"
+  },
+  "filteredQuestion": {
+    "message": "Hapus suka yang cocok?"
+  },
+  "autoNotice": {
+    "message": "Setelah konfirmasi, semua halaman diperiksa dan suka dihapus otomatis. Kamu bisa menjeda atau menghentikannya."
+  },
+  "processing": {
+    "message": "Progres"
+  },
+  "confirmed": {
+    "message": "Dihapus"
+  }
 }

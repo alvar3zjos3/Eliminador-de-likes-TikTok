@@ -1,78 +1,236 @@
 {
-  "appTitle": { "message": "Removedor de curtidas do TikTok" },
-  "step1": {
-    "message": "Faça login no TikTok, configure as opções abaixo e clique em Iniciar."
+  "lang": {
+    "message": "pt-BR"
   },
-  "step2": {
-    "message": "Passo 2: Volte aqui e clique no botão abaixo para iniciar o processo."
+  "appTitle": {
+    "message": "Remover curtidas do TikTok"
   },
-  "startButton": { "message": "Iniciar Remoção de Curtidas" },
-  "list1": { "message": "A extensão abrirá seu perfil do TikTok" },
-  "list2": { "message": "Entrará na aba de \"Curtidos\"" },
-  "list3": { "message": "Abrirá cada vídeo curtido" },
-  "list4": { "message": "Removerá a curtida e passará para o próximo" },
-  "list5": { "message": "Repetirá até que todas as curtidas sejam removidas" },
-  "note": {
-    "message": "Use intervalos para evitar limites. Você pode pausar, continuar e baixar o relatório pelo painel dentro da página."
+  "description": {
+    "message": "Remova todas as curtidas do TikTok automaticamente ou escolha os vídeos. Inclui filtros e relatórios CSV e JSON."
   },
-  "tip": {
-    "message": "Atualize seu perfil do TikTok ao terminar para confirmar o resultado."
+  "login": {
+    "message": "Entrar"
   },
-  "linkReposts": { "message": "Remover Todos os Reposts" },
-  "linkFavorite": { "message": "Remover Todos os Favoritos" },
-  "linkGitHub": { "message": "GitHub" },
-  "notLoggedIn": { "message": "Faça login no TikTok primeiro." },
-  "signInTiktok": { "message": "Fazer login no TikTok" },
-  "configTitle": { "message": "Configurações" },
-  "useKeywords": {
-    "message": "Filtrar por palavras-chave; desmarque para remover todos"
+  "title": {
+    "message": "Suas curtidas"
   },
-  "intervalMode": { "message": "Intervalo (seg)" },
-  "intervalRange": { "message": "Mín. - Máx." },
-  "intervalRangeBetween": { "message": "Entre o mínimo e o máximo de segundos" },
-  "intervalSet": { "message": "Valores fixos" },
-  "seconds": { "message": "s" },
-  "reportFormat": { "message": "Formato do relatório" },
-  "keywordsPlaceholder": { "message": "ex: cat, memecoin" },
-  "intervalSetPlaceholder": { "message": "1, 3, 5" },
-  "pagePauseLabel": { "message": "Pausa entre páginas (s)" },
-  "panelTitle": { "message": "TikTok Likes Remover" },
-  "statusPreparing": { "message": "Preparando..." },
-  "statusPaused": { "message": "Pausado" },
-  "statusResuming": { "message": "Continuando..." },
-  "btnPause": { "message": "Pausar" },
-  "btnResume": { "message": "Continuar" },
-  "btnDownloadReport": { "message": "Baixar relatório" },
-  "statusWaiting": { "message": "Identificando sua conta..." },
-  "statusListing": { "message": "Listando curtidas..." },
-  "statusPageRemoving": {
-    "message": "Página $1$: removendo $2$ de $3$ itens...",
-    "placeholders": {
-      "1": { "content": "$1" },
-      "2": { "content": "$2" },
-      "3": { "content": "$3" }
-    }
+  "hint": {
+    "message": "Confira os vídeos e escolha quais curtidas remover."
   },
-  "statusDone": { "message": "Concluído! Todas as curtidas foram processadas." },
-  "statusNone": { "message": "Nenhuma curtida encontrada." },
-  "statusErrorNoAccount": {
-    "message": "Não foi possível identificar sua conta. Recarregue o TikTok e tente de novo."
+  "scope": {
+    "message": "Modo de remoção"
   },
-  "statusErrorRedirectedForyou": {
-    "message": "Você foi redirecionado ao 'Para você' porque não está logado. Faça login, abra a extensão e clique em Iniciar de novo."
+  "all": {
+    "message": "Todos"
   },
-  "statusErrorRemove": {
-    "message": "Erro ao remover $1$.",
-    "placeholders": { "1": { "content": "$1" } }
+  "filter": {
+    "message": "Filtrar por palavras"
   },
-  "panelClose": { "message": "Fechar" },
-  "statsPages": { "message": "Páginas" },
-  "statsRemoved": { "message": "Removidos" },
-  "statsListed": { "message": "Listados" },
-  "statsFailed": { "message": "Falhas" },
-  "statusStoppedFailures": {
-    "message": "Parado: $1$ falhas seguidas. Baixe o relatório para ver quais falharam.",
-    "placeholders": { "1": { "content": "$1" } }
+  "keywordHint": {
+    "message": "Separe as palavras por vírgulas"
   },
-  "statusBetweenPages": { "message": "Pausa antes da próxima página..." }
+  "sample": {
+    "message": "viagens, música"
+  },
+  "settings": {
+    "message": "Tempos e relatório"
+  },
+  "interval": {
+    "message": "Intervalo"
+  },
+  "range": {
+    "message": "Faixa"
+  },
+  "fixed": {
+    "message": "Valores fixos"
+  },
+  "values": {
+    "message": "Segundos (1–10)"
+  },
+  "pagePause": {
+    "message": "Entre páginas (s)"
+  },
+  "format": {
+    "message": "Relatório"
+  },
+  "review": {
+    "message": "Revisar curtidas"
+  },
+  "safe": {
+    "message": "Nada é removido sem sua confirmação."
+  },
+  "invalidSettings": {
+    "message": "Intervalo de 1 a 10 s em ordem e pausa de 0 a 120 s."
+  },
+  "invalidFilter": {
+    "message": "Digite pelo menos uma palavra."
+  },
+  "unavailable": {
+    "message": "Não foi possível iniciar"
+  },
+  "selectAll": {
+    "message": "Selecionar tudo"
+  },
+  "prev": {
+    "message": "Anterior"
+  },
+  "next": {
+    "message": "Próxima"
+  },
+  "selected": {
+    "message": "Seleção"
+  },
+  "listed": {
+    "message": "Vídeos revisados"
+  },
+  "pages": {
+    "message": "Páginas lidas"
+  },
+  "removed": {
+    "message": "Curtidas removidas"
+  },
+  "failed": {
+    "message": "Sem confirmação"
+  },
+  "continue": {
+    "message": "Continuar"
+  },
+  "pause": {
+    "message": "Pausar"
+  },
+  "stop": {
+    "message": "Parar"
+  },
+  "question": {
+    "message": "Remover essas curtidas?"
+  },
+  "warning": {
+    "message": "Os vídeos ficam no TikTok. A extensão não pode desfazer a ação."
+  },
+  "back": {
+    "message": "Voltar à lista"
+  },
+  "remove": {
+    "message": "Remover curtidas"
+  },
+  "video": {
+    "message": "Abrir vídeo"
+  },
+  "cancel": {
+    "message": "Cancelar"
+  },
+  "likes": {
+    "message": "curtidas"
+  },
+  "stopping": {
+    "message": "Parando…"
+  },
+  "pending": {
+    "message": "Mantenha as duas abas abertas. A solicitação em curso pode terminar mesmo após pausar ou parar."
+  },
+  "download": {
+    "message": "Baixar relatório"
+  },
+  "listing": {
+    "message": "Revisando vídeos…"
+  },
+  "none": {
+    "message": "Nenhum resultado"
+  },
+  "selection": {
+    "message": "Confira a seleção"
+  },
+  "selectHint": {
+    "message": "Desmarque os vídeos que deseja manter nas curtidas."
+  },
+  "running": {
+    "message": "Removendo curtidas…"
+  },
+  "paused": {
+    "message": "Em pausa"
+  },
+  "resume": {
+    "message": "Retomar"
+  },
+  "finished": {
+    "message": "Processo concluído"
+  },
+  "reload": {
+    "message": "Atualize o perfil do TikTok para conferir."
+  },
+  "expired": {
+    "message": "Revisão expirada"
+  },
+  "busy": {
+    "message": "Já há uma revisão ativa"
+  },
+  "opening": {
+    "message": "Abrindo perfil…"
+  },
+  "keep": {
+    "message": "Mantenha esta aba e o TikTok abertos."
+  },
+  "stopped": {
+    "message": "Processo interrompido"
+  },
+  "network": {
+    "message": "Falha de conexão com o TikTok"
+  },
+  "rateLimited": {
+    "message": "TikTok limitou as solicitações"
+  },
+  "sessionChanged": {
+    "message": "Perfil alterado ou fechado"
+  },
+  "invalidData": {
+    "message": "Resposta não confirmada"
+  },
+  "incomplete": {
+    "message": "Lista incompleta"
+  },
+  "loginRequired": {
+    "message": "Verifique a sessão no TikTok"
+  },
+  "timeout": {
+    "message": "Tempo de resposta esgotado"
+  },
+  "check": {
+    "message": "Confira o último vídeo antes de tentar novamente. Não haverá mais alterações."
+  },
+  "restart": {
+    "message": "Abra a extensão novamente mais tarde."
+  },
+  "auto": {
+    "message": "Automático"
+  },
+  "manual": {
+    "message": "Manual"
+  },
+  "autoHint": {
+    "message": "Remova todas as curtidas com uma confirmação."
+  },
+  "autoFilter": {
+    "message": "Remova apenas as curtidas que passam pelo filtro."
+  },
+  "removeAll": {
+    "message": "Remover todas as curtidas"
+  },
+  "removeMatches": {
+    "message": "Remover correspondências"
+  },
+  "autoQuestion": {
+    "message": "Remover todas as curtidas?"
+  },
+  "filteredQuestion": {
+    "message": "Remover as curtidas filtradas?"
+  },
+  "autoNotice": {
+    "message": "Após a confirmação, todas as páginas serão lidas e as curtidas removidas automaticamente. Você pode pausar ou parar."
+  },
+  "processing": {
+    "message": "Progresso"
+  },
+  "confirmed": {
+    "message": "Removida"
+  }
 }
