@@ -1,64 +1,29 @@
 # Política de privacidad
 
-## Resumen
+Esta extensión funciona en Chrome de escritorio. Al iniciar un proceso abre tu perfil de TikTok y una pestaña de control de la propia extensión. No incluye publicidad, analítica, telemetría ni un servidor del desarrollador.
 
-Eliminador de videos con me gusta de tiktok es una extensión de Chrome diseñada para ayudar a los usuarios a eliminar automáticamente todos los videos con Me gusta de su perfil de TikTok. Nos comprometemos a proteger tu privacidad y a garantizar que nunca se recopilen, almacenen ni compartan datos personales.
+## Datos que utiliza
 
----
+- **Cuenta y sesión.** Para mostrar la cuenta, la extensión lee su nombre de usuario y su identificador desde la página de TikTok. Usa el token de protección de solicitudes de la sesión cuando está disponible. Si falta, puede leer el valor de protección CSRF que la página expone en sus cookies. El navegador adjunta las credenciales de la sesión a las solicitudes del mismo origen. La extensión no solicita tu contraseña ni el permiso de Chrome para gestionar cookies.
+- **Actividad.** TikTok recibe las consultas de la lista y las solicitudes para retirar los Me gusta. La extensión procesa en memoria el identificador de cada vídeo, su descripción, el nombre público del autor y un enlace al vídeo cuando se puede construir de forma segura.
+- **Filtro.** Las palabras se comparan localmente con las descripciones. Se transfieren a la pestaña de control mediante el almacenamiento temporal de la extensión y se borran de él al recoger la solicitud. Si la pestaña no llega a abrirse, el encargo caduca en un minuto y los datos temporales pendientes desaparecen como máximo al finalizar la sesión de Chrome.
 
-## Qué datos recopilamos
+## Conservación y control
 
-**No recopilamos ni transmitimos ningún dato personal.**
-Toda la lógica de la extensión se ejecuta completamente en tu navegador y no se envía ninguna información a servidores externos.
+La configuración local conserva los intervalos, la pausa entre páginas, el formato de descarga y si el filtro está activo. Al abrir la nueva versión se descartan las palabras que pudieran quedar guardadas por la anterior. Al desinstalar la extensión, Chrome elimina sus preferencias.
 
-En concreto:
-- No recopilamos tus credenciales de TikTok.
-- No accedemos a tu contenido de TikTok más allá de lo necesario para automatizar la eliminación de Me gusta.
-- No rastreamos tu actividad ni tu comportamiento de navegación.
+El panel mantiene la lista y los resultados en memoria. Al cerrarlo o recargarlo se pierde la información de ese proceso. Detenerlo impide nuevas operaciones. Una solicitud en curso puede llegar a completarse.
 
----
+Un informe solo se guarda si pulsas **Descargar informe**. Puede revelar tus intereses, nombres de usuario y enlaces. El archivo queda en tu dispositivo hasta que lo elimines. Los datos no incluyen cookies ni tokens de sesión. El CSV protege las celdas que podrían interpretarse como fórmulas. El JSON conserva el texto original.
 
-## Cómo funciona la extensión
+## Permisos
 
-La extensión realiza las siguientes acciones, completamente dentro de tu navegador:
+| Permiso                    | Finalidad                                                                                                        |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `storage`                  | Guardar las preferencias en este navegador y transferir el encargo temporal a la pestaña de control.             |
+| `scripting`                | Leer el contexto del perfil abierto al iniciar el proceso y ejecutar las solicitudes desde el documento elegido. |
+| `https://www.tiktok.com/*` | Limitar el acceso de la extensión a la web de TikTok.                                                            |
 
-- Abre [tiktok.com](https://www.tiktok.com) en una nueva pestaña del navegador.
-- En tu perfil de TikTok, usa las mismas APIs web autenticadas que usa el sitio para:
-  - Listar tus videos con Me gusta.
-  - Enviar solicitudes para quitar cada Me gusta seleccionado.
-- Permite filtrar opcionalmente por palabras clave.
-- Muestra un panel dentro de la página con estado en vivo, pausa/reanudar y un informe descargable en JSON o CSV.
+La extensión no instala un script permanente en todas las pestañas de TikTok. Los enlaces a GitHub y a los vídeos se abren al pulsarlos. Chrome y los sitios que visites pueden conservar su propio historial de navegación y descargas.
 
-Todas las solicitudes se realizan **directamente desde tu navegador hacia TikTok** usando tu sesión actual.
-No se envía ningún dato a ningún servidor controlado por esta extensión ni por su desarrollador.
-
----
-
-## Servicios de terceros
-
-Esta extensión no usa analítica de terceros, scripts de rastreo ni APIs externas.
-
----
-
-## Explicación de permisos
-
-La extensión usa los siguientes permisos de Chrome:
-
-- `host_permissions` (`https://*.tiktok.com/*`): necesario para ejecutarse solo en páginas de TikTok.
-- `scripting`: necesario para inyectar y ejecutar el script de contenido y para ejecutar la solicitud de quitar Me gusta en el contexto de la página.
-- `tabs`: se usa para abrir tu perfil de TikTok en una nueva pestaña y comunicarse con esa pestaña.
-- `cookies`: se usa solo en el popup para comprobar si has iniciado sesión en TikTok.
-- `storage`: se usa para guardar tu configuración local en el navegador.
-
-Estos permisos son los mínimos necesarios para que la extensión cumpla su función.
-Nunca se usan para recopilar analíticas, rastrearte en otros sitios ni enviar datos a servicios externos.
-
----
-
-## Contacto
-
-Si tienes dudas o preocupaciones sobre la privacidad, puedes contactar con:
-
-**Desarrollador:** Jose Alvarez
-
-**GitHub:** https://github.com/alvar3zjos3
+[Repositorio del proyecto](https://github.com/alvar3zjos3/Eliminador-de-likes-TikTok)

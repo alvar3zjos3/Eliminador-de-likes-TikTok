@@ -1,109 +1,77 @@
-# Eliminador de todos los videos con me gusta de TikTok
+# Eliminador de Me gusta de TikTok
 
-Elimina automáticamente todos los videos a los que has dado me gusta en TikTok con una sola acción.
+Extensión de Chrome para **quitar automáticamente todos tus Me gusta**. Confirma la cuenta una vez y deja que la extensión recorra las páginas y procese cada vídeo. También puedes filtrar por palabras o elegir los vídeos a mano.
 
----
-
-## Funciones
-
-- Abre automáticamente tu perfil de TikTok en una nueva pestaña.
-- Usa las mismas APIs web autenticadas de TikTok que usa el sitio para listar y quitar los Me gusta.
-- Incluye un panel de control dentro de TikTok con:
-  - Estado en tiempo real y estadísticas básicas (páginas, eliminados, listados, fallos).
-  - Pausa / Reanudar.
-  - Informe descargable (JSON o CSV) con elementos eliminados y fallidos.
-- Permite configurar el retraso entre eliminaciones (1–10 segundos, rango aleatorio o valores fijos).
-- Filtro opcional por palabras clave para eliminar solo los Me gusta que coincidan con ciertos términos.
-
----
+<p align="center">
+  <img src="docs/ventana.png" alt="Ventana de la extensión con el modo automático seleccionado" width="390">
+</p>
 
 ## Instalación
 
-### Instalación manual (para desarrolladores)
+1. Descarga el [código fuente](https://github.com/alvar3zjos3/Eliminador-de-likes-TikTok/archive/refs/heads/main.zip) o el ZIP de la ejecución que quieras probar en [GitHub Actions](https://github.com/alvar3zjos3/Eliminador-de-likes-TikTok/actions/workflows/ci.yml). Para descargar artefactos necesitas iniciar sesión en GitHub.
+2. Descomprime el ZIP en una carpeta que puedas conservar. Si descargaste el código fuente, entra en la carpeta del proyecto.
+3. En Chrome de escritorio, abre `chrome://extensions`, activa **Modo de desarrollador** y pulsa **Cargar descomprimida**.
+4. Selecciona la carpeta que contiene `manifest.json`. Fija el icono del corazón a la barra del navegador.
 
-1. Clona este repositorio o descarga el código fuente.
-2. Ve a `chrome://extensions` en Google Chrome.
-3. Activa el **Modo de desarrollador**.
-4. Haz clic en **"Cargar descomprimida"** y selecciona la carpeta del proyecto.
+Usa una versión actualizada de Chrome. El mínimo técnico es Chrome 106. Para actualizar una instalación manual, sustituye los archivos en su carpeta y pulsa **Recargar** en la ficha de la extensión. Cierra las pestañas de TikTok abiertas con versiones anteriores antes de empezar.
 
----
+## Eliminar todos automáticamente
 
-## Cómo usarla
+1. Inicia sesión en [TikTok](https://www.tiktok.com/login) y abre la extensión.
+2. Deja **Automático** seleccionado y **Filtrar por palabras** desactivado. Pulsa **Eliminar todos los Me gusta**.
+3. Comprueba el nombre de la cuenta en el panel y confirma la eliminación. Puedes cancelar antes de que se consulte la lista.
+4. Mantén abiertas tanto la pestaña del panel como la del perfil. Primero se leen todas las páginas y se descartan los vídeos repetidos. Después se retiran los Me gusta uno a uno, sin volver a pedir confirmación.
 
-1. Asegúrate de haber iniciado sesión en tu cuenta de TikTok en [tiktok.com](https://tiktok.com).
-2. Haz clic en el icono de la extensión en la barra de herramientas de Chrome.
-3. Configura las opciones en el popup:
-   - Filtrar por palabras clave o eliminar todos los Me gusta.
-   - Modo de intervalo (rango aleatorio o conjunto fijo de segundos entre eliminaciones).
-   - Pausa entre páginas y formato del informe (JSON o CSV).
-4. Haz clic en **Empezar a eliminar Me gusta**.
-5. Se abrirá automáticamente una pestaña de TikTok y aparecerá el panel dentro de la página, cerca de la esquina superior derecha.
-6. Mantén la pestaña abierta hasta que termine el proceso. No la cierres durante la operación.
+![Confirmación del modo automático con una cuenta simulada](docs/automatico.png)
 
----
+> [!IMPORTANT]
+> Se retiran los Me gusta de los vídeos que TikTok devuelve en esa lectura. Los vídeos siguen publicados. La extensión no puede deshacer la operación. Evita cambiar de cuenta hasta terminar y actualiza tu perfil para comprobar el resultado.
 
-## Detalles de funcionamiento
+### Filtrar o seleccionar a mano
 
-- Si no has iniciado sesión y TikTok redirige `/profile` a `/foryou`, el panel:
-  - Detecta que no has iniciado sesión.
-  - Muestra un mensaje claro indicando que debes iniciar sesión y empezar de nuevo.
-  - Marca el proceso como pausado y desactiva el botón de pausar/reanudar.
-- Si la extensión no puede identificar tu cuenta, muestra un error similar y se detiene de forma segura.
-- Al eliminar Me gusta:
-  - Solo se eliminan los elementos que coincidan con el filtro por palabras clave, si está activado.
-  - El panel lleva el conteo de páginas visitadas, elementos listados, eliminados y fallos.
-- Fallos:
-  - Cualquier fallo al eliminar se registra en el panel.
-  - Los elementos fallidos se incluyen en el informe con una marca de estado.
-  - Si fallan demasiadas eliminaciones seguidas, la extensión se detiene automáticamente.
+- **Filtrar por palabras** funciona en ambos modos. Se procesa un vídeo si su descripción incluye cualquiera de las palabras o frases separadas por comas. Se ignoran las mayúsculas. Se admiten tildes y emojis. Un filtro vacío bloquea el inicio.
+- **Manual** muestra la lista antes de hacer cambios. Desmarca los vídeos que quieras conservar o desactiva **Seleccionar todo** y marca solo los que quieras quitar. La selección se mantiene al cambiar de página. Pulsa **Continuar**, revisa la cuenta y la cantidad y confirma.
+- **Tiempos e informe** permite elegir un intervalo de 1 a 10 segundos o una lista de valores entre los que se elige al azar. Con un único valor, el intervalo es fijo. La pausa entre páginas admite de 0 a 120 segundos.
 
----
+![Lista manual de vídeos con datos simulados](docs/revision.png)
 
-## Formato del informe
+### Pausa, detención y resultados
 
-El informe exportado desde el panel contiene todos los elementos procesados.
+**Pausar** espera antes de la siguiente operación. **Detener** cancela las siguientes y conserva el informe parcial. Una solicitud que TikTok ya haya recibido puede completarse. Si cierras o recargas el panel se pierde el informe y la extensión no reanuda el trabajo por sí sola.
 
-- JSON:
-  - `removed`: elementos eliminados correctamente.
-  - `failed`: elementos que no se pudieron eliminar.
-- CSV:
-  - `id`
-  - `authorName`
-  - `desc`
-  - `url`
-  - `status` (`removed` o `failed`)
+**Descargar informe** aparece al procesar el primer vídeo. El JSON contiene `removed` y `failed`. El CSV incluye `id`, `authorName`, `desc`, `url` y `status`. El estado `failed` indica que la operación quedó sin confirmar. Comprueba ese vídeo en TikTok antes de repetir. Para conservar los identificadores largos en una hoja de cálculo importa la columna `id` como texto.
 
----
+| Si ocurre esto                                                    | Qué hacer                                                                                        |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| No aparece la cuenta correcta                                     | Cancela, verifica tu sesión en TikTok y vuelve a abrir la extensión.                             |
+| La sesión cambia o se cierra la pestaña                           | Revisa la cuenta antes de iniciar otro proceso.                                                  |
+| TikTok limita las solicitudes o devuelve una respuesta inesperada | Espera y revisa el resultado en TikTok. La extensión se detiene sin repetir escrituras.          |
+| La lista queda incompleta                                         | No se empieza a retirar ningún Me gusta de esa lista. Comprueba que TikTok muestra tu historial. |
 
-## Permisos
+## Privacidad y compatibilidad
 
-La extensión usa los siguientes permisos de Chrome:
+Proyecto independiente para cuentas propias. Usa funciones internas de la web de TikTok, que pueden cambiar o limitar el uso automatizado. Consulta las condiciones de la plataforma. Los ejemplos y pruebas utilizan datos simulados. El funcionamiento con una sesión real depende de la respuesta de TikTok.
 
-- `host_permissions` (`https://*.tiktok.com/*`): permite ejecutar la extensión solo en páginas de TikTok.
-- `scripting`: inyecta y ejecuta el script de contenido y también ejecuta la solicitud para quitar el Me gusta en el contexto de la página.
-- `tabs`: abre tu perfil de TikTok en una nueva pestaña y se comunica con esa pestaña.
-- `cookies`: se usa solo en el popup para comprobar si has iniciado sesión en TikTok.
-- `storage`: guarda tu configuración en el navegador.
+La extensión solo solicita `storage`, `scripting` y acceso a `https://www.tiktok.com/*`. No requiere claves de desarrollador, servidores propios ni bibliotecas externas en ejecución. [Política de privacidad](PRIVACY.md).
 
-No se usan analíticas, rastreo ni servidores externos. Todo ocurre en tu navegador y directamente contra TikTok.
+Idiomas disponibles según la configuración de Chrome — español, alemán, francés, portugués de Brasil, turco, indonesio y malayo.
 
----
+## Desarrollo y pruebas
 
-## Notas importantes
+Se recomienda Node.js 26 con npm, OpenSSL 3, `zip` y `unzip` en Linux. Instala las dependencias únicamente para desarrollo.
 
-- El proceso puede tardar según la cantidad de videos con Me gusta que tengas.
-- Si TikTok bloquea temporalmente acciones por límite de uso, espera aproximadamente una hora y vuelve a ejecutar la extensión.
-- Para confirmar que todo se eliminó, recarga tu perfil al terminar.
+```sh
+npm ci --ignore-scripts
+npx playwright install --with-deps chromium --no-shell
+npm run format:check
+npm audit --audit-level=low
+npm test
+npm run build
+npm run test:browser
+```
 
----
+El empaquetado incluye una lista explícita de archivos. Las pruebas cargan el contenido del ZIP en `dist/extension` con un perfil temporal de Chromium. Un servidor HTTPS local simula la sesión y las respuestas de TikTok. El navegador de pruebas solo resuelve ese sitio hacia el servidor local y bloquea la resolución de otros dominios. Para regenerar las capturas usa `SCREENSHOTS=1 npm run test:browser`.
 
-## Contribuciones
+GitHub Actions repite estas comprobaciones en cada solicitud de cambios y al actualizar `main`. El ZIP se conserva 30 días cuando pasa la suite. Dependabot revisa semanalmente las herramientas de desarrollo y las acciones.
 
-¡Las contribuciones son bienvenidas!
-Si encuentras un error o tienes una idea de mejora, puedes abrir un issue o un pull request.
-
----
-
-## Licencia
-
-Este proyecto está bajo la licencia MIT.
+[Licencia MIT](LICENSE)

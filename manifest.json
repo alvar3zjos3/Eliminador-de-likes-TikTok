@@ -1,37 +1,19 @@
 {
-  "name": "Eliminador de likes TikTok",
-  "description": "Elimina automáticamente los videos marcados con like en TikTok con un panel de control en la página y un informe descargable.",
-  "version": "2.0.0",
-  "author": {
-    "name": "Jose",
-    "url": "https://github.com/alvar3zjos3"
-  },
-  "homepage_url": "https://github.com/alvar3zjos3/Tiktok-Borrar-Like",
-  "permissions": [
-    "scripting",
-    "tabs",
-    "cookies",
-    "storage"
-  ],
-  "host_permissions": [
-    "https://*.tiktok.com/*"
-  ],
-  "content_scripts": [
-    {
-      "matches": [
-        "https://www.tiktok.com/*"
-      ],
-      "js": [
-        "script.js"
-      ],
-      "run_at": "document_end"
-    }
-  ],
-  "background": {
-    "service_worker": "background.js"
+  "manifest_version": 3,
+  "minimum_chrome_version": "106",
+  "name": "__MSG_appTitle__",
+  "description": "__MSG_description__",
+  "version": "2.1.0",
+  "author": "Jose Alvarez",
+  "homepage_url": "https://github.com/alvar3zjos3/Eliminador-de-likes-TikTok",
+  "default_locale": "es",
+  "permissions": ["scripting", "storage"],
+  "host_permissions": ["https://www.tiktok.com/*"],
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; object-src 'none'; base-uri 'none'; frame-src 'none'; form-action 'none'"
   },
   "action": {
-    "default_title": "Eliminador de likes TikTok",
+    "default_title": "__MSG_appTitle__",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icon16.png",
@@ -39,21 +21,5 @@
       "128": "icon128.png"
     }
   },
-  "web_accessible_resources": [
-    {
-      "resources": [
-        "script.js"
-      ],
-      "matches": [
-        "https://*.tiktok.com/*"
-      ]
-    }
-  ],
-  "manifest_version": 3,
-  "default_locale": "es",
-  "icons": {
-    "16": "icon16.png",
-    "48": "icon48.png",
-    "128": "icon128.png"
-  }
+  "icons": { "16": "icon16.png", "48": "icon48.png", "128": "icon128.png" }
 }

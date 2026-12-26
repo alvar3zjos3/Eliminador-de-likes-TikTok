@@ -1,78 +1,236 @@
 {
-  "appTitle": { "message": "TikTok beğeni silici" },
-  "step1": {
-    "message": "TikTok'a giriş yapın, aşağıdaki ayarları yapılandırın ve Başlat'a tıklayın."
+  "lang": {
+    "message": "tr"
   },
-  "step2": {
-    "message": "Adım 2: Buraya geri dönün ve başlamak için aşağıdaki butona tıklayın."
+  "appTitle": {
+    "message": "TikTok beğenilerini kaldır"
   },
-  "startButton": { "message": "Beğenileri kaldırmaya başla" },
-  "list1": { "message": "Eklenti TikTok profilinizi açacak" },
-  "list2": { "message": "\"Beğenilenler\" sekmesine gidin" },
-  "list3": { "message": "Her beğenilen videoyu açın" },
-  "list4": { "message": "Beğeniyi kaldırın ve bir sonrakine geçin" },
-  "list5": { "message": "Tüm beğeniler silinene kadar tekrarlayın" },
-  "note": {
-    "message": "Sınırları aşmamak için aralıkları kullanın. Sayfa içindeki panelden duraklatabilir, devam edebilir ve raporu indirebilirsiniz."
+  "description": {
+    "message": "Tüm beğenileri otomatik kaldır veya videoları seç. Filtreler ve CSV ya da JSON raporları dahildir."
   },
-  "tip": {
-    "message": "İşlem tamamlandığında, sonucu onaylamak için TikTok profilinizi yenileyin."
+  "login": {
+    "message": "Giriş yap"
   },
-  "linkReposts": { "message": "Tüm Yeniden Paylaşımları Kaldır" },
-  "linkFavorite": { "message": "Tüm Favori Videoları Kaldır" },
-  "linkGitHub": { "message": "GitHub" },
-  "notLoggedIn": { "message": "Önce TikTok'a giriş yapın." },
-  "signInTiktok": { "message": "TikTok'a giriş yap" },
-  "configTitle": { "message": "Ayarlar" },
-  "useKeywords": {
-    "message": "Anahtar kelimeye göre filtrele; tümünü silmek için işareti kaldırın"
+  "title": {
+    "message": "Beğenilerin"
   },
-  "intervalMode": { "message": "Aralık (sn)" },
-  "intervalRange": { "message": "Min. - Maks." },
-  "intervalRangeBetween": { "message": "Minimum ve maksimum saniye arasında" },
-  "intervalSet": { "message": "Sabit değerler" },
-  "seconds": { "message": "sn" },
-  "reportFormat": { "message": "Rapor formatı" },
-  "keywordsPlaceholder": { "message": "örn. cat, memecoin" },
-  "intervalSetPlaceholder": { "message": "1, 3, 5" },
-  "pagePauseLabel": { "message": "Sayfalar arası bekleme (sn)" },
-  "panelTitle": { "message": "TikTok Likes Remover" },
-  "statusPreparing": { "message": "Hazırlanıyor..." },
-  "statusPaused": { "message": "Duraklatıldı" },
-  "statusResuming": { "message": "Devam ediliyor..." },
-  "btnPause": { "message": "Duraklat" },
-  "btnResume": { "message": "Devam" },
-  "btnDownloadReport": { "message": "Raporu indir" },
-  "statusWaiting": { "message": "Hesabınız tanımlanıyor..." },
-  "statusListing": { "message": "Beğeniler listeleniyor..." },
-  "statusPageRemoving": {
-    "message": "Sayfa $1$: $3$ öğeden $2$ kaldırılıyor...",
-    "placeholders": {
-      "1": { "content": "$1" },
-      "2": { "content": "$2" },
-      "3": { "content": "$3" }
-    }
+  "hint": {
+    "message": "Videoları incele ve kaldırılacak beğenileri seç."
   },
-  "statusDone": { "message": "Tamamlandı! Tüm beğeniler işlendi." },
-  "statusNone": { "message": "Beğeni bulunamadı." },
-  "statusErrorNoAccount": {
-    "message": "Hesabınız tanımlanamadı. TikTok'u yenileyin ve tekrar deneyin."
+  "scope": {
+    "message": "Kaldırma modu"
   },
-  "statusErrorRedirectedForyou": {
-    "message": "Giriş yapmadığınız için 'Sizin İçin' sayfasına yönlendirildiniz. Lütfen giriş yapın, eklentiyi açıp tekrar Başlat'a tıklayın."
+  "all": {
+    "message": "Tümü"
   },
-  "statusErrorRemove": {
-    "message": "$1$ kaldırılırken hata oluştu.",
-    "placeholders": { "1": { "content": "$1" } }
+  "filter": {
+    "message": "Kelimeyle filtrele"
   },
-  "panelClose": { "message": "Kapat" },
-  "statsPages": { "message": "Sayfalar" },
-  "statsRemoved": { "message": "Kaldırıldı" },
-  "statsListed": { "message": "Listelendi" },
-  "statsFailed": { "message": "Başarısız" },
-  "statusStoppedFailures": {
-    "message": "Durduruldu: $1$ ardışık başarısızlık. Başarısız olanları görmek için raporu indirin.",
-    "placeholders": { "1": { "content": "$1" } }
+  "keywordHint": {
+    "message": "Kelimeleri virgülle ayır"
   },
-  "statusBetweenPages": { "message": "Sonraki sayfadan önce bekle..." }
+  "sample": {
+    "message": "gezi, müzik"
+  },
+  "settings": {
+    "message": "Süre ve rapor"
+  },
+  "interval": {
+    "message": "Aralık"
+  },
+  "range": {
+    "message": "Aralık"
+  },
+  "fixed": {
+    "message": "Sabit"
+  },
+  "values": {
+    "message": "Saniye (1–10)"
+  },
+  "pagePause": {
+    "message": "Sayfalar arası (sn)"
+  },
+  "format": {
+    "message": "Rapor"
+  },
+  "review": {
+    "message": "Beğenileri incele"
+  },
+  "safe": {
+    "message": "Onay vermeden işlem yapılmaz."
+  },
+  "invalidSettings": {
+    "message": "Aralık 1–10 sn, artan sırada. Bekleme 0–120 sn."
+  },
+  "invalidFilter": {
+    "message": "En az bir kelime gir."
+  },
+  "unavailable": {
+    "message": "İnceleme başlatılamadı"
+  },
+  "selectAll": {
+    "message": "Tümünü seç"
+  },
+  "prev": {
+    "message": "Önceki"
+  },
+  "next": {
+    "message": "Sonraki"
+  },
+  "selected": {
+    "message": "Seçilen"
+  },
+  "listed": {
+    "message": "İncelenen video"
+  },
+  "pages": {
+    "message": "Okunan sayfa"
+  },
+  "removed": {
+    "message": "Kaldırılan"
+  },
+  "failed": {
+    "message": "Onaysız"
+  },
+  "continue": {
+    "message": "Devam et"
+  },
+  "pause": {
+    "message": "Duraklat"
+  },
+  "stop": {
+    "message": "Durdur"
+  },
+  "question": {
+    "message": "Beğeniler kaldırılsın mı?"
+  },
+  "warning": {
+    "message": "Videolar TikTok’ta kalır. Uzantı bu işlemi geri alamaz."
+  },
+  "back": {
+    "message": "Listeye dön"
+  },
+  "remove": {
+    "message": "Beğenileri kaldır"
+  },
+  "video": {
+    "message": "Videoyu aç"
+  },
+  "cancel": {
+    "message": "İptal"
+  },
+  "likes": {
+    "message": "beğeni"
+  },
+  "stopping": {
+    "message": "Durduruluyor…"
+  },
+  "pending": {
+    "message": "İki sekmeyi de açık tut. İşlem dursa da mevcut istek tamamlanabilir."
+  },
+  "download": {
+    "message": "Raporu indir"
+  },
+  "listing": {
+    "message": "Videolar inceleniyor…"
+  },
+  "none": {
+    "message": "Eşleşme yok"
+  },
+  "selection": {
+    "message": "Seçimini incele"
+  },
+  "selectHint": {
+    "message": "Beğenilerde kalacak videoların işaretini kaldır."
+  },
+  "running": {
+    "message": "Beğeniler kaldırılıyor…"
+  },
+  "paused": {
+    "message": "Duraklatıldı"
+  },
+  "resume": {
+    "message": "Sürdür"
+  },
+  "finished": {
+    "message": "İşlem tamamlandı"
+  },
+  "reload": {
+    "message": "Sonucu görmek için TikTok profilini yenile."
+  },
+  "expired": {
+    "message": "İnceleme süresi doldu"
+  },
+  "busy": {
+    "message": "İnceleme zaten açık"
+  },
+  "opening": {
+    "message": "Profil açılıyor…"
+  },
+  "keep": {
+    "message": "Bu sekmeyi ve TikTok’u açık tut."
+  },
+  "stopped": {
+    "message": "İşlem durduruldu"
+  },
+  "network": {
+    "message": "TikTok bağlantı hatası"
+  },
+  "rateLimited": {
+    "message": "TikTok istekleri sınırladı"
+  },
+  "sessionChanged": {
+    "message": "Profil değişti veya kapandı"
+  },
+  "invalidData": {
+    "message": "TikTok yanıtı doğrulanamadı"
+  },
+  "incomplete": {
+    "message": "Liste eksik"
+  },
+  "loginRequired": {
+    "message": "TikTok oturumunu kontrol et"
+  },
+  "timeout": {
+    "message": "TikTok zaman aşımı"
+  },
+  "check": {
+    "message": "Tekrar denemeden önce son videoyu kontrol et. Başka değişiklik yapılmayacak."
+  },
+  "restart": {
+    "message": "Uzantıyı daha sonra tekrar aç."
+  },
+  "auto": {
+    "message": "Otomatik"
+  },
+  "manual": {
+    "message": "Manuel"
+  },
+  "autoHint": {
+    "message": "Tek onayla tüm beğenileri kaldır."
+  },
+  "autoFilter": {
+    "message": "Yalnız eşleşen beğenileri kaldır."
+  },
+  "removeAll": {
+    "message": "Tüm beğenileri kaldır"
+  },
+  "removeMatches": {
+    "message": "Eşleşenleri kaldır"
+  },
+  "autoQuestion": {
+    "message": "Tüm beğeniler kaldırılsın mı?"
+  },
+  "filteredQuestion": {
+    "message": "Eşleşen beğeniler kaldırılsın mı?"
+  },
+  "autoNotice": {
+    "message": "Onaydan sonra tüm sayfalar taranır ve beğeniler otomatik kaldırılır. İşlemi duraklatabilir veya durdurabilirsin."
+  },
+  "processing": {
+    "message": "İlerleme"
+  },
+  "confirmed": {
+    "message": "Kaldırıldı"
+  }
 }

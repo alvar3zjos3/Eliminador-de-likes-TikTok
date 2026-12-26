@@ -1,78 +1,236 @@
 {
-  "appTitle": { "message": "TikTok Like Entferner" },
-  "step1": {
-    "message": "Melde dich bei TikTok an, passe die Einstellungen unten an und klicke auf Starten."
+  "lang": {
+    "message": "de"
   },
-  "step2": {
-    "message": "Schritt 2: Kehre hierher zurück und klicke auf die Schaltfläche unten, um zu beginnen."
+  "appTitle": {
+    "message": "TikTok-Likes entfernen"
   },
-  "startButton": { "message": "Likes entfernen starten" },
-  "list1": { "message": "Die Erweiterung öffnet dein TikTok-Profil" },
-  "list2": { "message": "Gehe zum Tab „Gefällt mir“" },
-  "list3": { "message": "Öffne jedes beliebte Video" },
-  "list4": { "message": "Entferne den Like und gehe zum nächsten" },
-  "list5": { "message": "Wiederhole dies, bis alle Likes entfernt wurden" },
-  "note": {
-    "message": "Verwende Intervalle, um Limits zu vermeiden. Du kannst im Panel pausieren, fortsetzen und den Bericht herunterladen."
+  "description": {
+    "message": "Entferne alle TikTok-Likes automatisch oder wähle Videos manuell. Mit Filtern und CSV- oder JSON-Bericht."
   },
-  "tip": {
-    "message": "Aktualisiere dein TikTok-Profil nach dem Abschluss, um das Ergebnis zu bestätigen."
+  "login": {
+    "message": "Anmelden"
   },
-  "linkReposts": { "message": "Alle Reposts entfernen" },
-  "linkFavorite": { "message": "Alle Favoriten entfernen" },
-  "linkGitHub": { "message": "GitHub" },
-  "notLoggedIn": { "message": "Melde dich zuerst bei TikTok an." },
-  "signInTiktok": { "message": "Bei TikTok anmelden" },
-  "configTitle": { "message": "Einstellungen" },
-  "useKeywords": {
-    "message": "Nach Stichwörtern filtern (leer oder deaktiviert = alle entfernen)"
+  "title": {
+    "message": "Deine Likes"
   },
-  "intervalMode": { "message": "Intervall (Sek)" },
-  "intervalRange": { "message": "Min. - Max." },
-  "intervalRangeBetween": { "message": "Zwischen Min. und Max. Sekunden" },
-  "intervalSet": { "message": "Feste Werte" },
-  "seconds": { "message": "s" },
-  "reportFormat": { "message": "Berichtsformat" },
-  "keywordsPlaceholder": { "message": "z. B. cat, memecoin" },
-  "intervalSetPlaceholder": { "message": "1, 3, 5" },
-  "pagePauseLabel": { "message": "Pause zwischen Seiten (s)" },
-  "panelTitle": { "message": "TikTok Likes Remover" },
-  "statusPreparing": { "message": "Wird vorbereitet..." },
-  "statusPaused": { "message": "Pausiert" },
-  "statusResuming": { "message": "Wird fortgesetzt..." },
-  "btnPause": { "message": "Pause" },
-  "btnResume": { "message": "Fortsetzen" },
-  "btnDownloadReport": { "message": "Bericht herunterladen" },
-  "statusWaiting": { "message": "Konto wird identifiziert..." },
-  "statusListing": { "message": "Likes werden geladen..." },
-  "statusPageRemoving": {
-    "message": "Seite $1$: $2$ von $3$ werden entfernt...",
-    "placeholders": {
-      "1": { "content": "$1" },
-      "2": { "content": "$2" },
-      "3": { "content": "$3" }
-    }
+  "hint": {
+    "message": "Prüfe die Videos und wähle die Likes zum Entfernen aus."
   },
-  "statusDone": { "message": "Fertig! Alle Likes wurden verarbeitet." },
-  "statusNone": { "message": "Keine Likes gefunden." },
-  "statusErrorNoAccount": {
-    "message": "Konto konnte nicht erkannt werden. TikTok neu laden und erneut versuchen."
+  "scope": {
+    "message": "Modus"
   },
-  "statusErrorRedirectedForyou": {
-    "message": "Du wurdest zu 'Für dich' weitergeleitet, weil du nicht eingeloggt bist. Melde dich bei TikTok an, öffne die Erweiterung und klicke erneut auf Starten."
+  "all": {
+    "message": "Alle"
   },
-  "statusErrorRemove": {
-    "message": "Fehler beim Entfernen von $1$.",
-    "placeholders": { "1": { "content": "$1" } }
+  "filter": {
+    "message": "Nach Begriffen filtern"
   },
-  "panelClose": { "message": "Schließen" },
-  "statsPages": { "message": "Seiten" },
-  "statsRemoved": { "message": "Entfernt" },
-  "statsListed": { "message": "Gelistet" },
-  "statsFailed": { "message": "Fehlgeschlagen" },
-  "statusStoppedFailures": {
-    "message": "Gestoppt: $1$ aufeinanderfolgende Fehler. Bericht herunterladen, um fehlgeschlagene anzuzeigen.",
-    "placeholders": { "1": { "content": "$1" } }
+  "keywordHint": {
+    "message": "Begriffe mit Kommas trennen"
   },
-  "statusBetweenPages": { "message": "Pause vor der nächsten Seite..." }
+  "sample": {
+    "message": "Reisen, Musik"
+  },
+  "settings": {
+    "message": "Zeiten und Bericht"
+  },
+  "interval": {
+    "message": "Intervall"
+  },
+  "range": {
+    "message": "Bereich"
+  },
+  "fixed": {
+    "message": "Feste Werte"
+  },
+  "values": {
+    "message": "Sekunden (1–10)"
+  },
+  "pagePause": {
+    "message": "Seitenpause (s)"
+  },
+  "format": {
+    "message": "Bericht"
+  },
+  "review": {
+    "message": "Likes prüfen"
+  },
+  "safe": {
+    "message": "Nichts wird ohne Bestätigung entfernt."
+  },
+  "invalidSettings": {
+    "message": "Intervall 1–10 s, aufsteigend. Pause 0–120 s."
+  },
+  "invalidFilter": {
+    "message": "Mindestens einen Begriff eingeben."
+  },
+  "unavailable": {
+    "message": "Prüfung nicht möglich"
+  },
+  "selectAll": {
+    "message": "Alle auswählen"
+  },
+  "prev": {
+    "message": "Zurück"
+  },
+  "next": {
+    "message": "Weiter"
+  },
+  "selected": {
+    "message": "Auswahl"
+  },
+  "listed": {
+    "message": "Geprüfte Videos"
+  },
+  "pages": {
+    "message": "Gelesene Seiten"
+  },
+  "removed": {
+    "message": "Entfernte Likes"
+  },
+  "failed": {
+    "message": "Unbestätigt"
+  },
+  "continue": {
+    "message": "Weiter"
+  },
+  "pause": {
+    "message": "Pausieren"
+  },
+  "stop": {
+    "message": "Stoppen"
+  },
+  "question": {
+    "message": "Diese Likes entfernen?"
+  },
+  "warning": {
+    "message": "Die Videos bleiben auf TikTok. Diese Aktion lässt sich nicht rückgängig machen."
+  },
+  "back": {
+    "message": "Zur Liste"
+  },
+  "remove": {
+    "message": "Likes entfernen"
+  },
+  "video": {
+    "message": "Video öffnen"
+  },
+  "cancel": {
+    "message": "Abbrechen"
+  },
+  "likes": {
+    "message": "Likes"
+  },
+  "stopping": {
+    "message": "Wird gestoppt…"
+  },
+  "pending": {
+    "message": "Beide Tabs offen lassen. Die laufende Anfrage kann trotz Pause oder Stopp enden."
+  },
+  "download": {
+    "message": "Bericht laden"
+  },
+  "listing": {
+    "message": "Videos werden geprüft…"
+  },
+  "none": {
+    "message": "Keine Treffer"
+  },
+  "selection": {
+    "message": "Auswahl prüfen"
+  },
+  "selectHint": {
+    "message": "Entferne das Häkchen bei Videos, die du behalten möchtest."
+  },
+  "running": {
+    "message": "Likes werden entfernt…"
+  },
+  "paused": {
+    "message": "Pausiert"
+  },
+  "resume": {
+    "message": "Fortsetzen"
+  },
+  "finished": {
+    "message": "Vorgang abgeschlossen"
+  },
+  "reload": {
+    "message": "Aktualisiere dein TikTok-Profil zur Kontrolle."
+  },
+  "expired": {
+    "message": "Prüfung abgelaufen"
+  },
+  "busy": {
+    "message": "Prüfung bereits aktiv"
+  },
+  "opening": {
+    "message": "Profil wird geöffnet…"
+  },
+  "keep": {
+    "message": "Diesen Tab und TikTok offen lassen."
+  },
+  "stopped": {
+    "message": "Gestoppt"
+  },
+  "network": {
+    "message": "TikTok nicht erreichbar"
+  },
+  "rateLimited": {
+    "message": "TikTok begrenzt die Anfragen"
+  },
+  "sessionChanged": {
+    "message": "Profil geändert oder geschlossen"
+  },
+  "invalidData": {
+    "message": "Unbestätigte TikTok-Antwort"
+  },
+  "incomplete": {
+    "message": "Liste unvollständig"
+  },
+  "loginRequired": {
+    "message": "TikTok-Anmeldung prüfen"
+  },
+  "timeout": {
+    "message": "Zeitüberschreitung bei TikTok"
+  },
+  "check": {
+    "message": "Prüfe das letzte Video vor dem nächsten Versuch. Keine weiteren Änderungen."
+  },
+  "restart": {
+    "message": "Öffne die Erweiterung später erneut."
+  },
+  "auto": {
+    "message": "Automatisch"
+  },
+  "manual": {
+    "message": "Manuell"
+  },
+  "autoHint": {
+    "message": "Entferne alle Likes mit einer Bestätigung."
+  },
+  "autoFilter": {
+    "message": "Nur passende Likes entfernen."
+  },
+  "removeAll": {
+    "message": "Alle Likes entfernen"
+  },
+  "removeMatches": {
+    "message": "Treffer entfernen"
+  },
+  "autoQuestion": {
+    "message": "Alle Likes entfernen?"
+  },
+  "filteredQuestion": {
+    "message": "Passende Likes entfernen?"
+  },
+  "autoNotice": {
+    "message": "Nach Bestätigung werden alle Seiten geprüft und Likes automatisch entfernt. Du kannst pausieren oder stoppen."
+  },
+  "processing": {
+    "message": "Fortschritt"
+  },
+  "confirmed": {
+    "message": "Entfernt"
+  }
 }

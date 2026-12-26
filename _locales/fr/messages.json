@@ -1,78 +1,236 @@
 {
-  "appTitle": { "message": "Supprimeur de likes TikTok" },
-  "step1": {
-    "message": "Connectez-vous à TikTok, configurez les options ci-dessous et cliquez sur Commencer."
+  "lang": {
+    "message": "fr"
   },
-  "step2": {
-    "message": "Étape 2 : Revenez ici et cliquez sur le bouton ci-dessous pour commencer."
+  "appTitle": {
+    "message": "Retirer les J’aime TikTok"
   },
-  "startButton": { "message": "Commencer la suppression des likes" },
-  "list1": { "message": "L'extension ouvrira votre profil TikTok" },
-  "list2": { "message": "Accéder à l'onglet \"J'aime\"" },
-  "list3": { "message": "Ouvrir chaque vidéo aimée" },
-  "list4": { "message": "Retirer le like et passer à la suivante" },
-  "list5": { "message": "Répéter jusqu'à suppression de tous les likes" },
-  "note": {
-    "message": "Utilisez des intervalles pour éviter les limites. Vous pouvez mettre en pause, reprendre et télécharger le rapport depuis le panneau de la page."
+  "description": {
+    "message": "Retirez automatiquement tous vos J’aime TikTok ou choisissez des vidéos. Filtres et rapports CSV et JSON."
   },
-  "tip": {
-    "message": "Actualisez votre profil TikTok une fois terminé pour confirmer le résultat."
+  "login": {
+    "message": "Se connecter"
   },
-  "linkReposts": { "message": "Supprimer les reposts" },
-  "linkFavorite": { "message": "Supprimer les favoris" },
-  "linkGitHub": { "message": "GitHub" },
-  "notLoggedIn": { "message": "Connectez-vous d'abord à TikTok." },
-  "signInTiktok": { "message": "Se connecter à TikTok" },
-  "configTitle": { "message": "Paramètres" },
-  "useKeywords": {
-    "message": "Filtrer par mots-clés ; décochez pour tout supprimer"
+  "title": {
+    "message": "Vos J’aime"
   },
-  "intervalMode": { "message": "Intervalle (sec)" },
-  "intervalRange": { "message": "Min. - Max." },
-  "intervalRangeBetween": { "message": "Entre les secondes min et max" },
-  "intervalSet": { "message": "Valeurs fixes" },
-  "seconds": { "message": "s" },
-  "reportFormat": { "message": "Format du rapport" },
-  "keywordsPlaceholder": { "message": "ex. : cat, memecoin" },
-  "intervalSetPlaceholder": { "message": "1, 3, 5" },
-  "pagePauseLabel": { "message": "Pause entre les pages (s)" },
-  "panelTitle": { "message": "TikTok Likes Remover" },
-  "statusPreparing": { "message": "Préparation..." },
-  "statusPaused": { "message": "En pause" },
-  "statusResuming": { "message": "Reprise..." },
-  "btnPause": { "message": "Pause" },
-  "btnResume": { "message": "Reprendre" },
-  "btnDownloadReport": { "message": "Télécharger le rapport" },
-  "statusWaiting": { "message": "Identification de votre compte..." },
-  "statusListing": { "message": "Chargement des likes..." },
-  "statusPageRemoving": {
-    "message": "Page $1$ : suppression de $2$ sur $3$...",
-    "placeholders": {
-      "1": { "content": "$1" },
-      "2": { "content": "$2" },
-      "3": { "content": "$3" }
-    }
+  "hint": {
+    "message": "Vérifiez les vidéos et choisissez les J’aime à retirer."
   },
-  "statusDone": { "message": "Terminé ! Tous les likes ont été traités." },
-  "statusNone": { "message": "Aucun like trouvé." },
-  "statusErrorNoAccount": {
-    "message": "Impossible d'identifier votre compte. Rechargez TikTok et réessayez."
+  "scope": {
+    "message": "Mode de retrait"
   },
-  "statusErrorRedirectedForyou": {
-    "message": "Vous avez été redirigé vers \"Pour toi\" car vous n'êtes pas connecté. Connectez-vous, rouvrez l'extension et cliquez sur Commencer."
+  "all": {
+    "message": "Toutes"
   },
-  "statusErrorRemove": {
-    "message": "Erreur lors de la suppression de $1$.",
-    "placeholders": { "1": { "content": "$1" } }
+  "filter": {
+    "message": "Filtrer par mots"
   },
-  "panelClose": { "message": "Fermer" },
-  "statsPages": { "message": "Pages" },
-  "statsRemoved": { "message": "Supprimés" },
-  "statsListed": { "message": "Listés" },
-  "statsFailed": { "message": "Échecs" },
-  "statusStoppedFailures": {
-    "message": "Arrêté : $1$ échecs consécutifs. Téléchargez le rapport pour voir les échecs.",
-    "placeholders": { "1": { "content": "$1" } }
+  "keywordHint": {
+    "message": "Séparez les mots par des virgules"
   },
-  "statusBetweenPages": { "message": "Pause avant la page suivante..." }
+  "sample": {
+    "message": "voyage, musique"
+  },
+  "settings": {
+    "message": "Délais et rapport"
+  },
+  "interval": {
+    "message": "Intervalle"
+  },
+  "range": {
+    "message": "Plage"
+  },
+  "fixed": {
+    "message": "Valeurs fixes"
+  },
+  "values": {
+    "message": "Secondes (1–10)"
+  },
+  "pagePause": {
+    "message": "Entre les pages (s)"
+  },
+  "format": {
+    "message": "Rapport"
+  },
+  "review": {
+    "message": "Voir les J’aime"
+  },
+  "safe": {
+    "message": "Aucun retrait sans confirmation."
+  },
+  "invalidSettings": {
+    "message": "Intervalle croissant de 1 à 10 s et pause de 0 à 120 s."
+  },
+  "invalidFilter": {
+    "message": "Saisissez au moins un mot."
+  },
+  "unavailable": {
+    "message": "Impossible de démarrer"
+  },
+  "selectAll": {
+    "message": "Tout sélectionner"
+  },
+  "prev": {
+    "message": "Précédent"
+  },
+  "next": {
+    "message": "Suivant"
+  },
+  "selected": {
+    "message": "Sélection"
+  },
+  "listed": {
+    "message": "Vidéos examinées"
+  },
+  "pages": {
+    "message": "Pages lues"
+  },
+  "removed": {
+    "message": "J’aime retirés"
+  },
+  "failed": {
+    "message": "Non confirmés"
+  },
+  "continue": {
+    "message": "Continuer"
+  },
+  "pause": {
+    "message": "Pause"
+  },
+  "stop": {
+    "message": "Arrêter"
+  },
+  "question": {
+    "message": "Retirer ces J’aime ?"
+  },
+  "warning": {
+    "message": "Les vidéos resteront sur TikTok. Cette action est irréversible dans l’extension."
+  },
+  "back": {
+    "message": "Retour à la liste"
+  },
+  "remove": {
+    "message": "Retirer les J’aime"
+  },
+  "video": {
+    "message": "Ouvrir la vidéo"
+  },
+  "cancel": {
+    "message": "Annuler"
+  },
+  "likes": {
+    "message": "J’aime"
+  },
+  "stopping": {
+    "message": "Arrêt en cours…"
+  },
+  "pending": {
+    "message": "Gardez les deux onglets ouverts. Une requête en cours peut aboutir même après l’arrêt ou la pause."
+  },
+  "download": {
+    "message": "Télécharger"
+  },
+  "listing": {
+    "message": "Analyse des vidéos…"
+  },
+  "none": {
+    "message": "Aucun résultat"
+  },
+  "selection": {
+    "message": "Vérifiez la sélection"
+  },
+  "selectHint": {
+    "message": "Décochez les vidéos à conserver dans vos J’aime."
+  },
+  "running": {
+    "message": "Retrait en cours…"
+  },
+  "paused": {
+    "message": "En pause"
+  },
+  "resume": {
+    "message": "Reprendre"
+  },
+  "finished": {
+    "message": "Opération terminée"
+  },
+  "reload": {
+    "message": "Actualisez votre profil TikTok pour vérifier le résultat."
+  },
+  "expired": {
+    "message": "Session expirée"
+  },
+  "busy": {
+    "message": "Analyse déjà en cours"
+  },
+  "opening": {
+    "message": "Ouverture du profil…"
+  },
+  "keep": {
+    "message": "Gardez cet onglet et TikTok ouverts."
+  },
+  "stopped": {
+    "message": "Opération arrêtée"
+  },
+  "network": {
+    "message": "Connexion à TikTok impossible"
+  },
+  "rateLimited": {
+    "message": "TikTok limite les requêtes"
+  },
+  "sessionChanged": {
+    "message": "Profil modifié ou fermé"
+  },
+  "invalidData": {
+    "message": "Réponse TikTok non confirmée"
+  },
+  "incomplete": {
+    "message": "Liste incomplète"
+  },
+  "loginRequired": {
+    "message": "Vérifiez votre connexion TikTok"
+  },
+  "timeout": {
+    "message": "Délai dépassé"
+  },
+  "check": {
+    "message": "Vérifiez la dernière vidéo sur TikTok avant de réessayer. Aucune autre modification."
+  },
+  "restart": {
+    "message": "Rouvrez l’extension plus tard."
+  },
+  "auto": {
+    "message": "Automatique"
+  },
+  "manual": {
+    "message": "Manuel"
+  },
+  "autoHint": {
+    "message": "Retirez tous vos J’aime en une seule confirmation."
+  },
+  "autoFilter": {
+    "message": "Retirez uniquement les J’aime correspondant au filtre."
+  },
+  "removeAll": {
+    "message": "Retirer tous les J’aime"
+  },
+  "removeMatches": {
+    "message": "Retirer les résultats"
+  },
+  "autoQuestion": {
+    "message": "Retirer tous vos J’aime ?"
+  },
+  "filteredQuestion": {
+    "message": "Retirer les J’aime filtrés ?"
+  },
+  "autoNotice": {
+    "message": "Après confirmation, toutes les pages seront analysées et les J’aime retirés automatiquement. Vous pouvez suspendre ou arrêter le processus."
+  },
+  "processing": {
+    "message": "Progression"
+  },
+  "confirmed": {
+    "message": "Retiré"
+  }
 }

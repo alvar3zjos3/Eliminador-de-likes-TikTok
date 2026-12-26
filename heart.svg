@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <path id="heart" d="M64 118 17 72C-18 37 26-11 60 19l4 4 4-4c34-30 78 18 43 53Z"/>
+    <clipPath id="crop"><use href="#heart"/></clipPath>
+  </defs>
+  <g clip-path="url(#crop)" fill="#ff635e">
+    <path d="M0 0H128V34H0zM0 36H128V49H0zM0 52H128V63H0zM0 67H128V77H0zM0 82H128V91H0zM0 97H128V105H0zM0 112H128V120H0z"/>
+  </g>
+</svg>
