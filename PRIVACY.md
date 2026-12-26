@@ -1,16 +1,16 @@
 # Política de privacidad
 
-Esta extensión funciona en Chrome de escritorio. Al iniciar un proceso abre tu perfil de TikTok y una pestaña de control de la propia extensión. No incluye publicidad, analítica, telemetría ni un servidor del desarrollador.
+Esta extensión está diseñada para navegadores con extensiones web. Al iniciar un proceso abre tu perfil de TikTok y una pestaña de control de la propia extensión. No incluye publicidad, analítica, telemetría ni un servidor del desarrollador.
 
 ## Datos que utiliza
 
-- **Cuenta y sesión.** Para mostrar la cuenta, la extensión lee su nombre de usuario y su identificador desde la página de TikTok. Usa el token de protección de solicitudes de la sesión cuando está disponible. Si falta, puede leer el valor de protección CSRF que la página expone en sus cookies. El navegador adjunta las credenciales de la sesión a las solicitudes del mismo origen. La extensión no solicita tu contraseña ni el permiso de Chrome para gestionar cookies.
+- **Cuenta y sesión.** Para mostrar la cuenta, la extensión lee su nombre de usuario y su identificador desde la página de TikTok. Usa el token de protección de solicitudes de la sesión cuando está disponible. Si falta, puede leer el valor de protección CSRF que la página expone en sus cookies. El navegador adjunta las credenciales de la sesión a las solicitudes del mismo origen. La extensión no solicita tu contraseña ni el permiso del navegador para gestionar cookies.
 - **Actividad.** TikTok recibe las consultas de la lista y las solicitudes para retirar los Me gusta. La extensión procesa en memoria el identificador de cada vídeo, su descripción, el nombre público del autor y un enlace al vídeo cuando se puede construir de forma segura.
-- **Filtro.** Las palabras se comparan localmente con las descripciones. Se transfieren a la pestaña de control mediante el almacenamiento temporal de la extensión y se borran de él al recoger la solicitud. Si la pestaña no llega a abrirse, el encargo caduca en un minuto y los datos temporales pendientes desaparecen como máximo al finalizar la sesión de Chrome.
+- **Filtro.** Las palabras se comparan localmente con las descripciones. Se transfieren a la pestaña de control mediante el almacenamiento temporal de la extensión y se borran de él al recoger la solicitud. Si la pestaña no llega a abrirse, el encargo caduca en un minuto y los datos temporales pendientes desaparecen como máximo al finalizar la sesión del navegador.
 
 ## Conservación y control
 
-La configuración local conserva los intervalos, la pausa entre páginas, el formato de descarga y si el filtro está activo. Al abrir la nueva versión se descartan las palabras que pudieran quedar guardadas por la anterior. Al desinstalar la extensión, Chrome elimina sus preferencias.
+La configuración local conserva los intervalos, la pausa entre páginas, el formato de descarga y si el filtro está activo. Al abrir la nueva versión se descartan las palabras que pudieran quedar guardadas por la anterior. Al desinstalar la extensión, el navegador elimina sus preferencias.
 
 El panel mantiene la lista y los resultados en memoria. Al cerrarlo o recargarlo se pierde la información de ese proceso. Detenerlo impide nuevas operaciones. Una solicitud en curso puede llegar a completarse.
 
@@ -24,6 +24,8 @@ Un informe solo se guarda si pulsas **Descargar informe**. Puede revelar tus int
 | `scripting`                | Leer el contexto del perfil abierto al iniciar el proceso y ejecutar las solicitudes desde el documento elegido. |
 | `https://www.tiktok.com/*` | Limitar el acceso de la extensión a la web de TikTok.                                                            |
 
-La extensión no instala un script permanente en todas las pestañas de TikTok. Los enlaces a GitHub y a los vídeos se abren al pulsarlos. Chrome y los sitios que visites pueden conservar su propio historial de navegación y descargas.
+En Firefox, el manifiesto declara el uso de datos de autenticación, identificación y actividad web para comunicarse con TikTok. Estos datos se utilizan exclusivamente para atender la operación solicitada.
+
+La extensión no instala un script permanente en todas las pestañas de TikTok. Los enlaces a GitHub y a los vídeos se abren al pulsarlos. El navegador y los sitios que visites pueden conservar su propio historial de navegación y descargas.
 
 [Repositorio del proyecto](https://github.com/alvar3zjos3/Eliminador-de-likes-TikTok)

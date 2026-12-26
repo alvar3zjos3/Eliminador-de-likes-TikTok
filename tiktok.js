@@ -1,3 +1,4 @@
+import { webext } from "./platform.js";
 import { delay } from "./core.js";
 
 const origin = "https://www.tiktok.com";
@@ -37,8 +38,10 @@ function readContext() {
   };
 }
 
-// Chrome ejecuta esta función en el mundo aislado del documento elegido.
-export async function request({ secUid, cursor, id, csrf }) {
+// El navegador ejecuta esta función en el mundo aislado del documento elegido.
+export async function request({ secUid, cursor, id, csrf, identity }) {
+  if (identity && globalThis.__likesDocument !== identity)
+    return { error: "sessionChanged" };
   if (location.origin !== "https://www.tiktok.com")
     return { error: "sessionChanged" };
   const write = id !== undefined;
@@ -115,13 +118,13 @@ export async function request({ secUid, cursor, id, csrf }) {
 
 async function execute(target, func, args = [], world = "ISOLATED") {
   try {
-    const [frame] = await chrome.scripting.executeScript({
+    const [frame] = await webext.scripting.executeScript({
       target,
       world,
       func,
       args,
     });
-    if (!frame?.documentId || frame.frameId !== 0) throw new Error();
+    if (frame?.frameId !== 0 || frame.error) throw new Error();
     return frame;
   } catch {
     throw new Error(target.documentIds ? "sessionChanged" : "network");
@@ -129,7 +132,7 @@ async function execute(target, func, args = [], world = "ISOLATED") {
 }
 
 export async function connect(signal) {
-  const { id: tabId } = await chrome.tabs.create({
+  const { id: tabId } = await webext.tabs.create({
     url: origin + "/profile",
     active: false,
   });
@@ -138,7 +141,7 @@ export async function connect(signal) {
   let firstLoad;
   while (Date.now() < deadline) {
     await delay(350, signal);
-    const tab = await chrome.tabs.get(tabId).catch(() => null);
+    const tab = await webext.tabs.get(tabId).catch(() => null);
     if (!tab) throw new Error("sessionChanged");
     if (tab.status !== "complete") continue;
     if (!tab.url?.startsWith(origin + "/")) throw new Error("loginRequired");
@@ -155,7 +158,20 @@ export async function connect(signal) {
     secUid.length > 512
   )
     throw new Error("loginRequired");
-  const target = { tabId, documentIds: [frame.documentId] };
+  const target = { tabId };
+  let identity;
+  if (frame.documentId) {
+    target.documentIds = [frame.documentId];
+  } else {
+    // Firefox anterior a 153 y Safari anterior a 18.4 no devuelven documentId.
+    // Una recarga destruye esta marca del contexto aislado de la extensión.
+    const marker = await execute(target, () => {
+      globalThis.__likesDocument = crypto.randomUUID();
+      return globalThis.__likesDocument;
+    });
+    identity = marker.result;
+    if (!identity) throw new Error("sessionChanged");
+  }
 
   async function send(operation, gate) {
     signal.throwIfAborted();
@@ -170,6 +186,7 @@ export async function connect(signal) {
         ...operation,
         secUid,
         csrf: result.csrf,
+        identity: identity ?? null,
       },
     ]);
     if (response?.ok !== true)

@@ -1,13 +1,14 @@
-import { mkdir, readFile, rename, rm } from "node:fs/promises";
+import { mkdir, readFile, writeFile, cp, rm } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
 
 const load = async (name) => JSON.parse(await readFile(name, "utf8"));
-const { version } = await load("manifest.json");
+const base = await load("manifest.json");
+const { version } = base;
 if (version !== (await load("package.json")).version)
   throw new Error("Las versiones no coinciden");
 const files = [
-  "manifest.json",
+  "platform.js",
   "LICENSE",
   "PRIVACY.md",
   "popup.html",
@@ -31,9 +32,34 @@ await mkdir("dist", { recursive: true });
 for (const file of files) {
   if (file.endsWith(".js")) execFileSync(process.execPath, ["--check", file]);
 }
-const archive = resolve("dist/tiktok-" + version + ".zip");
-await rm("dist/package.zip", { force: true });
-execFileSync("zip", ["-Xq", "dist/package.zip", ...files]);
-await rename("dist/package.zip", archive);
-await rm("dist/extension", { recursive: true, force: true });
-execFileSync("unzip", ["-oq", archive, "-d", "dist/extension"]);
+for (const family of ["chromium", "firefox", "safari"]) {
+  const manifest = structuredClone(base);
+  if (family !== "chromium") delete manifest.minimum_chrome_version;
+  if (family === "firefox")
+    manifest.browser_specific_settings = {
+      gecko: {
+        id: "likes-tiktok@alvarezjose.me",
+        strict_min_version: "140.0",
+        data_collection_permissions: {
+          required: [
+            "authenticationInfo",
+            "personallyIdentifyingInfo",
+            "websiteActivity",
+          ],
+        },
+      },
+      gecko_android: { strict_min_version: "142.0" },
+    };
+  const path = resolve("dist", family);
+  const zip = resolve("dist", "tiktok-" + version + "-" + family + ".zip");
+  await rm(path, { recursive: true, force: true });
+  await rm(zip, { force: true });
+  await mkdir(path);
+  for (const file of files) await cp(file, path + "/" + file);
+  await writeFile(
+    path + "/manifest.json",
+    JSON.stringify(manifest, null, 2) + "\n",
+  );
+  execFileSync("zip", ["-Xq", zip, "manifest.json", ...files], { cwd: path });
+  execFileSync("unzip", ["-tq", zip]);
+}

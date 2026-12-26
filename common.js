@@ -1,5 +1,6 @@
+import { webext } from "./platform.js";
 export const byId = (id) => document.getElementById(id);
-export const t = (key) => chrome.i18n.getMessage(key);
+export const t = (key) => webext.i18n.getMessage(key);
 document.documentElement.lang = t("lang");
 for (const node of document.querySelectorAll("[data-i18n]"))
   node.textContent = t(node.dataset.i18n);

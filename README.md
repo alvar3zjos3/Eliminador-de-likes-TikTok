@@ -1,19 +1,40 @@
 # Eliminador de Me gusta de TikTok
 
-Extensión de Chrome para **quitar automáticamente todos tus Me gusta**. Confirma la cuenta una vez y deja que la extensión recorra las páginas y procese cada vídeo. También puedes filtrar por palabras o elegir los vídeos a mano.
+Extensión para navegadores de escritorio que permite **quitar automáticamente todos tus Me gusta**. Confirma la cuenta una vez y deja que la extensión recorra las páginas y procese cada vídeo. También puedes filtrar por palabras o elegir los vídeos a mano.
 
 <p align="center">
   <img src="docs/ventana.png" alt="Ventana de la extensión con el modo automático seleccionado" width="390">
 </p>
 
-## Instalación
+## Instalación por navegador
 
-1. Descarga el [código fuente](https://github.com/alvar3zjos3/Eliminador-de-likes-TikTok/archive/refs/heads/main.zip) o el ZIP de la ejecución que quieras probar en [GitHub Actions](https://github.com/alvar3zjos3/Eliminador-de-likes-TikTok/actions/workflows/ci.yml). Para descargar artefactos necesitas iniciar sesión en GitHub.
-2. Descomprime el ZIP en una carpeta que puedas conservar. Si descargaste el código fuente, entra en la carpeta del proyecto.
-3. En Chrome de escritorio, abre `chrome://extensions`, activa **Modo de desarrollador** y pulsa **Cargar descomprimida**.
-4. Selecciona la carpeta que contiene `manifest.json`. Fija el icono del corazón a la barra del navegador.
+Abre la última ejecución correcta de [GitHub Actions](https://github.com/alvar3zjos3/Eliminador-de-likes-TikTok/actions/workflows/ci.yml) con tu sesión de GitHub iniciada. En **Artifacts** descarga el paquete que corresponda a tu navegador. Los paquetes de prueba se conservan 30 días.
 
-Usa una versión actualizada de Chrome. El mínimo técnico es Chrome 106. Para actualizar una instalación manual, sustituye los archivos en su carpeta y pulsa **Recargar** en la ficha de la extensión. Cierra las pestañas de TikTok abiertas con versiones anteriores antes de empezar.
+| Navegador                                                                 | Paquete y compatibilidad                                                                                                      |
+| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Chrome, Edge, Brave, Opera y Vivaldi de escritorio                        | `chromium.zip`. Requiere Chromium 106 o posterior y compatibilidad con Manifest V3. Pruebas automatizadas en Chromium.        |
+| Firefox de escritorio                                                     | `firefox.zip`. Firefox 140 o posterior. Instalación temporal para pruebas.                                                    |
+| Firefox para Android                                                      | Manifiesto preparado desde Firefox 142. La distribución normal requiere un complemento firmado y compatible con Android.      |
+| Safari en Mac, iPhone y iPad                                              | `Safari-Xcode`. Proyecto para compilar y firmar en un Mac con Xcode. Se recomienda Safari 18.4 o posterior.                   |
+| Chrome para Android y navegadores móviles sin extensiones web compatibles | No se puede cargar el ZIP en estas aplicaciones. La extensión actúa sobre la web de TikTok y no controla su aplicación móvil. |
+
+### Navegadores basados en Chromium
+
+1. Descomprime el ZIP en una carpeta que puedas conservar. También puedes usar la raíz del [código fuente](https://github.com/alvar3zjos3/Eliminador-de-likes-TikTok/archive/refs/heads/main.zip).
+2. Abre el gestor de extensiones de tu navegador. En Chrome usa `chrome://extensions`, en Edge `edge://extensions`, en Brave `brave://extensions`, en Opera `opera://extensions` y en Vivaldi `vivaldi://extensions`.
+3. Activa **Modo de desarrollador**, pulsa **Cargar descomprimida** y elige la carpeta con `manifest.json`. Fija el corazón a la barra del navegador.
+
+### Firefox
+
+1. Abre `about:debugging#/runtime/this-firefox` y pulsa **Cargar complemento temporal**.
+2. Elige el ZIP de Firefox o su `manifest.json` descomprimido. Comprueba los permisos del sitio en `about:addons`.
+3. El complemento temporal se retira al reiniciar Firefox. La instalación permanente en Firefox estándar requiere la firma de Mozilla.
+
+### Safari
+
+Descomprime el proyecto de Xcode en el Mac, abre el archivo `.xcodeproj` y selecciona tu equipo de firma para la aplicación y su extensión. Elige el destino macOS o iOS y ejecuta la aplicación. Activa la extensión en los ajustes de Safari y permite el acceso a `www.tiktok.com`. Un ZIP de Chromium o Firefox no se instala directamente en Safari.
+
+En cualquier navegador, cierra las pestañas de TikTok abiertas con versiones anteriores antes de empezar. En móviles, el sistema puede suspender pestañas en segundo plano y TikTok puede mostrar una versión distinta de la web. Las pruebas en ordenador no garantizan la ejecución en un teléfono.
 
 ## Eliminar todos automáticamente
 
@@ -54,24 +75,31 @@ Proyecto independiente para cuentas propias. Usa funciones internas de la web de
 
 La extensión solo solicita `storage`, `scripting` y acceso a `https://www.tiktok.com/*`. No requiere claves de desarrollador, servidores propios ni bibliotecas externas en ejecución. [Política de privacidad](PRIVACY.md).
 
-Idiomas disponibles según la configuración de Chrome — español, alemán, francés, portugués de Brasil, turco, indonesio y malayo.
+Idiomas disponibles según la configuración del navegador — español, alemán, francés, portugués de Brasil, turco, indonesio y malayo.
 
 ## Desarrollo y pruebas
 
-Se recomienda Node.js 26 con npm, OpenSSL 3, `zip` y `unzip` en Linux. Instala las dependencias únicamente para desarrollo.
+Se recomienda Node.js 26 con npm, OpenSSL 3, `zip`, `unzip` y geckodriver 0.37.1 en Linux. Instala las dependencias únicamente para desarrollo.
 
 ```sh
 npm ci --ignore-scripts
-npx playwright install --with-deps chromium --no-shell
+npx playwright install --with-deps chromium firefox webkit --no-shell
 npm run format:check
 npm audit --audit-level=low
 npm test
 npm run build
 npm run test:browser
+npm run test:firefox
+npm run test:webkit
 ```
 
-El empaquetado incluye una lista explícita de archivos. Las pruebas cargan el contenido del ZIP en `dist/extension` con un perfil temporal de Chromium. Un servidor HTTPS local simula la sesión y las respuestas de TikTok. El navegador de pruebas solo resuelve ese sitio hacia el servidor local y bloquea la resolución de otros dominios. Para regenerar las capturas usa `SCREENSHOTS=1 npm run test:browser`.
+El empaquetado usa una lista explícita de archivos y genera una carpeta y un ZIP por familia en `dist/`. En un Mac con Xcode, ejecuta `bash tools/safari.sh` después de la compilación para generar el proyecto de Safari y compilar los destinos sin firma.
 
-GitHub Actions repite estas comprobaciones en cada solicitud de cambios y al actualizar `main`. El ZIP se conserva 30 días cuando pasa la suite. Dependabot revisa semanalmente las herramientas de desarrollo y las acciones.
+- Chromium carga la carpeta generada y comprueba los dos modos, los informes, el teclado y los fallos de red. Para regenerar las capturas usa `SCREENSHOTS=1 npm run test:browser`.
+- Firefox instala temporalmente el ZIP en un perfil de pruebas. Geckodriver necesita acceso al contexto de la extensión para probar su ventana. El controlador se limita a la interfaz local.
+- Ambos navegadores usan un servidor HTTPS de prueba que simula TikTok. Las pruebas no necesitan una cuenta real.
+- WebKit prueba la interfaz a distintos anchos con las API de extensión simuladas. El trabajo de macOS comprueba la compilación en Xcode. La firma de distribución y las pruebas en dispositivos físicos son independientes.
+
+GitHub Actions repite las comprobaciones en cada solicitud de cambios y al actualizar `main`. Dependabot revisa semanalmente las herramientas de desarrollo y las acciones.
 
 [Licencia MIT](LICENSE)

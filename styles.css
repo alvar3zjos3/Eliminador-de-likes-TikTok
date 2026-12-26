@@ -636,3 +636,34 @@ li small {
 .popup:has(details[open]) #terms {
   margin-top: 7px;
 }
+@media (max-width: 389px) {
+  .popup {
+    width: clamp(320px, 100vw, 390px);
+    padding-inline: 16px;
+  }
+  .popup h1 {
+    font-size: clamp(24px, 8vw, 32px);
+  }
+  .popup .mast {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    gap: 7px;
+    font-size: 14px;
+  }
+  #summary {
+    font-size: 11px;
+  }
+  .popup .intro {
+    padding-block: 18px;
+  }
+  .popup .intro > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .popup .fields {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+  }
+}

@@ -1,3 +1,4 @@
+import { webext } from "./platform.js";
 import { byId as el, t } from "./common.js";
 import {
   collect,
@@ -257,8 +258,8 @@ async function start() {
   const key = location.hash.slice(1);
   history.replaceState(null, "", "review.html");
   if (!/^[0-9a-f-]{36}$/.test(key)) throw new Error("expired");
-  const job = (await chrome.storage.session.get(key))[key];
-  await chrome.storage.session.remove(key);
+  const job = (await webext.storage.session.get(key))[key];
+  await webext.storage.session.remove(key);
   if (!job || Date.now() - job.created > 60_000) throw new Error("expired");
   await navigator.locks.request(
     "tiktok-review",

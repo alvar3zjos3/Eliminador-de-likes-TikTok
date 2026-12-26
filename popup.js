@@ -1,8 +1,9 @@
+import { webext } from "./platform.js";
 import { byId as el, t } from "./common.js";
 import { defaults, keywords, preferences } from "./core.js";
 
 const form = el("options");
-el("version").textContent = "v" + chrome.runtime.getManifest().version;
+el("version").textContent = "v" + webext.runtime.getManifest().version;
 el("words").placeholder = t("sample");
 
 function sync() {
@@ -67,19 +68,19 @@ form.addEventListener("submit", async (event) => {
     const words = mode === "filter" ? el("words").value.trim() : "";
     keywords(mode, words);
     const config = read();
-    await chrome.storage.local.set({
+    await webext.storage.local.set({
       tlvrConfig: { ...config, useKeywords: mode === "filter" },
     });
     const key = crypto.randomUUID();
-    await chrome.storage.session.set({
+    await webext.storage.session.set({
       [key]: { strategy, mode, words, config, created: Date.now() },
     });
     try {
-      await chrome.tabs.create({
-        url: chrome.runtime.getURL("review.html#" + key),
+      await webext.tabs.create({
+        url: webext.runtime.getURL("review.html") + "#" + key,
       });
     } catch (error) {
-      await chrome.storage.session.remove(key);
+      await webext.storage.session.remove(key);
       throw error;
     }
     window.close();
@@ -96,7 +97,7 @@ form.addEventListener("submit", async (event) => {
 });
 
 try {
-  const { tlvrConfig } = await chrome.storage.local.get("tlvrConfig");
+  const { tlvrConfig } = await webext.storage.local.get("tlvrConfig");
   let config = defaults;
   if (tlvrConfig) {
     try {
@@ -104,7 +105,7 @@ try {
     } catch {
       config = defaults;
     }
-    await chrome.storage.local.set({
+    await webext.storage.local.set({
       tlvrConfig: { ...config, useKeywords: !!tlvrConfig.useKeywords },
     });
   }
