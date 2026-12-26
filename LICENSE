@@ -1,21 +1,29 @@
-MIT License
+Licencia de uso de la extensión
+Copyright (c) 2026 Jose Alvarez. Todos los derechos reservados.
 
-Copyright (c) 2026 Jose Alvarez
+Ámbito
+Esta licencia cubre exclusivamente las aportaciones originales de Jose Alvarez
+incorporadas a partir de la versión 2.1.1 que no estén sujetas a otra licencia.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Permisos
+Se autoriza gratuitamente a descargar los ZIP oficiales publicados por el titular,
+instalar y utilizar la extensión para gestionar las cuentas propias. Esto incluye
+las copias locales, la compilación, la configuración de firma y los ajustes de
+instalación estrictamente necesarios para ese uso en los dispositivos del usuario.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+Reservas
+Salvo autorización escrita del titular, quedan reservados los derechos de
+modificación, creación de obras derivadas, publicación, redistribución, venta
+y sublicencia de estas aportaciones. No se conceden derechos sobre marcas.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Excepciones y derechos anteriores
+Se respetan los derechos irrenunciables reconocidos por la legislación aplicable,
+los permisos que correspondan por las condiciones de GitHub y las licencias
+de terceros. El código publicado bajo MIT hasta la versión 2.1.0 conserva
+sus permisos, incluidos los de modificación y redistribución. El texto y los
+avisos de esa licencia se incluyen en LICENSE-MIT.
+
+Garantías
+En la medida permitida por la ley, la extensión se ofrece tal cual, sin garantía
+de continuidad o compatibilidad con TikTok. Las acciones pueden ser irreversibles.
+El usuario debe revisar la cuenta y el alcance antes de confirmar.

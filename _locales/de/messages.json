@@ -232,5 +232,14 @@
   },
   "confirmed": {
     "message": "Entfernt"
+  },
+  "inspect": {
+    "message": "Verbindung prüfen"
+  },
+  "connected": {
+    "message": "Lesen bestätigt"
+  },
+  "readOnlyHint": {
+    "message": "Nur die erste Seite wurde gelesen. Keine Änderungen."
   }
 }

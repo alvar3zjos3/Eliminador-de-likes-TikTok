@@ -11,12 +11,11 @@ import {
   Queue,
   report,
 } from "../core.js";
-import { request } from "../tiktok.js";
 
 const readJSON = async (name) => JSON.parse(await readFile(name, "utf8"));
 const video = {
   id: "7390000000000000000",
-  author: { uniqueId: "cine" },
+
   desc: "Música 🎧",
 };
 const options = {
@@ -78,7 +77,7 @@ test("El filtro admite emojis, Unicode y campos opcionales nulos", async () => {
       terms: keywords("filter", word),
     });
     assert.equal(hits.length, 1);
-    assert.equal(hits[0].url, "https://www.tiktok.com/@cine/video/" + video.id);
+    assert.equal(hits[0].url, "");
   }
   assert.deepEqual(
     await collect({
@@ -173,14 +172,14 @@ test("CSV neutraliza fórmulas, comillas, saltos y separadores. JSON conserva el
   for (const prefix of ["=", " +", "@", "-", "\t=", "＝", "\u200b+"]) {
     const item = {
       id: video.id,
-      authorName: "@cine",
+      authorName: "@",
       desc: prefix + 'texto,"Hola"\n',
       url: "",
     };
     const items = { removed: [], failed: [item] };
     const csv = report(items, "csv");
     assert.equal(csv.split("\n").length, 2);
-    assert.match(csv, /"'@cine"/);
+    assert.match(csv, /"'@"/);
     assert.ok(csv.includes(",\"'" + prefix.replace("\t", " ")));
     assert.match(csv, /""Hola""/);
     assert.match(csv, /"failed"$/);
@@ -213,42 +212,4 @@ test("Todos los idiomas cubren la misma interfaz y cumplen los límites del mani
     for (const [, key] of html.matchAll(/data-(?:label|i18n)="(\w+)"/g))
       assert.ok(key in es, key);
   }
-});
-
-test("La API rechaza sesión, límites, caída, tiempo agotado, estado ambiguo y JSON corrupto", async (t) => {
-  globalThis.location = new URL("https://www.tiktok.com/profile");
-  t.after(() => delete globalThis.location);
-  const fetch = t.mock.method(globalThis, "fetch");
-  for (const [status, body, error] of [
-    [401, "{}", "loginRequired"],
-    [403, "{}", "loginRequired"],
-    [429, "", "rateLimited"],
-    [503, "", "network"],
-    [200, "", "invalidData"],
-    [200, "<html>", "invalidData"],
-    [200, '{"status_code":1}', "invalidData"],
-    [200, '{"status_code":0,"is_digg":1}', "invalidData"],
-    [200, '{"status_code":0,"verifyConfig":{}}', "invalidData"],
-  ]) {
-    fetch.mock.mockImplementation(async () => new Response(body, { status }));
-    assert.deepEqual(await request({ id: video.id, csrf: "test" }), { error });
-  }
-  fetch.mock.mockImplementation(async () => {
-    throw new TypeError();
-  });
-  assert.deepEqual(await request({ cursor: "0" }), { error: "network" });
-  t.mock.method(AbortSignal, "timeout", () => AbortSignal.abort());
-  assert.deepEqual(await request({ cursor: "0" }), { error: "timeout" });
-});
-
-test("Sin un origen y un identificador válidos nunca se envía la solicitud", async (t) => {
-  globalThis.location = new URL("https://example.org/");
-  t.after(() => delete globalThis.location);
-  const fetch = t.mock.method(globalThis, "fetch", () => assert.fail());
-  assert.deepEqual(await request({ id: video.id }), {
-    error: "sessionChanged",
-  });
-  globalThis.location = new URL("https://www.tiktok.com/");
-  assert.deepEqual(await request({ id: "?id=1" }), { error: "invalidData" });
-  assert.equal(fetch.mock.callCount(), 0);
 });

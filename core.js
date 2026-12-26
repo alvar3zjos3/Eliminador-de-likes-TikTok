@@ -100,14 +100,8 @@ export async function collect({ list, terms, wait, onPage, signal }) {
     cursors.add(cursor);
     const page = await list(cursor);
     signal.throwIfAborted();
-    if (
-      !Array.isArray(page?.itemList) ||
-      ![true, false, 1, 0].includes(page.hasMore)
-    )
-      throw new Error("invalidData");
     const previous = ids.size;
-    for (const raw of page.itemList) {
-      const item = video(raw);
+    for (const item of pageItems(page)) {
       if (ids.has(item.id)) continue;
       ids.add(item.id);
       if (
@@ -208,4 +202,15 @@ export class Queue {
       }
     }
   }
+}
+
+export function pageItems(page) {
+  if (
+    !Array.isArray(page?.itemList) ||
+    ![true, false, 1, 0].includes(page.hasMore)
+  )
+    throw new Error("invalidData");
+  if (page.hasMore && (!page.itemList.length || digits(page.cursor) === "0"))
+    throw new Error("incomplete");
+  return page.itemList.map(video);
 }

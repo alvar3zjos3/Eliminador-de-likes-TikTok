@@ -232,5 +232,14 @@
   },
   "confirmed": {
     "message": "Kaldırıldı"
+  },
+  "inspect": {
+    "message": "Bağlantıyı denetle"
+  },
+  "connected": {
+    "message": "Okuma doğrulandı"
+  },
+  "readOnlyHint": {
+    "message": "Yalnızca ilk sayfa okundu. Değişiklik yapılmadı."
   }
 }

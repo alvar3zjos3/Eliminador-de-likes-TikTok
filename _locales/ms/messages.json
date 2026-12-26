@@ -232,5 +232,14 @@
   },
   "confirmed": {
     "message": "Dibuang"
+  },
+  "inspect": {
+    "message": "Semak sambungan"
+  },
+  "connected": {
+    "message": "Bacaan disahkan"
+  },
+  "readOnlyHint": {
+    "message": "Hanya halaman pertama dibaca. Tiada perubahan."
   }
 }

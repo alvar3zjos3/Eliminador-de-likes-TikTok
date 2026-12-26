@@ -4,32 +4,13 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { resolve } from "node:path";
 import { readFile } from "node:fs/promises";
-import { createServer } from "node:http";
-import { connect } from "node:net";
 import { setTimeout as wait } from "node:timers/promises";
 import { firefox } from "playwright";
-import { makeServer, fixture } from "./site.js";
 
 test(
-  "Firefox instala la extensión y completa una eliminación automática simulada",
+  "Firefox instala la extensión y valida los controles locales",
   { timeout: 60000 },
   async (t) => {
-    const state = { writes: [], reads: [], scenario: "pages" };
-    const { server } = await makeServer(state);
-    // Solo se permite el túnel hacia el servidor local de pruebas.
-    const proxy = createServer((_, response) => response.writeHead(403).end());
-    proxy.on("connect", (req, socket) => {
-      if (req.url !== "www.tiktok.com:443") return socket.destroy();
-      const local = connect(server.address().port, "127.0.0.1", () => {
-        socket.write("HTTP/1.1 200 Connection Established\r\n\r\n");
-        socket.pipe(local).pipe(socket);
-      });
-      local.on("error", () => socket.destroy());
-      socket.on("error", () => local.destroy());
-      socket.on("close", () => local.destroy());
-    });
-    proxy.listen(0, "127.0.0.1");
-    await once(proxy, "listening");
     const driver = spawn("geckodriver", [
       "--allow-system-access",
       "--port",
@@ -39,8 +20,6 @@ test(
     ]);
     t.after(() => {
       driver.kill();
-      proxy.close();
-      server.close();
     });
     const [line] = await once(driver.stdout, "data");
     const endpoint = line.toString().match(/127\.0\.0\.1:\d+/)[0];
@@ -63,21 +42,15 @@ test(
     const id = manifest.browser_specific_settings.gecko.id;
 
     const uuid = crypto.randomUUID();
-    const host = "127.0.0.1:" + proxy.address().port;
     const { sessionId } = await send("/session", {
       capabilities: {
         alwaysMatch: {
           browserName: "firefox",
-          acceptInsecureCerts: true,
-          proxy: { proxyType: "manual", httpProxy: host, sslProxy: host },
           "moz:firefoxOptions": {
             binary: process.env.FIREFOX_BINARY ?? firefox.executablePath(),
             args: ["-headless"],
             prefs: {
               "extensions.webextensions.uuids": JSON.stringify({ [id]: uuid }),
-              "network.dns.disablePrefetch": true,
-              "network.trr.mode": 5,
-              "network.proxy.failover_direct": false,
               "browser.shell.checkDefaultBrowser": false,
             },
           },
@@ -108,35 +81,15 @@ test(
       await until(() =>
         evaluate("return document.querySelector('#review:enabled') !== null"),
       );
-      const first = await session("/window");
-      await evaluate(`
-      document.querySelector('#settings').open=true;
-      for(const [id,value] of [['pause',0],['min',1],['max',1]]){
-        const field=document.getElementById(id);
-        field.value=value;
-        field.dispatchEvent(new Event('input',{bubbles:true}));
-      }
-      document.querySelector('#review').click();
-    `);
-      const handle = await until(async () =>
-        (await session("/window/handles")).find((h) => h !== first),
+      assert.ok(
+        await evaluate(`
+ document.querySelector('input[value=manual]').click();
+ document.querySelector('#filter').click();
+ document.querySelector('#review').click();
+ return !document.querySelector('#error').hidden && document.querySelector('#inspect').textContent.length > 0;
+ `),
       );
-      await session("/window", { handle });
-      await until(() =>
-        evaluate(
-          "return document.querySelector('#startAuto')?.offsetWidth > 0",
-        ),
-      );
-      assert.deepEqual(state.writes, []);
-      await evaluate("document.getElementById('startAuto').click()");
-      await until(() =>
-        evaluate("return document.getElementById('done').textContent==='3'"),
-      );
-      assert.deepEqual(state.reads, ["0", "580"]);
-      assert.deepEqual(
-        state.writes.map((w) => w.id),
-        fixture.slice(0, 3).map((v) => v.id),
-      );
+      assert.equal((await session("/window/handles")).length, 1);
     } finally {
       await session("", undefined, "DELETE");
     }

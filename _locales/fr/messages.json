@@ -232,5 +232,14 @@
   },
   "confirmed": {
     "message": "Retiré"
+  },
+  "inspect": {
+    "message": "Vérifier la connexion"
+  },
+  "connected": {
+    "message": "Lecture vérifiée"
+  },
+  "readOnlyHint": {
+    "message": "Seule la première page a été lue. Aucune modification."
   }
 }
