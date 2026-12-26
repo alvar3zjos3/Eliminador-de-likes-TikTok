@@ -113,6 +113,10 @@ Chromium prueba los controles, el teclado y la accesibilidad de la extensión in
 
 La integración continua no inicia sesión ni realiza retiradas. Antes de publicar, instala el paquete, inicia sesión en tu cuenta de prueba y pulsa **Comprobar conexión**. Verifica la cuenta y comprueba que la lista sigue intacta. En **Manual**, desmarca todo y elige exclusivamente el elemento autorizado. Confirma la operación y comprueba el resultado al volver a cargar el perfil. Si TikTok pide una verificación o limita las solicitudes, detén la prueba. Nunca adjuntes credenciales ni datos de la cuenta al informe.
 
+## Tiendas de extensiones
+
+[Paquetes y fichas de revisión para Chrome, Firefox y Edge](docs/tiendas.md). La distribución disponible se encuentra en GitHub Releases. Las tiendas requieren revisión independiente.
+
 ## Licencia
 
 [Licencia de uso](LICENSE) de Jose Alvarez para las aportaciones nuevas desde la v2.1.1. Puedes instalar y usar los ZIP oficiales. El código publicado previamente bajo [MIT](LICENSE-MIT) mantiene sus permisos.

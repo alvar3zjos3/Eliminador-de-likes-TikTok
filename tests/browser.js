@@ -125,3 +125,10 @@ test("Las excepciones inválidas bloquean el diálogo y las válidas cambian el 
   await popup.locator("#rules .primary").click();
   assert.notEqual(await popup.locator("#action").innerText(), initial);
 });
+test("Prepara capturas de tienda sin datos de cuenta", async () => {
+  await mkdir("dist/stores", { recursive: true });
+  await popup.setViewportSize({ width: 1280, height: 800 });
+  await popup.screenshot({ path: "dist/stores/inicio.png" });
+  await popup.locator("#openRules").click();
+  await popup.screenshot({ path: "dist/stores/filtros.png" });
+});
