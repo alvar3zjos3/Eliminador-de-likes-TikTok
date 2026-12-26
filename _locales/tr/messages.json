@@ -3,7 +3,7 @@
     "message": "tr"
   },
   "appTitle": {
-    "message": "TikTok beğenilerini kaldır"
+    "message": "TikTok etkinlik yöneticisi"
   },
   "description": {
     "message": "Tüm beğenileri otomatik kaldır veya videoları seç. Filtreler ve CSV ya da JSON raporları dahildir."
@@ -313,5 +313,35 @@
   },
   "daily": {
     "message": "Başlangıç gününe göre kaldırılanlar"
+  },
+  "manage": {
+    "message": "Diğer işlemler"
+  },
+  "manager": {
+    "message": "Açık videoları yönet"
+  },
+  "bookmarks": {
+    "message": "Favorilerden kaldır"
+  },
+  "reposts": {
+    "message": "Yeniden paylaşımı kaldır"
+  },
+  "collections": {
+    "message": "Koleksiyondan kaldır"
+  },
+  "scan": {
+    "message": "Sekmeleri incele"
+  },
+  "openHelp": {
+    "message": "Videoları bu pencerede ayrı sekmelerde aç. Yalnızca görünür işlemler sunulur. Video, mesaj ve koleksiyonlar silinmez."
+  },
+  "noControls": {
+    "message": "Uygun işlem yok. Video menüsünü aç veya TikTok uygulamasını kullan."
+  },
+  "confirmChanges": {
+    "message": "Değişiklikleri onayla"
+  },
+  "verifyResult": {
+    "message": "Tekrarlamadan önce TikTok’ta kontrol et."
   }
 }

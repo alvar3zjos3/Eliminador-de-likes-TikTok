@@ -132,3 +132,18 @@ test("Prepara capturas de tienda sin datos de cuenta", async () => {
   await popup.locator("#openRules").click();
   await popup.screenshot({ path: "dist/stores/filtros.png" });
 });
+test("Sin vídeos de TikTok no se habilita ninguna retirada", async () => {
+  await popup.goto(extension + "manager.html");
+  await audit(popup);
+  for (const option of await popup.locator("#modes button").all()) {
+    await option.click();
+    await popup.locator("#scan").click();
+    await popup.waitForFunction(
+      () =>
+        document.querySelector("#feedback").textContent ===
+        chrome.i18n.getMessage("noControls"),
+    );
+    assert.ok(await popup.locator("#proceed").isDisabled());
+    assert.equal(await popup.locator("#videos li").count(), 0);
+  }
+});

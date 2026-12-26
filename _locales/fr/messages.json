@@ -3,7 +3,7 @@
     "message": "fr"
   },
   "appTitle": {
-    "message": "Retirer les J’aime TikTok"
+    "message": "Gestionnaire d’activité pour TikTok"
   },
   "description": {
     "message": "Retirez automatiquement tous vos J’aime TikTok ou choisissez des vidéos. Filtres et rapports CSV et JSON."
@@ -313,5 +313,35 @@
   },
   "daily": {
     "message": "Retraits par date de début"
+  },
+  "manage": {
+    "message": "Autres actions"
+  },
+  "manager": {
+    "message": "Gérer les vidéos ouvertes"
+  },
+  "bookmarks": {
+    "message": "Retirer des favoris"
+  },
+  "reposts": {
+    "message": "Annuler la republication"
+  },
+  "collections": {
+    "message": "Retirer de la collection"
+  },
+  "scan": {
+    "message": "Vérifier les onglets"
+  },
+  "openHelp": {
+    "message": "Ouvrez chaque vidéo dans un onglet de cette fenêtre. Seules les actions visibles sont proposées. Les vidéos, messages et collections entières sont conservés."
+  },
+  "noControls": {
+    "message": "Aucune commande compatible. Ouvrez la vidéo et son menu ou utilisez l’application TikTok."
+  },
+  "confirmChanges": {
+    "message": "Confirmer les modifications"
+  },
+  "verifyResult": {
+    "message": "Vérifiez sur TikTok avant de réessayer."
   }
 }

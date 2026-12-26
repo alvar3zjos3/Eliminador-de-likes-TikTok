@@ -4,7 +4,7 @@ import { delay } from "./core.js";
 const origin = "https://www.tiktok.com";
 
 // Esta función solo lee la sesión. No deja escuchas ni funciones instaladas en la página.
-function readContext() {
+export function readContext() {
   if (
     location.origin !== "https://www.tiktok.com" ||
     /^\/login(\/|$)/.test(location.pathname)
@@ -117,7 +117,7 @@ export async function request({ secUid, cursor, id, csrf, identity }) {
   }
 }
 
-async function execute(target, func, args = [], world = "ISOLATED") {
+export async function execute(target, func, args = [], world = "ISOLATED") {
   try {
     const [frame] = await webext.scripting.executeScript({
       target,

@@ -207,7 +207,12 @@ test("Todos los idiomas cubren la misma interfaz y cumplen los límites del mani
     assert.ok(messages.description.message.length <= 132);
     assert.ok(Object.values(messages).every((m) => m.message.trim()));
   }
-  for (const name of ["popup.html", "review.html"]) {
+  for (const name of [
+    "popup.html",
+    "review.html",
+    "history.html",
+    "manager.html",
+  ]) {
     const html = await readFile(name, "utf8");
     for (const [, key] of html.matchAll(/data-(?:label|i18n)="(\w+)"/g))
       assert.ok(key in es, key);
@@ -269,4 +274,16 @@ test("Informes agrupados en UTC sin campos privados ni doble recuento", () => {
   assert.equal(activityReport(stats, "csv").split("\n").length, 3);
   assert.ok(!activityReport(stats, "json").includes("private"));
   assert.equal(summarize([], 0).removed, 0);
+});
+import { videoPath } from "../controls.js";
+test("Solo se inspeccionan rutas de vídeo inequívocas", () => {
+  for (const bad of [
+    undefined,
+    "https://www.tiktok.com/messages",
+    "https://www.tiktok.com.example.org/",
+    "https://www.tiktok.com/profile",
+    "https://www.tiktok.com/login?next=/video/3",
+    "https://www.tiktok.com/@/video/1",
+  ])
+    assert.equal(videoPath(bad), null);
 });

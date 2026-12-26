@@ -342,6 +342,47 @@ button:disabled {
   justify-content: space-between;
   padding-inline: 18px;
 }
+.tools {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 8px;
+  font-size: 13px;
+}
+.tools a {
+  border: 1px solid #454549;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  margin-top: 10px;
+  color: var(--ink);
+  font-weight: 650;
+  text-align: center;
+  padding: 6px;
+}
+.modes {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.modes button {
+  flex: 1;
+  margin: 0;
+  font-size: 14px;
+}
+.modes [aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+#videos label,
+#details {
+  overflow-wrap: anywhere;
+}
+#details {
+  white-space: pre-wrap;
+  max-height: 42vh;
+  overflow: auto;
+  margin-block: 16px;
+}
 #inspect {
   margin-top: 10px;
   min-height: 38px;
@@ -664,7 +705,7 @@ dialog p {
 }
 .popup:has(details[open]) .intro p,
 .popup:has(details[open]) .intro img,
-.popup:has(details[open]) #inspect,
+.popup:has(details[open]) .tools,
 .popup:has(details[open]) footer {
   display: none;
 }
