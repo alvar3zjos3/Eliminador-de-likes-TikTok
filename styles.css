@@ -211,6 +211,37 @@ select {
 input::placeholder {
   color: #a4a4ab;
 }
+.filterLine {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  justify-content: space-between;
+}
+#openRules {
+  font-size: 13px;
+  width: auto;
+  padding: 0;
+  min-height: 26px;
+  border: 0;
+  color: var(--accent);
+}
+#rules {
+  width: min(360px, 96vw);
+  padding: 16px;
+  max-height: 92vh;
+}
+#rules h2 {
+  margin-top: 0;
+}
+.ruleActions {
+  display: flex;
+  gap: 6px;
+  margin-top: 12px;
+}
+.ruleActions button {
+  padding: 6px;
+  margin: 0;
+}
 details {
   margin: 17px 0 20px;
   border-block: 1px solid var(--line);
@@ -583,7 +614,7 @@ dialog p {
   transform: rotate(-45deg);
 }
 .popup:has(details[open]) .intro {
-  padding: 12px 0 18px;
+  padding: 5px 0 8px;
 }
 .popup:has(details[open]) .intro p,
 .popup:has(details[open]) .intro img,

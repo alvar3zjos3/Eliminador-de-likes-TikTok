@@ -6,7 +6,7 @@ Esta extensión está diseñada para navegadores con extensiones web. Al iniciar
 
 - **Cuenta y sesión.** Para mostrar la cuenta, la extensión lee su nombre de usuario y su identificador desde la página de TikTok. Usa el token de protección de solicitudes de la sesión cuando está disponible. Si falta, puede leer el valor de protección CSRF que la página expone en sus cookies. El navegador adjunta las credenciales de la sesión a las solicitudes del mismo origen. La extensión no solicita tu contraseña ni el permiso del navegador para gestionar cookies.
 - **Actividad.** TikTok recibe las consultas de la lista y las solicitudes para retirar los Me gusta. La extensión procesa en memoria el identificador de cada vídeo, su descripción, el nombre público del autor y un enlace al vídeo cuando se puede construir de forma segura.
-- **Filtro.** Las palabras se comparan localmente con las descripciones. Se transfieren a la pestaña de control mediante el almacenamiento temporal de la extensión y se borran de él al recoger la solicitud. Si la pestaña no llega a abrirse, el encargo caduca en un minuto y los datos temporales pendientes desaparecen como máximo al finalizar la sesión del navegador.
+- **Filtro.** Los criterios se comparan localmente con la fecha de publicación, el creador, el ID y la descripción. Se transfieren a la pestaña de control mediante el almacenamiento temporal de la extensión y se borran de él al recoger la solicitud. Si la pestaña no llega a abrirse, el encargo caduca en un minuto y los datos temporales pendientes desaparecen como máximo al finalizar la sesión del navegador.
 
 ## Conservación y control
 

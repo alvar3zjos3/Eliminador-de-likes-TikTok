@@ -265,5 +265,32 @@
   },
   "savedJob": {
     "message": "Semak atau padam senarai tertunda dalam sejarah."
+  },
+  "advanced": {
+    "message": "Penapis lanjutan"
+  },
+  "after": {
+    "message": "Terbit dari"
+  },
+  "before": {
+    "message": "Terbit hingga"
+  },
+  "authors": {
+    "message": "Pencipta"
+  },
+  "tags": {
+    "message": "Hashtag"
+  },
+  "exclude": {
+    "message": "Lindungi @akaun, #tag atau ID"
+  },
+  "apply": {
+    "message": "Guna"
+  },
+  "clear": {
+    "message": "Kosongkan"
+  },
+  "badRules": {
+    "message": "Semak tarikh, nama dan tag. Asingkan dengan koma."
   }
 }

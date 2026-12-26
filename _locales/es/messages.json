@@ -265,5 +265,32 @@
   },
   "savedJob": {
     "message": "Ya hay una lista pendiente. Revísala o bórrala en Historial antes de guardar otra."
+  },
+  "advanced": {
+    "message": "Filtros avanzados"
+  },
+  "after": {
+    "message": "Publicación desde"
+  },
+  "before": {
+    "message": "Publicación hasta"
+  },
+  "authors": {
+    "message": "Creadores"
+  },
+  "tags": {
+    "message": "Hashtags"
+  },
+  "exclude": {
+    "message": "Proteger @cuentas, #hashtags o ID"
+  },
+  "apply": {
+    "message": "Aplicar"
+  },
+  "clear": {
+    "message": "Limpiar"
+  },
+  "badRules": {
+    "message": "Revisa las fechas, nombres y etiquetas. Usa comas para separar valores."
   }
 }

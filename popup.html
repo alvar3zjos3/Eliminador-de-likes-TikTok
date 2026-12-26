@@ -54,11 +54,14 @@
               ></span
             ></label>
           </div>
-          <label class="filter"
-            ><input type="checkbox" id="filter" /><span
-              data-i18n="filter"
-            ></span
-          ></label>
+          <div class="filterLine">
+            <label class="filter"
+              ><input type="checkbox" id="filter" /><span
+                data-i18n="filter"
+              ></span
+            ></label>
+            <button type="button" id="openRules" data-i18n="advanced"></button>
+          </div>
           <label id="terms" hidden>
             <span class="caption" data-i18n="keywordHint"></span>
             <input
@@ -136,5 +139,37 @@
         <path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5zM8 12l3 3 5-6" /></svg
       ><span data-i18n="safe"></span>
     </footer>
+    <dialog id="rules" aria-labelledby="ruleTitle">
+      <form method="dialog" id="ruleForm">
+        <h2 id="ruleTitle" data-i18n="advanced"></h2>
+        <div class="fields">
+          <label
+            ><span data-i18n="after"></span> · UTC<input id="after" type="date"
+          /></label>
+          <label
+            ><span data-i18n="before"></span> · UTC<input
+              id="before"
+              type="date"
+          /></label>
+          <label
+            ><span data-i18n="authors"></span
+            ><input id="authors" maxlength="500" placeholder="@"
+          /></label>
+          <label
+            ><span data-i18n="tags"></span
+            ><input id="tags" maxlength="500" placeholder="#"
+          /></label>
+        </div>
+        <label
+          ><span data-i18n="exclude"></span><input id="exclude" maxlength="500"
+        /></label>
+        <p id="badRules" role="alert" data-i18n="badRules" hidden></p>
+        <div class="ruleActions">
+          <button class="primary" data-i18n="apply"></button>
+          <button type="button" id="clear" data-i18n="clear"></button
+          ><button type="button" id="back" data-i18n="back"></button>
+        </div>
+      </form>
+    </dialog>
   </body>
 </html>

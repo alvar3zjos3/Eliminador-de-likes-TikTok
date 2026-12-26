@@ -2,18 +2,46 @@ import { webext } from "./platform.js";
 import { byId as el, t } from "./common.js";
 import { defaults, keywords, preferences } from "./core.js";
 
+import { rules } from "./rules.js";
+let advanced = {};
+const fields = ["after", "before", "authors", "tags", "exclude"];
+el("openRules").onclick = () => {
+  for (const key of fields) el(key).value = advanced[key] ?? "";
+  el("badRules").hidden = true;
+  el("rules").showModal();
+};
+el("back").onclick = () => el("rules").close();
+el("clear").onclick = () => el("ruleForm").reset();
+el("ruleForm").onsubmit = (e) => {
+  e.preventDefault();
+  const raw = Object.fromEntries(
+    fields.map((k) => [k, el(k).value]).filter(([, v]) => v.length),
+  );
+  try {
+    rules(raw);
+  } catch {
+    el("badRules").hidden = false;
+    return;
+  }
+  advanced = raw;
+  el("rules").close();
+  sync();
+};
 const form = el("options");
 el("version").textContent = "v" + webext.runtime.getManifest().version;
 el("words").placeholder = t("sample");
 
 function sync() {
   const filtering = el("filter").checked;
+  const count = Object.keys(advanced).length;
+  el("openRules").textContent = t("advanced") + (count ? " · " + count : "");
+  const limited = filtering || count;
   const auto = form.elements.strategy.value === "auto";
   el("hint").textContent = t(
-    auto ? (filtering ? "autoFilter" : "autoHint") : "hint",
+    auto ? (limited ? "autoFilter" : "autoHint") : "hint",
   );
   el("action").textContent = t(
-    auto ? (filtering ? "removeMatches" : "removeAll") : "review",
+    auto ? (limited ? "removeMatches" : "removeAll") : "review",
   );
   const range = el("mode").value === "range";
   el("terms").hidden = !filtering;
@@ -95,7 +123,7 @@ form.addEventListener("submit", async (event) => {
     await webext.storage.local.set({
       tlvrConfig: { ...config, useKeywords: mode === "filter" },
     });
-    await launch({ strategy, mode, words, config });
+    await launch({ strategy, mode, words, config, advanced });
   } catch (error) {
     if (error.message === "invalidSettings") el("settings").open = true;
     if (error.message === "invalidFilter") el("words").focus();

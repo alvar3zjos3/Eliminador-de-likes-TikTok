@@ -106,6 +106,7 @@ export async function request({ secUid, cursor, id, csrf, identity }) {
       ? json.itemList.map((item) => ({
           id: item?.id,
           desc: item?.desc,
+          createTime: item?.createTime,
           author: { uniqueId: item?.author?.uniqueId },
         }))
       : null;

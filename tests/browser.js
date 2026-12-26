@@ -115,3 +115,13 @@ test("El historial vacío no habilita acciones", async () => {
   assert.ok(await popup.locator("#recover").isHidden());
   await audit(popup);
 });
+test("Las excepciones inválidas bloquean el diálogo y las válidas cambian el alcance", async () => {
+  const initial = await popup.locator("#action").innerText();
+  await popup.locator("#openRules").click();
+  await popup.locator("#exclude").fill("#");
+  await popup.locator("#rules .primary").click();
+  assert.ok(await popup.locator("#badRules").isVisible());
+  await popup.locator("#exclude").fill("#Música");
+  await popup.locator("#rules .primary").click();
+  assert.notEqual(await popup.locator("#action").innerText(), initial);
+});
