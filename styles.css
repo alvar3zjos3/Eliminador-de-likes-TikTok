@@ -353,6 +353,20 @@ footer svg {
   font-size: 16px;
   max-width: 620px;
 }
+.save {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0;
+  font-size: 14px;
+}
+.save input {
+  flex-shrink: 0;
+}
+#historyList p {
+  border-bottom: 1px solid var(--line);
+  padding: 16px 0;
+}
 .workspace {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 292px;

@@ -65,6 +65,12 @@ En cualquier navegador, cierra las pestañas de TikTok abiertas con versiones an
 | TikTok limita las solicitudes o devuelve una respuesta inesperada | Espera y revisa el resultado en TikTok. La extensión se detiene sin repetir escrituras.          |
 | La lista queda incompleta                                         | No se empieza a retirar ningún Me gusta de esa lista. Comprueba que TikTok muestra tu historial. |
 
+### Reanudar una lista
+
+Activa **Guardar progreso e historial en este dispositivo** en la confirmación. Si cierras el panel durante la retirada, abre **Historial → Revisar pendientes** con la misma cuenta. La extensión vuelve a leer los Me gusta y ofrece solo los pendientes que todavía existen. Revisa la selección antes de confirmar. Al continuar se sustituye la cola anterior por la nueva selección. Una operación interrumpida en pleno envío nunca se reintenta automáticamente. Si no queda nada pendiente, usa **Borrar datos locales** antes de guardar otra lista.
+
+El tiempo estimado refleja las pausas configuradas. La velocidad de TikTok y el tiempo que dejes la tarea en pausa pueden alargarlo.
+
 ## Privacidad y compatibilidad
 
 Proyecto independiente para cuentas propias. Usa funciones internas de la web de TikTok, que pueden cambiar o limitar el uso automatizado. Consulta las condiciones de la plataforma. La comprobación de conexión lee la primera página sin retirar nada. Si falla, revisa tu sesión y el acceso al sitio antes de seguir.

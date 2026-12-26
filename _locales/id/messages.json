@@ -241,5 +241,29 @@
   },
   "readOnlyHint": {
     "message": "Hanya halaman pertama yang dibaca. Tidak ada perubahan."
+  },
+  "history": {
+    "message": "Riwayat"
+  },
+  "remember": {
+    "message": "Simpan progres dan riwayat di perangkat ini"
+  },
+  "recover": {
+    "message": "Tinjau sisa"
+  },
+  "forget": {
+    "message": "Hapus data lokal"
+  },
+  "estimate": {
+    "message": "Perkiraan waktu"
+  },
+  "emptyHistory": {
+    "message": "Belum ada proses tersimpan."
+  },
+  "interrupted": {
+    "message": "Periksa tindakan terakhir di TikTok. Tindakan ini akan dilewati."
+  },
+  "savedJob": {
+    "message": "Periksa atau hapus daftar tertunda di riwayat."
   }
 }

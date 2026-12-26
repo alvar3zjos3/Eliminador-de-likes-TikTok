@@ -241,5 +241,29 @@
   },
   "readOnlyHint": {
     "message": "Hanya halaman pertama dibaca. Tiada perubahan."
+  },
+  "history": {
+    "message": "Sejarah"
+  },
+  "remember": {
+    "message": "Simpan kemajuan dan sejarah pada peranti ini"
+  },
+  "recover": {
+    "message": "Semak baki"
+  },
+  "forget": {
+    "message": "Padam data tempatan"
+  },
+  "estimate": {
+    "message": "Anggaran masa"
+  },
+  "emptyHistory": {
+    "message": "Tiada proses disimpan."
+  },
+  "interrupted": {
+    "message": "Semak tindakan terakhir di TikTok. Tindakan ini akan dilangkau."
+  },
+  "savedJob": {
+    "message": "Semak atau padam senarai tertunda dalam sejarah."
   }
 }

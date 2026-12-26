@@ -241,5 +241,29 @@
   },
   "readOnlyHint": {
     "message": "Nur die erste Seite wurde gelesen. Keine Änderungen."
+  },
+  "history": {
+    "message": "Verlauf"
+  },
+  "remember": {
+    "message": "Fortschritt und Verlauf lokal speichern"
+  },
+  "recover": {
+    "message": "Ausstehende prüfen"
+  },
+  "forget": {
+    "message": "Lokale Daten löschen"
+  },
+  "estimate": {
+    "message": "Geschätzte Zeit"
+  },
+  "emptyHistory": {
+    "message": "Keine gespeicherten Vorgänge."
+  },
+  "interrupted": {
+    "message": "Letzte unbestätigte Aktion auf TikTok prüfen. Sie wird übersprungen."
+  },
+  "savedJob": {
+    "message": "Offene Liste zuerst im Verlauf prüfen oder löschen."
   }
 }

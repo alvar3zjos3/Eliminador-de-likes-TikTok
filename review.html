@@ -31,6 +31,11 @@
       <section id="automatic" hidden>
         <bdi id="terms" hidden></bdi>
         <p data-i18n="warning"></p>
+        <label class="save"
+          ><input type="checkbox" id="keepAuto" /><span
+            data-i18n="remember"
+          ></span
+        ></label>
         <div>
           <button id="cancelAuto" data-i18n="cancel"></button>
           <button id="startAuto" class="danger"></button>
@@ -71,6 +76,7 @@
             data-label="removed"
             hidden
           ></progress>
+          <p id="eta" hidden></p>
           <dl>
             <div>
               <dt data-i18n="listed"></dt>
@@ -106,7 +112,11 @@
         <h2 id="question" data-i18n="question"></h2>
         <strong id="quantity"></strong>
         <p data-i18n="warning" id="warning"></p>
-        <button value="cancel" data-i18n="back" autofocus></button>
+        <label class="save"
+          ><input type="checkbox" id="keepManual" /><span
+            data-i18n="remember"
+          ></span></label
+        ><button value="cancel" data-i18n="back" autofocus></button>
         <button value="remove" class="danger" data-i18n="remove"></button>
       </form>
     </dialog>

@@ -241,5 +241,29 @@
   },
   "readOnlyHint": {
     "message": "Yalnızca ilk sayfa okundu. Değişiklik yapılmadı."
+  },
+  "history": {
+    "message": "Geçmiş"
+  },
+  "remember": {
+    "message": "İlerlemeyi ve geçmişi bu cihazda sakla"
+  },
+  "recover": {
+    "message": "Bekleyenleri incele"
+  },
+  "forget": {
+    "message": "Yerel verileri sil"
+  },
+  "estimate": {
+    "message": "Tahmini süre"
+  },
+  "emptyHistory": {
+    "message": "Kayıt yok."
+  },
+  "interrupted": {
+    "message": "Son belirsiz işlemi TikTok’ta kontrol et. Tekrarlanmayacak."
+  },
+  "savedJob": {
+    "message": "Geçmişteki bekleyen listeyi incele veya sil."
   }
 }

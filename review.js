@@ -12,6 +12,7 @@ import {
 } from "./core.js";
 import { connect } from "./tiktok.js";
 
+import { begin, saved, remaining, eta } from "./journal.js";
 const queue = new Queue();
 const { signal } = queue;
 const results = { removed: [], failed: [] };
@@ -186,7 +187,7 @@ el("stop").onclick = () => {
 };
 window.addEventListener("pagehide", () => queue.stop(), { once: true });
 
-async function run({ config, mode, words, strategy }) {
+async function run({ config, mode, words, strategy, resumeId }) {
   if (strategy === "inspect") {
     const api = await connect(signal);
     el("handle").textContent = api.handle;
@@ -207,6 +208,15 @@ async function run({ config, mode, words, strategy }) {
     t("download") + " · " + config.exportFileType.toUpperCase();
   el("download").onclick = () => download(config.exportFileType);
   document.querySelector("[data-login]").hidden = true;
+  let pending;
+  if (resumeId) {
+    const { batch, ids } = await saved();
+    if (automatic || batch?.id !== resumeId) throw new Error("expired");
+    pending = remaining(ids, batch, await api.fingerprint());
+    el("keepManual").checked = true;
+    el("keepManual").disabled = true;
+    el("scope").textContent = t("recover");
+  }
   if (automatic) await confirmAutomatic(terms);
   function allowPause(phase, detail) {
     el("pause").hidden = false;
@@ -239,6 +249,7 @@ async function run({ config, mode, words, strategy }) {
   });
   await queue.ready();
   el("pause").hidden = true;
+  if (pending) items = items.filter((v) => pending.has(v.id));
   if (!items.length) return status("none", "safe");
   for (const item of items) selected.add(item.id);
   let targets = items;
@@ -254,11 +265,33 @@ async function run({ config, mode, words, strategy }) {
   el("progress").hidden = false;
   el("progress").max = targets.length;
   el("stop").textContent = t("stop");
+  const remember = el(automatic ? "keepAuto" : "keepManual").checked;
+  const journal = remember
+    ? await begin(await api.fingerprint(), targets, resumeId)
+    : null;
+  const times =
+    config.requestIntervalMode === "range"
+      ? Object.values(config.requestIntervalRange)
+      : config.requestIntervalSet;
+  const seconds = times.reduce((a, b) => a + b) / times.length;
+  const estimate = () => {
+    const left = targets.length - results.removed.length;
+    el("eta").hidden = left < 2;
+    el("eta").textContent = t("estimate") + " · " + eta((left - 1) * seconds);
+  };
+  estimate();
   allowPause("running", "pending");
   await queue.run(targets, {
     results,
-    onChange: updateResults,
-    remove: (id) => api.remove(id, queue),
+    onChange: async (item) => {
+      updateResults(item);
+      estimate();
+      if (results.removed.at(-1) === item) await journal?.confirm();
+    },
+    remove: async (id) => {
+      await journal?.reserve();
+      return api.remove(id, queue);
+    },
     wait: () => delay(interval(config), signal),
   });
   status("finished", "reload");
@@ -290,6 +323,7 @@ try {
   const known = [
     "stopped",
     "busy",
+    "savedJob",
     "expired",
     "network",
     "rateLimited",
@@ -309,6 +343,7 @@ try {
   );
 } finally {
   editable = false;
+  el("eta").hidden = true;
   el("pause").hidden = el("confirm").hidden = el("stop").hidden = true;
   if (items.length) render();
 }

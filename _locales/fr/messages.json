@@ -241,5 +241,29 @@
   },
   "readOnlyHint": {
     "message": "Seule la première page a été lue. Aucune modification."
+  },
+  "history": {
+    "message": "Historique"
+  },
+  "remember": {
+    "message": "Enregistrer la progression et l’historique sur cet appareil"
+  },
+  "recover": {
+    "message": "Vérifier la suite"
+  },
+  "forget": {
+    "message": "Effacer les données locales"
+  },
+  "estimate": {
+    "message": "Durée estimée"
+  },
+  "emptyHistory": {
+    "message": "Aucun traitement enregistré."
+  },
+  "interrupted": {
+    "message": "Vérifiez sur TikTok la dernière action incertaine. Elle sera ignorée."
+  },
+  "savedJob": {
+    "message": "Vérifiez ou effacez la liste en attente dans l’historique."
   }
 }
