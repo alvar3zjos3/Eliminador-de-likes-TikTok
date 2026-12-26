@@ -292,5 +292,26 @@
   },
   "badRules": {
     "message": "Tarih, ad ve etiketleri kontrol et. Virgülle ayır."
+  },
+  "activity": {
+    "message": "Yerel etkinlik"
+  },
+  "period": {
+    "message": "Dönem"
+  },
+  "week": {
+    "message": "Son 7 gün"
+  },
+  "month": {
+    "message": "Son 30 gün"
+  },
+  "sessions": {
+    "message": "İşlemler"
+  },
+  "uncertain": {
+    "message": "Onaysız"
+  },
+  "daily": {
+    "message": "Başlangıç gününe göre kaldırılanlar"
   }
 }

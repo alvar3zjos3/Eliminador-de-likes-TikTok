@@ -292,5 +292,26 @@
   },
   "badRules": {
     "message": "Semak tarikh, nama dan tag. Asingkan dengan koma."
+  },
+  "activity": {
+    "message": "Aktiviti tempatan"
+  },
+  "period": {
+    "message": "Tempoh"
+  },
+  "week": {
+    "message": "7 hari lepas"
+  },
+  "month": {
+    "message": "30 hari lepas"
+  },
+  "sessions": {
+    "message": "Proses"
+  },
+  "uncertain": {
+    "message": "Belum disahkan"
+  },
+  "daily": {
+    "message": "Dibuang mengikut hari mula"
   }
 }

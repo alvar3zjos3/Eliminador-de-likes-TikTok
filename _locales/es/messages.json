@@ -292,5 +292,26 @@
   },
   "badRules": {
     "message": "Revisa las fechas, nombres y etiquetas. Usa comas para separar valores."
+  },
+  "activity": {
+    "message": "Actividad local"
+  },
+  "period": {
+    "message": "Periodo"
+  },
+  "week": {
+    "message": "Últimos 7 días"
+  },
+  "month": {
+    "message": "Últimos 30 días"
+  },
+  "sessions": {
+    "message": "Procesos"
+  },
+  "uncertain": {
+    "message": "Sin confirmar"
+  },
+  "daily": {
+    "message": "Retiradas por día de inicio"
   }
 }

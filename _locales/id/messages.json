@@ -292,5 +292,26 @@
   },
   "badRules": {
     "message": "Periksa tanggal, nama dan tagar. Pisahkan dengan koma."
+  },
+  "activity": {
+    "message": "Aktivitas lokal"
+  },
+  "period": {
+    "message": "Periode"
+  },
+  "week": {
+    "message": "7 hari terakhir"
+  },
+  "month": {
+    "message": "30 hari terakhir"
+  },
+  "sessions": {
+    "message": "Proses"
+  },
+  "uncertain": {
+    "message": "Belum pasti"
+  },
+  "daily": {
+    "message": "Dihapus menurut hari mulai"
   }
 }

@@ -3,15 +3,63 @@ import { byId as el, t } from "./common.js";
 import { saved } from "./journal.js";
 import { defaults, preferences } from "./core.js";
 
+import { summarize, activityReport } from "./activity.js";
+function draw(summary) {
+  const totals = el("totals");
+  totals.replaceChildren();
+  for (const [key, value] of [
+    ["sessions", summary.sessions.length],
+    ["removed", summary.removed],
+    ["uncertain", summary.unconfirmed],
+  ]) {
+    const tile = document.createElement("div");
+    const n = document.createElement("strong");
+    n.textContent = value.toLocaleString();
+    tile.append(t(key), n);
+    totals.append(tile);
+  }
+  const chart = el("chart");
+  chart.replaceChildren();
+  const max = Math.max(1, ...summary.daily.map((d) => d.count));
+  for (const { date, count } of summary.daily) {
+    const row = document.createElement("label");
+    const bar = document.createElement("meter");
+    bar.max = max;
+    bar.value = count;
+    row.append(date, bar, String(count));
+    chart.append(row);
+  }
+  for (const type of ["csv", "json"]) {
+    el(type).disabled = !summary.sessions.length;
+    el(type).onclick = () => {
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(
+        new Blob([activityReport(summary, type)], {
+          type: type === "csv" ? "text/csv;charset=utf-8" : "application/json",
+        }),
+      );
+      link.download = "actividad-" + Date.now() + "." + type;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1500);
+    };
+  }
+}
+el("period").onchange = () =>
+  render().catch(() => {
+    el("problem").textContent = t("unavailable");
+  });
 async function render() {
   const { batch, timeline = [], ids = [] } = await saved();
   el("historyList").replaceChildren();
-  el("empty").hidden = !!timeline.length;
+  const summary = summarize(timeline, Number(el("period").value));
+  el("activity").hidden = !timeline.length;
+  draw(summary);
+  el("empty").hidden = !!summary.sessions.length;
   el("forget").hidden = !timeline.length;
-  for (const entry of timeline) {
+  for (const entry of summary.sessions) {
     const line = document.createElement("p");
     line.textContent = [
-      new Date(entry.time).toLocaleString(),
+      new Date(entry.started).toLocaleString(),
       t("removed") + " " + entry.done + " / " + entry.size,
       entry.uncertain ? t("interrupted") : "",
     ]

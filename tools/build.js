@@ -20,6 +20,7 @@ const files = [
   "rules.js",
   "history.html",
   "history.js",
+  "activity.js",
   "common.js",
   "core.js",
   "tiktok.js",

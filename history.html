@@ -12,6 +12,22 @@
       <h1 data-i18n="history"></h1>
       <p id="empty" data-i18n="emptyHistory" hidden></p>
       <p id="problem" role="alert"></p>
+      <section id="activity" hidden>
+        <header>
+          <h2 data-i18n="activity"></h2>
+          <select id="period" data-label="period">
+            <option value="0" data-i18n="all"></option>
+            <option value="7" data-i18n="week"></option>
+            <option value="30" data-i18n="month"></option>
+          </select>
+        </header>
+        <div id="totals"></div>
+        <h3><span data-i18n="daily"></span> · UTC</h3>
+        <div id="chart"></div>
+        <div class="ruleActions">
+          <button id="csv">CSV</button><button id="json">JSON</button>
+        </div>
+      </section>
       <section id="historyList"></section>
       <button id="recover" class="primary" data-i18n="recover" hidden></button
       ><button id="forget" data-i18n="forget" hidden></button>

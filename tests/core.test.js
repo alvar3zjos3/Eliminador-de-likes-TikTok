@@ -253,3 +253,20 @@ test("Excepciones y fechas inclusivas con hashtags completos", () => {
   ])
     assert.throws(() => rules(f), /badRules/);
 });
+import { summarize, activityReport } from "../activity.js";
+test("Informes agrupados en UTC sin campos privados ni doble recuento", () => {
+  const day = 86400000;
+  const row = {
+    time: day * 7,
+    size: 3,
+    done: 2,
+    uncertain: 1,
+    account: "private",
+  };
+  const stats = summarize([row, row, { ...row, time: day - 1 }], 7, day * 8);
+  assert.deepEqual(stats.daily, [{ date: "1970-01-08", count: 4 }]);
+  assert.equal(stats.unconfirmed, 2);
+  assert.equal(activityReport(stats, "csv").split("\n").length, 3);
+  assert.ok(!activityReport(stats, "json").includes("private"));
+  assert.equal(summarize([], 0).removed, 0);
+});
