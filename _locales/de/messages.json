@@ -3,7 +3,7 @@
     "message": "de"
   },
   "appTitle": {
-    "message": "TikTok-Likes entfernen"
+    "message": "Aktivitätsmanager für TikTok"
   },
   "description": {
     "message": "Entferne alle TikTok-Likes automatisch oder wähle Videos manuell. Mit Filtern und CSV- oder JSON-Bericht."
@@ -313,5 +313,38 @@
   },
   "daily": {
     "message": "Entfernungen nach Starttag"
+  },
+  "manage": {
+    "message": "Weitere Aktionen"
+  },
+  "manager": {
+    "message": "Offene Videos verwalten"
+  },
+  "bookmarks": {
+    "message": "Aus Favoriten entfernen"
+  },
+  "reposts": {
+    "message": "Erneute Veröffentlichung entfernen"
+  },
+  "collections": {
+    "message": "Aus Sammlung entfernen"
+  },
+  "scan": {
+    "message": "Tabs prüfen"
+  },
+  "openHelp": {
+    "message": "Öffne jedes Video in einem eigenen Tab dieses Fensters. Nur sichtbare Aktionen sind möglich. Keine Videos, Nachrichten oder ganzen Sammlungen werden gelöscht."
+  },
+  "noControls": {
+    "message": "Keine passenden Steuerelemente. Video und Menü öffnen oder die TikTok-App nutzen."
+  },
+  "confirmChanges": {
+    "message": "Änderungen bestätigen"
+  },
+  "verifyResult": {
+    "message": "Vor erneutem Versuch in TikTok prüfen."
+  },
+  "visibleChange": {
+    "message": "Änderung sichtbar"
   }
 }

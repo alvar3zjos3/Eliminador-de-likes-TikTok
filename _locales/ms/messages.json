@@ -3,7 +3,7 @@
     "message": "ms"
   },
   "appTitle": {
-    "message": "Buang suka TikTok"
+    "message": "Pengurus aktiviti TikTok"
   },
   "description": {
     "message": "Buang semua suka secara automatik atau pilih video. Termasuk penapis dan laporan CSV dan JSON."
@@ -313,5 +313,38 @@
   },
   "daily": {
     "message": "Dibuang mengikut hari mula"
+  },
+  "manage": {
+    "message": "Tindakan lain"
+  },
+  "manager": {
+    "message": "Urus video terbuka"
+  },
+  "bookmarks": {
+    "message": "Alih keluar daripada Kegemaran"
+  },
+  "reposts": {
+    "message": "Buang siaran semula"
+  },
+  "collections": {
+    "message": "Alih keluar daripada koleksi"
+  },
+  "scan": {
+    "message": "Semak tab"
+  },
+  "openHelp": {
+    "message": "Buka setiap video dalam tab tetingkap ini. Hanya tindakan yang kelihatan tersedia. Video, mesej dan koleksi penuh tidak dipadam."
+  },
+  "noControls": {
+    "message": "Tiada kawalan serasi. Buka menu video atau gunakan aplikasi TikTok."
+  },
+  "confirmChanges": {
+    "message": "Sahkan perubahan"
+  },
+  "verifyResult": {
+    "message": "Semak di TikTok sebelum mengulang."
+  },
+  "visibleChange": {
+    "message": "Perubahan kelihatan"
   }
 }

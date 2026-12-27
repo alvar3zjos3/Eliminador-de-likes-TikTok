@@ -3,7 +3,7 @@
     "message": "id"
   },
   "appTitle": {
-    "message": "Hapus suka TikTok"
+    "message": "Pengelola aktivitas TikTok"
   },
   "description": {
     "message": "Hapus semua suka secara otomatis atau pilih video. Tersedia filter dan laporan CSV atau JSON."
@@ -313,5 +313,38 @@
   },
   "daily": {
     "message": "Dihapus menurut hari mulai"
+  },
+  "manage": {
+    "message": "Tindakan lain"
+  },
+  "manager": {
+    "message": "Kelola video terbuka"
+  },
+  "bookmarks": {
+    "message": "Hapus dari Favorit"
+  },
+  "reposts": {
+    "message": "Batalkan posting ulang"
+  },
+  "collections": {
+    "message": "Hapus dari koleksi"
+  },
+  "scan": {
+    "message": "Periksa tab"
+  },
+  "openHelp": {
+    "message": "Buka tiap video di tab tersendiri pada jendela ini. Hanya tindakan yang terlihat tersedia. Video, pesan dan koleksi utuh tidak dihapus."
+  },
+  "noControls": {
+    "message": "Tidak ada kontrol cocok. Buka menu video atau gunakan aplikasi TikTok."
+  },
+  "confirmChanges": {
+    "message": "Konfirmasi perubahan"
+  },
+  "verifyResult": {
+    "message": "Periksa di TikTok sebelum mengulang."
+  },
+  "visibleChange": {
+    "message": "Perubahan terlihat"
   }
 }

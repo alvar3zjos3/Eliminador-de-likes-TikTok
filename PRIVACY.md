@@ -8,6 +8,10 @@ Esta extensión está diseñada para navegadores con extensiones web. Al iniciar
 - **Actividad.** TikTok recibe las consultas de la lista y las solicitudes para retirar los Me gusta. La extensión procesa en memoria el identificador de cada vídeo, su descripción, el nombre público del autor y un enlace al vídeo cuando se puede construir de forma segura.
 - **Filtro.** Los criterios se comparan localmente con la fecha de publicación, el creador, el ID y la descripción. Se transfieren a la pestaña de control mediante el almacenamiento temporal de la extensión y se borran de él al recoger la solicitud. Si la pestaña no llega a abrirse, el encargo caduca en un minuto y los datos temporales pendientes desaparecen como máximo al finalizar la sesión del navegador.
 
+## Revisión de pestañas
+
+Al pulsar **Revisar pestañas**, la extensión identifica las páginas de vídeo de `www.tiktok.com` de la ventana actual. Comprueba en memoria el perfil y las acciones visibles en cada pestaña compatible. No se almacena la lista, ni se consultan mensajes, ni se envía al desarrollador. Después de la confirmación, TikTok recibe los cambios a través de sus propios controles. Detener la cola no revierte un cambio ya enviado.
+
 ## Conservación y control
 
 La configuración local conserva los intervalos, la pausa entre páginas, el formato de descarga y si el filtro está activo. Al abrir la nueva versión se descartan las palabras que pudieran quedar guardadas por la anterior. Al desinstalar la extensión, el navegador elimina sus preferencias.

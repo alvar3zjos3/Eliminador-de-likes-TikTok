@@ -3,7 +3,7 @@
     "message": "es"
   },
   "appTitle": {
-    "message": "Eliminador de Me gusta de TikTok"
+    "message": "Gestor de actividad para TikTok"
   },
   "description": {
     "message": "Elimina automáticamente todos tus Me gusta de TikTok o elige vídeos en modo manual. Incluye filtros e informes CSV y JSON."
@@ -313,5 +313,38 @@
   },
   "daily": {
     "message": "Retiradas por día de inicio"
+  },
+  "manage": {
+    "message": "Más acciones"
+  },
+  "manager": {
+    "message": "Gestionar vídeos abiertos"
+  },
+  "bookmarks": {
+    "message": "Quitar de Favoritos"
+  },
+  "reposts": {
+    "message": "Deshacer republicación"
+  },
+  "collections": {
+    "message": "Quitar de la colección"
+  },
+  "scan": {
+    "message": "Revisar pestañas"
+  },
+  "openHelp": {
+    "message": "Abre cada vídeo en una pestaña de TikTok de esta ventana. Solo se ofrecen acciones explícitas visibles en la web. No se borran vídeos, mensajes ni colecciones completas."
+  },
+  "noControls": {
+    "message": "Sin controles compatibles. Abre el vídeo y su menú en TikTok. Si la opción solo aparece en la aplicación, úsala allí."
+  },
+  "confirmChanges": {
+    "message": "Confirmar cambios"
+  },
+  "verifyResult": {
+    "message": "Comprueba el resultado en TikTok antes de repetir."
+  },
+  "visibleChange": {
+    "message": "Cambio visible"
   }
 }

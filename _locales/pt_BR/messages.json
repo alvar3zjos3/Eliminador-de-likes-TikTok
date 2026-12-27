@@ -3,7 +3,7 @@
     "message": "pt-BR"
   },
   "appTitle": {
-    "message": "Remover curtidas do TikTok"
+    "message": "Gestor de atividade para TikTok"
   },
   "description": {
     "message": "Remova todas as curtidas do TikTok automaticamente ou escolha os vídeos. Inclui filtros e relatórios CSV e JSON."
@@ -313,5 +313,38 @@
   },
   "daily": {
     "message": "Remoções por data de início"
+  },
+  "manage": {
+    "message": "Mais ações"
+  },
+  "manager": {
+    "message": "Gerenciar vídeos abertos"
+  },
+  "bookmarks": {
+    "message": "Remover dos favoritos"
+  },
+  "reposts": {
+    "message": "Remover republicação"
+  },
+  "collections": {
+    "message": "Remover da coleção"
+  },
+  "scan": {
+    "message": "Verificar abas"
+  },
+  "openHelp": {
+    "message": "Abra cada vídeo em uma aba desta janela. Apenas ações visíveis são exibidas. Vídeos, mensagens e coleções inteiras são preservados."
+  },
+  "noControls": {
+    "message": "Nenhum controle compatível. Abra o vídeo e seu menu ou use o aplicativo TikTok."
+  },
+  "confirmChanges": {
+    "message": "Confirmar alterações"
+  },
+  "verifyResult": {
+    "message": "Confira no TikTok antes de repetir."
+  },
+  "visibleChange": {
+    "message": "Alteração visível"
   }
 }

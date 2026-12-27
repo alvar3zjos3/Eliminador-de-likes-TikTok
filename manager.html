@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title data-i18n="manager">TikTok</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="manager.js"></script>
+  </head>
+  <body class="studio">
+    <header class="mast">
+      <div class="brand">
+        <i aria-hidden="true"></i>TikTok <span data-i18n="manage"></span>
+      </div>
+      <a
+        href="https://www.tiktok.com/profile"
+        target="_blank"
+        rel="noopener noreferrer"
+        >TikTok ↗</a
+      >
+    </header>
+    <main>
+      <div class="heading">
+        <div>
+          <h1 data-i18n="manager"></h1>
+          <p data-i18n="openHelp"></p>
+        </div>
+      </div>
+      <div class="workspace">
+        <section>
+          <div class="modes" id="modes">
+            <button data-i18n="bookmarks" aria-pressed="true"></button>
+            <button data-i18n="reposts" aria-pressed="false"></button>
+            <button data-i18n="collections" aria-pressed="false"></button>
+          </div>
+          <p role="status" id="feedback"></p>
+          <ol id="videos"></ol>
+        </section>
+        <aside>
+          <span class="caption" data-i18n="selected"></span
+          ><strong id="count">0</strong>
+          <button id="scan" data-i18n="scan"></button>
+          <button
+            id="proceed"
+            class="primary"
+            data-i18n="continue"
+            disabled
+          ></button>
+          <button id="stop" data-i18n="stop" hidden></button>
+        </aside>
+      </div>
+    </main>
+    <dialog id="decision" aria-labelledby="operation">
+      <form method="dialog">
+        <h2 id="operation"></h2>
+        <p id="details"></p>
+        <button value="cancel" data-i18n="cancel" autofocus></button
+        ><button
+          class="danger"
+          value="accept"
+          data-i18n="confirmChanges"
+        ></button>
+      </form>
+    </dialog>
+  </body>
+</html>

@@ -1,10 +1,28 @@
-# Eliminador de Me gusta de TikTok
+# Gestor de actividad para TikTok
 
 Extensión para navegadores de escritorio que permite **quitar automáticamente todos tus Me gusta**. Confirma la cuenta una vez y deja que la extensión recorra las páginas y procese cada vídeo. También puedes filtrar por palabras o elegir los vídeos a mano.
 
 <p align="center">
   <img src="docs/ventana.png" alt="Ventana de la extensión con el modo automático seleccionado" width="390">
 </p>
+
+## Guardados, republicaciones y colecciones
+
+En **Más acciones** puedes revisar varios vídeos abiertos en la misma ventana. Es una función experimental que depende de los controles visibles en la web de TikTok. La validación en una cuenta real está pendiente.
+
+1. Abre en pestañas independientes los vídeos que quieres revisar. Deben tener una dirección de vídeo individual. Si la acción está en un menú, ábrelo.
+2. En la extensión elige **Más acciones** y, después, **Quitar de Favoritos**, **Deshacer republicación** o **Quitar de la colección**.
+3. Pulsa **Revisar pestañas**. Marca solo los vídeos deseados. Comprueba los identificadores y la cuenta antes de confirmar. La extensión procesa la selección en orden y se detiene si no puede comprobar el cambio de control. Una revisión caduca a los cinco minutos. El gestor exige que el control inverso permanezca visible al menos seis segundos. «Cambio visible» describe lo observado en pantalla. Comprueba en el perfil que TikTok haya conservado la acción.
+4. Si TikTok pide otra confirmación, comprueba el estado en la pestaña correspondiente. Recarga el vídeo para comprobar que se guardó el cambio. Si la opción no aparece en la web, gestiona esa acción en la aplicación de TikTok.
+
+| Acción          | Alcance                                                                                                                     |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Me gusta        | Lista completa disponible, filtros o selección manual. Puede guardar el progreso.                                           |
+| Favoritos       | Retirar vídeos guardados cuando se identifique el botón explícito. No abarca sonidos ni efectos.                            |
+| Republicaciones | Deshacer una republicación propia. No se retiran mensajes, enlaces compartidos fuera de TikTok ni publicaciones originales. |
+| Colecciones     | Quitar vídeos de una colección si aparece esa acción concreta. No se borran colecciones completas.                          |
+
+Los filtros y el historial de Me gusta no se aplican a **Más acciones**. Este panel solo revisa los vídeos abiertos, sin importar listas privadas completas.
 
 ## Instalación por navegador
 

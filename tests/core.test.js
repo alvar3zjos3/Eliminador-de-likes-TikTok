@@ -207,7 +207,12 @@ test("Todos los idiomas cubren la misma interfaz y cumplen los límites del mani
     assert.ok(messages.description.message.length <= 132);
     assert.ok(Object.values(messages).every((m) => m.message.trim()));
   }
-  for (const name of ["popup.html", "review.html"]) {
+  for (const name of [
+    "popup.html",
+    "review.html",
+    "history.html",
+    "manager.html",
+  ]) {
     const html = await readFile(name, "utf8");
     for (const [, key] of html.matchAll(/data-(?:label|i18n)="(\w+)"/g))
       assert.ok(key in es, key);
@@ -269,4 +274,39 @@ test("Informes agrupados en UTC sin campos privados ni doble recuento", () => {
   assert.equal(activityReport(stats, "csv").split("\n").length, 3);
   assert.ok(!activityReport(stats, "json").includes("private"));
   assert.equal(summarize([], 0).removed, 0);
+});
+import { videoPath } from "../controls.js";
+test("Solo se inspeccionan rutas de vídeo inequívocas", () => {
+  for (const bad of [
+    undefined,
+    "https://www.tiktok.com/messages",
+    "https://www.tiktok.com.example.org/",
+    "https://www.tiktok.com/profile",
+    "https://www.tiktok.com/login?next=/video/3",
+    "https://www.tiktok.com/@/video/1",
+  ])
+    assert.equal(videoPath(bad), null);
+});
+import { actionPatterns } from "../controls.js";
+test("Un contador de Favoritos nunca convierte el botón de guardar en una retirada", () => {
+  const patterns = actionPatterns("bookmarks");
+  for (const label of [
+    "Add to Favorites. 8408 added to Favorites",
+    "Add to Favorites. 35.6K added to Favorites",
+  ]) {
+    const value = label.toLowerCase();
+    assert.ok(patterns.some((pair) => new RegExp(pair[1], "u").test(value)));
+    assert.ok(!patterns.some((pair) => new RegExp(pair[0], "u").test(value)));
+  }
+  for (const kind of ["bookmarks", "collections", "reposts"]) {
+    const options = actionPatterns(kind);
+    for (const label of [
+      "like video\n753.2k likes",
+      "remove",
+      "remove from favorites. delete video",
+      "remove from favorites. 3 added to favorites and repost",
+    ]) {
+      assert.ok(!options.some((pair) => new RegExp(pair[0], "u").test(label)));
+    }
+  }
 });
