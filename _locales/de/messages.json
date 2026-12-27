@@ -292,5 +292,26 @@
   },
   "badRules": {
     "message": "Daten, Namen und Tags prüfen. Mit Kommas trennen."
+  },
+  "activity": {
+    "message": "Lokale Aktivität"
+  },
+  "period": {
+    "message": "Zeitraum"
+  },
+  "week": {
+    "message": "Letzte 7 Tage"
+  },
+  "month": {
+    "message": "Letzte 30 Tage"
+  },
+  "sessions": {
+    "message": "Vorgänge"
+  },
+  "uncertain": {
+    "message": "Unbestätigt"
+  },
+  "daily": {
+    "message": "Entfernungen nach Starttag"
   }
 }

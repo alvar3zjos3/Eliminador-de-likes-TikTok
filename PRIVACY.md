@@ -16,7 +16,7 @@ Si activas el guardado al confirmar, la extensión guarda en este perfil del nav
 
 El panel mantiene la lista y los resultados en memoria. Al cerrarlo o recargarlo se pierde la información de ese proceso. Detenerlo impide nuevas operaciones. Una solicitud en curso puede llegar a completarse.
 
-Un informe solo se guarda si pulsas **Descargar informe**. Puede revelar tus intereses, nombres de usuario y enlaces. El archivo queda en tu dispositivo hasta que lo elimines. Los datos no incluyen cookies ni tokens de sesión. El CSV protege las celdas que podrían interpretarse como fórmulas. El JSON conserva el texto original.
+Los informes se guardan bajo petición. El CSV o JSON de Historial contiene solo fechas y cantidades. **Descargar informe** en el panel exporta el detalle de los vídeos. Puede revelar tus intereses, nombres de usuario y enlaces. El archivo queda en tu dispositivo hasta que lo elimines. Los datos no incluyen cookies ni tokens de sesión. El CSV protege las celdas que podrían interpretarse como fórmulas. El JSON conserva el texto original.
 
 ## Permisos
 

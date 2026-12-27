@@ -75,6 +75,12 @@ Activa **Guardar progreso e historial en este dispositivo** en la confirmación.
 
 El tiempo estimado refleja las pausas configuradas. La velocidad de TikTok y el tiempo que dejes la tarea en pausa pueden alargarlo.
 
+### Actividad e informes
+
+**Historial** resume los últimos 30 procesos guardados en este navegador. Filtra por las últimas 168 o 720 horas o consulta todo el historial local. Las barras agrupan las retiradas confirmadas por día de inicio en UTC. Una reanudación abre otro proceso y puede incluir vídeos pendientes del anterior.
+
+Exporta un CSV con una fila por proceso o un JSON con el desglose diario y el resumen. Ambos omiten identidades, enlaces y descripciones. El informe individual del panel sí contiene datos de los vídeos.
+
 ## Privacidad y compatibilidad
 
 Proyecto independiente para cuentas propias. Usa funciones internas de la web de TikTok, que pueden cambiar o limitar el uso automatizado. Consulta las condiciones de la plataforma. La comprobación de conexión lee la primera página sin retirar nada. Si falla, revisa tu sesión y el acceso al sitio antes de seguir.

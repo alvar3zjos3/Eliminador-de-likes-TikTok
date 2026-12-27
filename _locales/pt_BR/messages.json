@@ -292,5 +292,26 @@
   },
   "badRules": {
     "message": "Revise datas, nomes e tags. Separe com vírgulas."
+  },
+  "activity": {
+    "message": "Atividade local"
+  },
+  "period": {
+    "message": "Período"
+  },
+  "week": {
+    "message": "Últimos 7 dias"
+  },
+  "month": {
+    "message": "Últimos 30 dias"
+  },
+  "sessions": {
+    "message": "Processos"
+  },
+  "uncertain": {
+    "message": "Sem confirmação"
+  },
+  "daily": {
+    "message": "Remoções por data de início"
   }
 }

@@ -394,6 +394,52 @@ footer svg {
 .save input {
   flex-shrink: 0;
 }
+#activity {
+  padding: clamp(16px, 4vw, 36px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+#activity header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+#period {
+  width: auto;
+}
+#totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 16px;
+  margin-block: 24px;
+  color: var(--muted);
+}
+#totals strong {
+  display: block;
+  color: var(--ink);
+  font: 600 clamp(24px, 4vw, 48px)/1.4 system-ui;
+  font-variant-numeric: tabular-nums;
+}
+#chart label {
+  display: grid;
+  grid-template-columns: auto 1fr 4ch;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  font: 14px monospace;
+}
+#chart meter {
+  width: 100%;
+  height: 18px;
+}
+#chart meter::-webkit-meter-optimum-value {
+  background: var(--accent);
+}
+#chart meter::-moz-meter-bar {
+  background: var(--accent);
+}
 #historyList p {
   border-bottom: 1px solid var(--line);
   padding: 16px 0;
