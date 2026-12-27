@@ -241,5 +241,29 @@
   },
   "readOnlyHint": {
     "message": "Se consultó solo la primera página. No se hicieron cambios."
+  },
+  "history": {
+    "message": "Historial"
+  },
+  "remember": {
+    "message": "Guardar progreso e historial en este dispositivo"
+  },
+  "recover": {
+    "message": "Revisar pendientes"
+  },
+  "forget": {
+    "message": "Borrar datos locales"
+  },
+  "estimate": {
+    "message": "Tiempo estimado"
+  },
+  "emptyHistory": {
+    "message": "No hay procesos guardados."
+  },
+  "interrupted": {
+    "message": "Comprueba en TikTok la última operación sin confirmar. Se excluye al reanudar."
+  },
+  "savedJob": {
+    "message": "Ya hay una lista pendiente. Revísala o bórrala en Historial antes de guardar otra."
   }
 }

@@ -109,3 +109,9 @@ test("Un enlace caducado nunca abre el perfil ni una confirmación", async () =>
   assert.equal(context.pages().length, 2);
   await audit(popup);
 });
+test("El historial vacío no habilita acciones", async () => {
+  await popup.goto(extension + "history.html");
+  await popup.locator("#empty").waitFor();
+  assert.ok(await popup.locator("#recover").isHidden());
+  await audit(popup);
+});

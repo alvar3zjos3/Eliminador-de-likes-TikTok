@@ -12,6 +12,8 @@ Esta extensión está diseñada para navegadores con extensiones web. Al iniciar
 
 La configuración local conserva los intervalos, la pausa entre páginas, el formato de descarga y si el filtro está activo. Al abrir la nueva versión se descartan las palabras que pudieran quedar guardadas por la anterior. Al desinstalar la extensión, el navegador elimina sus preferencias.
 
+Si activas el guardado al confirmar, la extensión guarda en este perfil del navegador hasta 30 resúmenes (fecha, cantidades y operaciones inciertas). Hasta completar o descartar la cola también conserva los identificadores de los vídeos seleccionados, la posición y una huella SHA-256 del identificador de cuenta. Estos datos pueden revelar tu actividad a otras personas que usen el perfil. No se sincronizan. Puedes eliminarlos desde **Historial → Borrar datos locales** cuando no haya una tarea activa.
+
 El panel mantiene la lista y los resultados en memoria. Al cerrarlo o recargarlo se pierde la información de ese proceso. Detenerlo impide nuevas operaciones. Una solicitud en curso puede llegar a completarse.
 
 Un informe solo se guarda si pulsas **Descargar informe**. Puede revelar tus intereses, nombres de usuario y enlaces. El archivo queda en tu dispositivo hasta que lo elimines. Los datos no incluyen cookies ni tokens de sesión. El CSV protege las celdas que podrían interpretarse como fórmulas. El JSON conserva el texto original.

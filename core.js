@@ -198,7 +198,7 @@ export class Queue {
         throw error;
       } finally {
         if (results.removed.at(-1) === item || results.failed.at(-1) === item)
-          onChange(item);
+          await onChange(item);
       }
     }
   }

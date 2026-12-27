@@ -195,6 +195,16 @@ export async function connect(signal) {
   }
 
   return {
+    fingerprint: async () =>
+      Array.from(
+        new Uint8Array(
+          await crypto.subtle.digest(
+            "SHA-256",
+            new TextEncoder().encode(secUid),
+          ),
+        ),
+        (n) => n.toString(16).padStart(2, "0"),
+      ).join(""),
     handle: "@" + uniqueId,
     list: (cursor) => send({ cursor }),
     remove: (id, gate) => send({ id }, gate),

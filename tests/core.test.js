@@ -213,3 +213,19 @@ test("Todos los idiomas cubren la misma interfaz y cumplen los límites del mani
       assert.ok(key in es, key);
   }
 });
+import { remaining, eta } from "../journal.js";
+test("Solo continúa desde el siguiente índice y con la misma huella", () => {
+  assert.deepEqual(
+    [...remaining(["1", "2", "3"], { next: 2, account: 1 }, 1)],
+    ["3"],
+  );
+  assert.throws(
+    () => remaining([], { account: 1, next: 0 }, 2),
+    /sessionChanged/,
+  );
+  assert.throws(
+    () => remaining([], { account: 1, next: -1 }, 1),
+    /invalidData/,
+  );
+  assert.equal(eta(61), "2 min");
+});

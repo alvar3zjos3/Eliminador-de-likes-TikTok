@@ -241,5 +241,29 @@
   },
   "readOnlyHint": {
     "message": "Só a primeira página foi lida. Nada foi alterado."
+  },
+  "history": {
+    "message": "Histórico"
+  },
+  "remember": {
+    "message": "Salvar progresso e histórico neste dispositivo"
+  },
+  "recover": {
+    "message": "Revisar pendentes"
+  },
+  "forget": {
+    "message": "Apagar dados locais"
+  },
+  "estimate": {
+    "message": "Tempo estimado"
+  },
+  "emptyHistory": {
+    "message": "Nenhum processo salvo."
+  },
+  "interrupted": {
+    "message": "Confira a última ação incerta no TikTok. Ela será ignorada."
+  },
+  "savedJob": {
+    "message": "Revise ou apague a lista pendente no histórico."
   }
 }
