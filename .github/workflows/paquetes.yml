@@ -1,0 +1,51 @@
+name: Adjuntar descargas a un borrador
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Ejecución correcta de CI de main
+        type: string
+        required: true
+permissions:
+  actions: read
+  contents: write
+concurrency: descargas-oficiales
+jobs:
+  paquetes:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_ID: ${{ inputs.run_id }}
+    steps:
+      - name: Validar el commit y los ZIP antes de adjuntarlos
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          api="repos/$GH_REPO"
+          run="$api/actions/runs/$RUN_ID"
+          gh api "$run" | jq -e --arg sha "$GITHUB_SHA" '
+            .conclusion == "success" and .head_branch == "main" and
+            .head_sha == $sha and .event == "push" and .path == ".github/workflows/ci.yml"'
+          version=$(gh api "$api/contents/manifest.json?ref=$GITHUB_SHA" --jq .content | base64 -d | jq -er .version)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh release view "v$version" --json isDraft,targetCommitish,assets |
+            jq -e --arg sha "$GITHUB_SHA" '.isDraft and .targetCommitish == $sha and (.assets | length == 0)'
+          gh api "$run/artifacts" > artifacts.json
+          for family in chromium firefox safari-xcode; do
+            file="tiktok-$version-$family.zip"
+            name="$file"
+            if [[ "$family" == safari-xcode ]]; then name=Safari-Xcode; fi
+            entry=$(jq -ce --arg name "$name" '[.artifacts[] | select(.name == $name and .expired == false)] | select(length == 1) | .[0]' artifacts.json)
+            id=$(jq -er .id <<< "$entry")
+            hash=$(jq -er .digest <<< "$entry")
+            [[ "$hash" =~ ^sha256:[0-9a-f]{64}$ ]]
+            gh api "$api/actions/artifacts/$id/zip" > "$file"
+            echo "${hash#sha256:}  $file" >> SHA256SUMS.txt
+          done
+          sha256sum --check SHA256SUMS.txt
+          for file in *.zip; do unzip -tq "$file"; done
+          gh release upload "v$version" *.zip SHA256SUMS.txt

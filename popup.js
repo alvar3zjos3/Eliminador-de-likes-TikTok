@@ -50,6 +50,30 @@ function showError(message) {
   el("error").hidden = false;
 }
 
+async function launch(job) {
+  const key = crypto.randomUUID();
+  await webext.storage.session.set({
+    [key]: { ...job, created: Date.now() },
+  });
+  try {
+    await webext.tabs.create({
+      url: webext.runtime.getURL("review.html") + "#" + key,
+    });
+  } catch (error) {
+    await webext.storage.session.remove(key);
+    throw error;
+  }
+  window.close();
+}
+el("inspect").onclick = async () => {
+  el("inspect").disabled = true;
+  try {
+    await launch({ strategy: "inspect" });
+  } catch {
+    showError("unavailable");
+    el("inspect").disabled = false;
+  }
+};
 form.addEventListener("input", sync);
 form.addEventListener(
   "invalid",
@@ -71,19 +95,7 @@ form.addEventListener("submit", async (event) => {
     await webext.storage.local.set({
       tlvrConfig: { ...config, useKeywords: mode === "filter" },
     });
-    const key = crypto.randomUUID();
-    await webext.storage.session.set({
-      [key]: { strategy, mode, words, config, created: Date.now() },
-    });
-    try {
-      await webext.tabs.create({
-        url: webext.runtime.getURL("review.html") + "#" + key,
-      });
-    } catch (error) {
-      await webext.storage.session.remove(key);
-      throw error;
-    }
-    window.close();
+    await launch({ strategy, mode, words, config });
   } catch (error) {
     if (error.message === "invalidSettings") el("settings").open = true;
     if (error.message === "invalidFilter") el("words").focus();
@@ -117,6 +129,7 @@ try {
   el("format").value = config.exportFileType;
   el("filter").checked = !!tlvrConfig?.useKeywords;
   sync();
+  el("inspect").disabled = false;
   el("review").disabled = false;
 } catch {
   showError("unavailable");

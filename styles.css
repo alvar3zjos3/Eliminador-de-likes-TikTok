@@ -311,6 +311,10 @@ button:disabled {
   justify-content: space-between;
   padding-inline: 18px;
 }
+#inspect {
+  margin-top: 10px;
+  min-height: 38px;
+}
 footer {
   justify-content: center;
   color: var(--muted);
@@ -569,6 +573,7 @@ dialog p {
 }
 .popup:has(details[open]) .intro p,
 .popup:has(details[open]) .intro img,
+.popup:has(details[open]) #inspect,
 .popup:has(details[open]) footer {
   display: none;
 }

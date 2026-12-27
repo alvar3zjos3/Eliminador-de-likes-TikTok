@@ -10,6 +10,7 @@ if (version !== (await load("package.json")).version)
 const files = [
   "platform.js",
   "LICENSE",
+  "LICENSE-MIT",
   "PRIVACY.md",
   "popup.html",
   "review.html",

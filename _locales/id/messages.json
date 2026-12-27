@@ -232,5 +232,14 @@
   },
   "confirmed": {
     "message": "Dihapus"
+  },
+  "inspect": {
+    "message": "Periksa koneksi"
+  },
+  "connected": {
+    "message": "Pembacaan terverifikasi"
+  },
+  "readOnlyHint": {
+    "message": "Hanya halaman pertama yang dibaca. Tidak ada perubahan."
   }
 }

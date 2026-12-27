@@ -2,6 +2,7 @@ import { webext } from "./platform.js";
 import { byId as el, t } from "./common.js";
 import {
   collect,
+  pageItems,
   delay,
   interval,
   keywords,
@@ -186,6 +187,15 @@ el("stop").onclick = () => {
 window.addEventListener("pagehide", () => queue.stop(), { once: true });
 
 async function run({ config, mode, words, strategy }) {
+  if (strategy === "inspect") {
+    const api = await connect(signal);
+    el("handle").textContent = api.handle;
+    pageItems(await api.list("0"));
+    signal.throwIfAborted();
+    el("workspace").hidden = true;
+    document.querySelector("[data-login]").hidden = true;
+    return status("connected", "readOnlyHint");
+  }
   if (!["manual", "auto"].includes(strategy)) throw new Error("expired");
   const automatic = strategy === "auto";
   const terms = keywords(mode, words);
