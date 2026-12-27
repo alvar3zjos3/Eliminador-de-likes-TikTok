@@ -52,6 +52,10 @@ En cualquier navegador, cierra las pestañas de TikTok abiertas con versiones an
 - **Manual** muestra la lista antes de hacer cambios. Desmarca los vídeos que quieras conservar o desactiva **Seleccionar todo** y marca solo los que quieras quitar. La selección se mantiene al cambiar de página. Pulsa **Continuar**, revisa la cuenta y la cantidad y confirma.
 - **Tiempos e informe** permite elegir un intervalo de 1 a 10 segundos o una lista de valores entre los que se elige al azar. Con un único valor, el intervalo es fijo. La pausa entre páginas admite de 0 a 120 segundos.
 
+### Filtros avanzados
+
+Filtra por fecha de **publicación del vídeo** (ambos días incluidos, UTC), creadores o hashtags completos. TikTok no facilita aquí la fecha en que pulsaste el corazón. Separa opciones con comas. Basta una coincidencia por campo y deben coincidir todos los campos activos. En **Proteger** admite nombres con `@`, etiquetas con `#` e identificadores numéricos de vídeo. Las excepciones prevalecen. Si faltan los datos necesarios para comprobar un filtro o una protección, ese vídeo queda fuera. Los criterios se descartan al cerrar la ventana.
+
 ### Pausa, detención y resultados
 
 **Pausar** espera antes de la siguiente operación. **Detener** cancela las siguientes y conserva el informe parcial. Una solicitud que TikTok ya haya recibido puede completarse. Si cierras o recargas el panel se pierde el informe y la extensión no reanuda el trabajo por sí sola.

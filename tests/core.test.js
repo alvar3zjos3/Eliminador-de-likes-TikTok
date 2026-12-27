@@ -229,3 +229,27 @@ test("Solo continúa desde el siguiente índice y con la misma huella", () => {
   );
   assert.equal(eta(61), "2 min");
 });
+import { rules } from "../rules.js";
+test("Excepciones y fechas inclusivas con hashtags completos", () => {
+  const row = {
+    authorName: "",
+    id: "1",
+    desc: "#Árbol #artista",
+    date: "2026-03-20",
+  };
+  assert.ok(rules({ after: row.date, before: row.date, tags: "árbol" })(row));
+  for (const f of [
+    { tags: "art" },
+    { exclude: "1" },
+    { exclude: "#árbol" },
+    { before: "2026-01-01" },
+  ])
+    assert.ok(!rules(f)(row));
+  for (const f of [
+    { exclude: " " },
+    { tags: "#" },
+    { after: "2026-02-29" },
+    { before: "2025-01-01", after: row.date },
+  ])
+    assert.throws(() => rules(f), /badRules/);
+});

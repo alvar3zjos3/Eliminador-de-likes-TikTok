@@ -17,6 +17,7 @@ const files = [
   "popup.js",
   "review.js",
   "journal.js",
+  "rules.js",
   "history.html",
   "history.js",
   "common.js",

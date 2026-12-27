@@ -265,5 +265,32 @@
   },
   "savedJob": {
     "message": "Revise ou apague a lista pendente no histórico."
+  },
+  "advanced": {
+    "message": "Filtros avançados"
+  },
+  "after": {
+    "message": "Publicado desde"
+  },
+  "before": {
+    "message": "Publicado até"
+  },
+  "authors": {
+    "message": "Criadores"
+  },
+  "tags": {
+    "message": "Hashtags"
+  },
+  "exclude": {
+    "message": "Proteger @contas, #tags ou ID"
+  },
+  "apply": {
+    "message": "Aplicar"
+  },
+  "clear": {
+    "message": "Limpar"
+  },
+  "badRules": {
+    "message": "Revise datas, nomes e tags. Separe com vírgulas."
   }
 }

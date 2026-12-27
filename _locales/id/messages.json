@@ -265,5 +265,32 @@
   },
   "savedJob": {
     "message": "Periksa atau hapus daftar tertunda di riwayat."
+  },
+  "advanced": {
+    "message": "Filter lanjutan"
+  },
+  "after": {
+    "message": "Terbit sejak"
+  },
+  "before": {
+    "message": "Terbit hingga"
+  },
+  "authors": {
+    "message": "Kreator"
+  },
+  "tags": {
+    "message": "Tagar"
+  },
+  "exclude": {
+    "message": "Lindungi @akun, #tagar atau ID"
+  },
+  "apply": {
+    "message": "Terapkan"
+  },
+  "clear": {
+    "message": "Bersihkan"
+  },
+  "badRules": {
+    "message": "Periksa tanggal, nama dan tagar. Pisahkan dengan koma."
   }
 }

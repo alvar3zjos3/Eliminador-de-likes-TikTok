@@ -13,6 +13,7 @@ import {
 import { connect } from "./tiktok.js";
 
 import { begin, saved, remaining, eta } from "./journal.js";
+import { rules } from "./rules.js";
 const queue = new Queue();
 const { signal } = queue;
 const results = { removed: [], failed: [] };
@@ -187,7 +188,7 @@ el("stop").onclick = () => {
 };
 window.addEventListener("pagehide", () => queue.stop(), { once: true });
 
-async function run({ config, mode, words, strategy, resumeId }) {
+async function run({ config, mode, words, strategy, resumeId, advanced = {} }) {
   if (strategy === "inspect") {
     const api = await connect(signal);
     el("handle").textContent = api.handle;
@@ -200,10 +201,15 @@ async function run({ config, mode, words, strategy, resumeId }) {
   if (!["manual", "auto"].includes(strategy)) throw new Error("expired");
   const automatic = strategy === "auto";
   const terms = keywords(mode, words);
+  const accept = rules(advanced);
+  const summary = [
+    ...terms,
+    ...Object.entries(advanced).map(([k, v]) => t(k) + " · " + v),
+  ];
   preferences(config);
   const api = await connect(signal);
   el("handle").textContent = api.handle;
-  el("scope").textContent = terms.length ? terms.join(" · ") : t("all");
+  el("scope").textContent = summary.length ? summary.join(" · ") : t("all");
   el("download").textContent =
     t("download") + " · " + config.exportFileType.toUpperCase();
   el("download").onclick = () => download(config.exportFileType);
@@ -217,7 +223,7 @@ async function run({ config, mode, words, strategy, resumeId }) {
     el("keepManual").disabled = true;
     el("scope").textContent = t("recover");
   }
-  if (automatic) await confirmAutomatic(terms);
+  if (automatic) await confirmAutomatic(summary);
   function allowPause(phase, detail) {
     el("pause").hidden = false;
     el("pause").onclick = () => {
@@ -239,6 +245,7 @@ async function run({ config, mode, words, strategy, resumeId }) {
       return api.list(cursor);
     },
     terms,
+    accept,
     signal,
     wait: () => delay(config.pagePauseSeconds * 1000, signal),
     onPage: ({ pages, listed, matches }) => {
@@ -334,6 +341,7 @@ try {
     "timeout",
     "invalidSettings",
     "invalidFilter",
+    "badRules",
   ];
   if (code === "loginRequired" || code === "sessionChanged")
     document.querySelector("[data-login]").hidden = false;

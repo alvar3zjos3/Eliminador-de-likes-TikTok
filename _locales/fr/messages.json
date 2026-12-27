@@ -265,5 +265,32 @@
   },
   "savedJob": {
     "message": "Vérifiez ou effacez la liste en attente dans l’historique."
+  },
+  "advanced": {
+    "message": "Filtres avancés"
+  },
+  "after": {
+    "message": "Publié à partir du"
+  },
+  "before": {
+    "message": "Publié jusqu’au"
+  },
+  "authors": {
+    "message": "Créateurs"
+  },
+  "tags": {
+    "message": "Hashtags"
+  },
+  "exclude": {
+    "message": "Protéger @comptes, #tags ou ID"
+  },
+  "apply": {
+    "message": "Appliquer"
+  },
+  "clear": {
+    "message": "Effacer"
+  },
+  "badRules": {
+    "message": "Vérifiez les dates, noms et tags. Séparez par des virgules."
   }
 }

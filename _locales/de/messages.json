@@ -265,5 +265,32 @@
   },
   "savedJob": {
     "message": "Offene Liste zuerst im Verlauf prüfen oder löschen."
+  },
+  "advanced": {
+    "message": "Weitere Filter"
+  },
+  "after": {
+    "message": "Veröffentlicht ab"
+  },
+  "before": {
+    "message": "Veröffentlicht bis"
+  },
+  "authors": {
+    "message": "Urheber"
+  },
+  "tags": {
+    "message": "Hashtags"
+  },
+  "exclude": {
+    "message": "@Namen, #Tags oder IDs schützen"
+  },
+  "apply": {
+    "message": "Anwenden"
+  },
+  "clear": {
+    "message": "Leeren"
+  },
+  "badRules": {
+    "message": "Daten, Namen und Tags prüfen. Mit Kommas trennen."
   }
 }

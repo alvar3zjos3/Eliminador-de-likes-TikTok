@@ -265,5 +265,32 @@
   },
   "savedJob": {
     "message": "Geçmişteki bekleyen listeyi incele veya sil."
+  },
+  "advanced": {
+    "message": "Gelişmiş filtreler"
+  },
+  "after": {
+    "message": "Yayın başlangıcı"
+  },
+  "before": {
+    "message": "Yayın bitişi"
+  },
+  "authors": {
+    "message": "Üreticiler"
+  },
+  "tags": {
+    "message": "Etiketler"
+  },
+  "exclude": {
+    "message": "@hesap, #etiket veya ID koru"
+  },
+  "apply": {
+    "message": "Uygula"
+  },
+  "clear": {
+    "message": "Temizle"
+  },
+  "badRules": {
+    "message": "Tarih, ad ve etiketleri kontrol et. Virgülle ayır."
   }
 }

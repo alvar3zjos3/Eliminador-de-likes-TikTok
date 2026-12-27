@@ -84,12 +84,23 @@ function video(item) {
     id,
     authorName: known ? "@" + handle : "",
     desc: item.desc ?? "",
+    unknownText: item.desc == null,
+    date: /^[1-9]\d{8,9}$/.test(item.createTime ?? "")
+      ? new Date(Number(item.createTime) * 1000).toISOString().slice(0, 10)
+      : "",
     url: known ? `https://www.tiktok.com/@${handle}/video/${id}` : "",
   };
 }
 
 // La colección cambia al quitar un Me gusta. Completar la lectura evita saltar páginas.
-export async function collect({ list, terms, wait, onPage, signal }) {
+export async function collect({
+  list,
+  terms,
+  wait,
+  onPage,
+  signal,
+  accept = () => true,
+}) {
   const cursors = new Set();
   const ids = new Set();
   const matches = [];
@@ -108,7 +119,7 @@ export async function collect({ list, terms, wait, onPage, signal }) {
         !terms.length ||
         terms.some((term) => normalize(item.desc).includes(term))
       )
-        matches.push(item);
+        if (accept(item)) matches.push(item);
     }
     onPage({ pages: cursors.size, listed: ids.size, matches: matches.length });
     if (!page.hasMore) return matches;
