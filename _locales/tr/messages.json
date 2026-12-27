@@ -343,5 +343,8 @@
   },
   "verifyResult": {
     "message": "Tekrarlamadan önce TikTok’ta kontrol et."
+  },
+  "visibleChange": {
+    "message": "Değişiklik görünüyor"
   }
 }

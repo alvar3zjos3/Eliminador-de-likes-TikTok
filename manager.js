@@ -122,13 +122,14 @@ dialog.onclose = () => {
           t(kind) + " · " + (i + 1) + " / " + targets.length;
         try {
           await target.apply(signal);
-          target.message("confirmed");
+          target.message("visibleChange");
         } catch (error) {
           target.message("uncertain");
           throw error;
         }
       }
-      el("feedback").textContent = t("confirmed") + " · " + targets.length;
+      el("feedback").textContent =
+        t("visibleChange") + " · " + targets.length + ". " + t("verifyResult");
     } finally {
       selected.clear();
       for (const box of el("videos").querySelectorAll("input")) box.remove();

@@ -343,5 +343,8 @@
   },
   "verifyResult": {
     "message": "Vor erneutem Versuch in TikTok prüfen."
+  },
+  "visibleChange": {
+    "message": "Änderung sichtbar"
   }
 }

@@ -343,5 +343,8 @@
   },
   "verifyResult": {
     "message": "Semak di TikTok sebelum mengulang."
+  },
+  "visibleChange": {
+    "message": "Perubahan kelihatan"
   }
 }

@@ -12,7 +12,7 @@ En **Más acciones** puedes revisar varios vídeos abiertos en la misma ventana.
 
 1. Abre en pestañas independientes los vídeos que quieres revisar. Deben tener una dirección de vídeo individual. Si la acción está en un menú, ábrelo.
 2. En la extensión elige **Más acciones** y, después, **Quitar de Favoritos**, **Deshacer republicación** o **Quitar de la colección**.
-3. Pulsa **Revisar pestañas**. Marca solo los vídeos deseados. Comprueba los identificadores y la cuenta antes de confirmar. La extensión procesa la selección en orden y se detiene si no puede comprobar el cambio de control. Una revisión caduca a los cinco minutos.
+3. Pulsa **Revisar pestañas**. Marca solo los vídeos deseados. Comprueba los identificadores y la cuenta antes de confirmar. La extensión procesa la selección en orden y se detiene si no puede comprobar el cambio de control. Una revisión caduca a los cinco minutos. El gestor exige que el control inverso permanezca visible al menos seis segundos. «Cambio visible» describe lo observado en pantalla. Comprueba en el perfil que TikTok haya conservado la acción.
 4. Si TikTok pide otra confirmación, comprueba el estado en la pestaña correspondiente. Recarga el vídeo para comprobar que se guardó el cambio. Si la opción no aparece en la web, gestiona esa acción en la aplicación de TikTok.
 
 | Acción          | Alcance                                                                                                                     |

@@ -287,3 +287,26 @@ test("Solo se inspeccionan rutas de vídeo inequívocas", () => {
   ])
     assert.equal(videoPath(bad), null);
 });
+import { actionPatterns } from "../controls.js";
+test("Un contador de Favoritos nunca convierte el botón de guardar en una retirada", () => {
+  const patterns = actionPatterns("bookmarks");
+  for (const label of [
+    "Add to Favorites. 8408 added to Favorites",
+    "Add to Favorites. 35.6K added to Favorites",
+  ]) {
+    const value = label.toLowerCase();
+    assert.ok(patterns.some((pair) => new RegExp(pair[1], "u").test(value)));
+    assert.ok(!patterns.some((pair) => new RegExp(pair[0], "u").test(value)));
+  }
+  for (const kind of ["bookmarks", "collections", "reposts"]) {
+    const options = actionPatterns(kind);
+    for (const label of [
+      "like video\n753.2k likes",
+      "remove",
+      "remove from favorites. delete video",
+      "remove from favorites. 3 added to favorites and repost",
+    ]) {
+      assert.ok(!options.some((pair) => new RegExp(pair[0], "u").test(label)));
+    }
+  }
+});

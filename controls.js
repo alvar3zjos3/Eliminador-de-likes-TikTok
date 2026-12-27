@@ -36,6 +36,24 @@ const pairs = {
     ["alih keluar daripada koleksi", "tambah pada koleksi"],
   ],
 };
+// El contador de TikTok forma parte del nombre accesible. Los patrones
+// proceden exclusivamente del catálogo local y se envían como texto al navegador.
+export function actionPatterns(kind) {
+  const count = String.raw`(?:\.\s+\d+(?:[.,]\d+)?[kmb]?\s+added to favou?rites)?`;
+  return pairs[kind].map((pair) =>
+    pair.map((text) => {
+      const counted =
+        kind === "bookmarks" &&
+        /^(?:remove from|add to) favou?rites$/.test(text);
+      return (
+        "^" +
+        text.replace(/[.*+?^\$\{\}()|[\]\\]/g, "\\$&") +
+        (counted ? count : "") +
+        "$"
+      );
+    }),
+  );
+}
 export function videoPath(url) {
   if (typeof url !== "string") return null;
   return (
@@ -45,7 +63,10 @@ export function videoPath(url) {
   );
 }
 // Se ejecuta en el mundo aislado. Nunca usa color, posición ni botones genéricos de compartir o borrar.
-async function inspectControl(path, labels, nonce, apply) {
+async function inspectControl(path, patterns, nonce, apply) {
+  const labels = patterns.map((pair) =>
+    pair.map((pattern) => new RegExp(pattern, "u")),
+  );
   const valid = () =>
     location.origin === "https://www.tiktok.com" && location.pathname === path;
   if (!valid()) return null;
@@ -94,7 +115,7 @@ async function inspectControl(path, labels, nonce, apply) {
       )
         .trim()
         .toLowerCase();
-      return labels.some((pair) => pair[index] === label);
+      return labels.some((pair) => pair[index].test(label));
     });
   const buttons = matches(0);
   if (buttons.length !== 1 || matches(1).length) return null;
@@ -105,11 +126,23 @@ async function inspectControl(path, labels, nonce, apply) {
   }
   if (button.__activityNonce !== nonce || !valid()) return null;
   delete button.__activityNonce;
+  const article = button.closest("article");
   button.click();
-  for (let i = 0; i < 16; i++) {
-    await new Promise((resolve) => setTimeout(resolve, 250));
+  // El cambio inicial puede ser optimista. Un retroceso interrumpe la cola.
+  let since = null;
+  for (let i = 0; i < 24; i++) {
+    await new Promise((resolve) => setTimeout(resolve, 500));
     if (!valid()) return false;
-    if (!matches(0).length && matches(1).length === 1) return true;
+    const original = matches(0),
+      inverse = matches(1);
+    if (original.length > 1 || inverse.length > 1) return false;
+    if (original.length || !inverse.length) {
+      if (since !== null) return false;
+      continue;
+    }
+    if (article && inverse[0].closest("article") !== article) return false;
+    since ??= performance.now();
+    if (performance.now() - since >= 6000) return true;
   }
   return false;
 }
@@ -127,7 +160,7 @@ export async function inspect(tab, kind) {
     return null;
   if (frame.documentId) target.documentIds = [frame.documentId];
   const expires = Date.now() + 5 * 60_000;
-  const args = [path, pairs[kind], crypto.randomUUID()];
+  const args = [path, actionPatterns(kind), crypto.randomUUID()];
   if ((await execute(target, inspectControl, [...args, false])).result !== true)
     return null;
   return {
