@@ -763,3 +763,16 @@ li small {
     gap: 8px;
   }
 }
+@media (min-width: 700px) {
+  html:has(body.popup) {
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    background: #232326;
+  }
+  body.popup {
+    background: var(--bg);
+    border-radius: 20px;
+    box-shadow: 0 20px 58px #0006;
+  }
+}
