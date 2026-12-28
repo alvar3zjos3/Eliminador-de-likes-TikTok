@@ -6,11 +6,24 @@ if xcrun --find safari-web-extension-packager >/dev/null 2>&1; then
 else
   converter=safari-web-extension-converter
 fi
-root="$PWD/dist/apple"
-mkdir -p "$root"
-xcrun "$converter" "$PWD/dist/safari" \
-  --project-location "$root" --app-name "Gestor de Me gusta" \
-  --bundle-identifier me.alvarezjose.gestorlikes --no-prompt --no-open --copy-resources
+destino="$PWD/dist/apple"
+[[ ! -e "$destino" ]] || { echo "Ya existe el destino de Safari"; exit 1; }
+# El empaquetador de Xcode puede fallar al abrir el proyecto recién creado.
+# Cada intento usa una carpeta distinta para no distribuir archivos parciales.
+for intento in 1 2; do
+  carpeta=$(mktemp -d "$PWD/dist/xcode-proyecto.XXXXXX")
+  if xcrun "$converter" "$PWD/dist/safari" \
+    --project-location "$carpeta" --app-name "Gestor de Me gusta" \
+    --bundle-identifier me.alvarezjose.gestorlikes --no-prompt --no-open --copy-resources; then
+    root="$carpeta"
+    break
+  else
+    codigo=$?
+    if [[ "$codigo" != 70 || "$intento" == 2 ]]; then exit "$codigo"; fi
+    echo "Xcode devolvió 70 al generar el proyecto. Se repetirá una vez."
+    sleep 5
+  fi
+done
 project=$(find "$root" -name '*.xcodeproj' -print -quit)
 test -n "$project"
 xcodebuild -project "$project" -list -json > "$PWD/dist/targets.json"
@@ -25,3 +38,4 @@ for sdk in macosx iphonesimulator; do
   xcodebuild -quiet -project "$project" -target "$target" -configuration Release -sdk "$sdk" \
     CODE_SIGNING_ALLOWED=NO SYMROOT="$PWD/dist/xcode-build" OBJROOT="$PWD/dist/xcode-temp" build
 done
+mv "$root" "$destino"
