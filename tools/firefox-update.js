@@ -42,11 +42,17 @@ assert.deepEqual(
   expected,
 );
 for (const name of expected) {
-  assert.deepEqual(
-    execFileSync("unzip", ["-p", source, name]),
-    await readFile("dist/firefox/" + name),
-    name,
-  );
+  const actual = execFileSync("unzip", ["-p", source, name]);
+  const local = await readFile("dist/firefox/" + name);
+  // Mozilla puede eliminar el salto final al firmar el manifiesto.
+  // El XPI permanece intacto y todos los demás bytes deben coincidir.
+  if (
+    name === "manifest.json" &&
+    local.at(-1) === 10 &&
+    actual.length === local.length - 1
+  )
+    assert.deepEqual(actual, local.subarray(0, -1), name);
+  else assert.deepEqual(actual, local, name);
 }
 const catalogue = JSON.parse(await readFile("firefox/updates.json", "utf8"));
 const { updates } = catalogue.addons[gecko.id];

@@ -113,12 +113,14 @@ jobs:
           mkdir firefox-driver
           tar -xf driver.tar.gz -C firefox-driver geckodriver
           echo "$RUNNER_TEMP/firefox-driver" >> "$GITHUB_PATH"
-      - name: Solicitar a Mozilla exclusivamente firma sin listar
+      - name: Recuperar la firma existente o solicitar una nueva sin listar
         if: steps.check.outputs.sign == 'true'
         env:
           WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
           WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
         run: |
+          node tools/firefox-existing.js "$RUNNER_TEMP/amo/node_modules/web-ext"
+          if test -f dist/signed/mozilla.xpi; then exit 0; fi
           "$RUNNER_TEMP/amo/node_modules/.bin/web-ext" sign --no-input --no-config-discovery \
             --channel unlisted --source-dir dist/firefox --artifacts-dir dist/signed \
             --timeout 300000 --approval-timeout 900000
