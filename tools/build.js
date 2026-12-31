@@ -42,7 +42,7 @@ await mkdir("dist", { recursive: true });
 for (const file of files) {
   if (file.endsWith(".js")) execFileSync(process.execPath, ["--check", file]);
 }
-for (const family of ["chromium", "firefox", "safari"]) {
+for (const family of ["chromium", "firefox"]) {
   const manifest = structuredClone(base);
   if (family !== "chromium") delete manifest.minimum_chrome_version;
   if (family === "firefox")

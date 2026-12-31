@@ -164,7 +164,7 @@ export async function connect(signal) {
   if (frame.documentId) {
     target.documentIds = [frame.documentId];
   } else {
-    // Firefox anterior a 153 y Safari anterior a 18.4 no devuelven documentId.
+    // Firefox anterior a 153 no devuelve documentId.
     // Una recarga destruye esta marca del contexto aislado de la extensión.
     const marker = await execute(target, () => {
       globalThis.__likesDocument = crypto.randomUUID();

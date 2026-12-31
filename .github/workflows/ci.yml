@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   pruebas:
-    name: Chromium, Firefox y WebKit
+    name: Chromium y Firefox
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -31,7 +31,7 @@ jobs:
       - run: npm run format:check
       - run: npm test
       - run: npm run build
-      - run: npx playwright install --with-deps chromium firefox webkit --no-shell
+      - run: npx playwright install --with-deps chromium firefox --no-shell
       - name: Preparar geckodriver 0.37.1
         run: |
           cd "$RUNNER_TEMP"
@@ -43,7 +43,7 @@ jobs:
       - run: npm run stores
       - run: npm run test:browser
       - run: npm run test:firefox
-      - run: npm run test:webkit
+      - run: npm run test:mobile
       - name: Preparar fichas y capturas de las tiendas
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
@@ -66,32 +66,10 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-  apple:
-    name: Safari para macOS y simulador de iOS
-    runs-on: macos-26-intel
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 26
-          package-manager-cache: false
-      - run: npm run build
-      - run: bash tools/safari.sh
-      - name: Guardar el proyecto de Safari sin firmar
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: Safari-Xcode
-          path: dist/apple/
-          if-no-files-found: error
-          retention-days: 30
-
   firma:
     name: Firma privada de Firefox y catálogo de actualizaciones
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
-    needs: [pruebas, apple]
+    needs: pruebas
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:

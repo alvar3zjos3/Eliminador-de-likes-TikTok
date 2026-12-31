@@ -1,10 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { pathToFileURL } from "node:url";
-import { webkit } from "playwright";
+import { chromium } from "playwright";
 
-test("WebKit ajusta la plantilla de Safari en pantalla pequeña", async (t) => {
-  const browser = await webkit.launch();
+test("El panel se adapta a pantallas táctiles pequeñas", async (t) => {
+  const browser = await chromium.launch({ channel: "chromium" });
   t.after(() => browser.close());
   const context = await browser.newContext({
     isMobile: true,
@@ -13,7 +13,7 @@ test("WebKit ajusta la plantilla de Safari en pantalla pequeña", async (t) => {
     viewport: { width: 375, height: 720 },
   });
   const page = await context.newPage();
-  await page.goto(pathToFileURL("dist/safari/popup.html").href);
+  await page.goto(pathToFileURL("dist/chromium/popup.html").href);
   for (const width of [320, 375, 430]) {
     await page.setViewportSize({ width, height: 720 });
     assert.ok(
@@ -22,6 +22,7 @@ test("WebKit ajusta la plantilla de Safari en pantalla pequeña", async (t) => {
       ),
     );
     assert.equal(await page.locator("input[name=strategy]").count(), 2);
+    assert.equal(await page.locator("input[name=kind]").count(), 3);
     assert.ok(await page.locator("#inspect").isVisible());
   }
 });

@@ -43,7 +43,6 @@ Descarga el ZIP de tu navegador desde la [última versión oficial](https://gith
 | Chrome, Edge, Brave, Opera y Vivaldi de escritorio                        | `chromium.zip`. Requiere Chromium 106 o posterior y compatibilidad con Manifest V3. Pruebas automatizadas en Chromium.        |
 | Firefox de escritorio                                                     | `firefox.zip`. Firefox 140 o posterior. ZIP temporal o XPI firmado para instalación permanente.                               |
 | Firefox para Android                                                      | Manifiesto preparado desde Firefox 142. La distribución normal requiere un complemento firmado y compatible con Android.      |
-| Safari en Mac, iPhone y iPad                                              | `Safari-Xcode`. Proyecto para compilar y firmar en un Mac con Xcode. Se recomienda Safari 18.4 o posterior.                   |
 | Chrome para Android y navegadores móviles sin extensiones web compatibles | No se puede cargar el ZIP en estas aplicaciones. La extensión actúa sobre la web de TikTok y no controla su aplicación móvil. |
 
 ### Navegadores basados en Chromium
@@ -60,10 +59,6 @@ Descarga el ZIP de tu navegador desde la [última versión oficial](https://gith
 - **Android**. En Firefox 142 o posterior, guarda el XPI. En **Ajustes → Acerca de Firefox** toca el logotipo cinco veces. Vuelve a Ajustes y elige **Instalar extensión desde archivo** si está disponible. Comprueba el resultado en el navegador.
 - **Prueba temporal de la 3.2.0 en escritorio**. En un perfil de prueba abre `about:debugging#/runtime/this-firefox`, pulsa **Cargar complemento temporal** y selecciona `tiktok-3.2.0-firefox.zip`. La carga temporal se pierde al reiniciar.
 - **Actualizaciones**. La 3.0.0 necesita una primera actualización manual al nuevo XPI firmado. Desde la 3.2.0, Firefox podrá consultar [el catálogo de GitHub](firefox/updates.json) para las versiones firmadas posteriores. El ZIP de pruebas no sirve para una instalación permanente.
-
-### Safari
-
-Descomprime el proyecto de Xcode en el Mac, abre el archivo `.xcodeproj` y selecciona tu equipo de firma para la aplicación y su extensión. Elige el destino macOS o iOS y ejecuta la aplicación. Activa la extensión en los ajustes de Safari y permite el acceso a `www.tiktok.com`. Un ZIP de Chromium o Firefox no se instala directamente en Safari.
 
 En cualquier navegador, cierra las pestañas de TikTok abiertas con versiones anteriores antes de empezar. En móviles, el sistema puede suspender pestañas en segundo plano y TikTok puede mostrar una versión distinta de la web. Las pruebas en ordenador no garantizan la ejecución en un teléfono.
 
@@ -132,19 +127,19 @@ Se recomienda Node.js 26 con npm, `zip`, `unzip` y geckodriver 0.37.1 en Linux. 
 
 ```sh
 npm ci --ignore-scripts
-npx playwright install --with-deps chromium firefox webkit --no-shell
+npx playwright install --with-deps chromium firefox --no-shell
 npm run format:check
 npm audit --audit-level=low
 npm test
 npm run build
 npm run test:browser
 npm run test:firefox
-npm run test:webkit
+npm run test:mobile
 ```
 
-El empaquetado usa una lista explícita de archivos y genera una carpeta y un ZIP por familia en `dist/`. En un Mac con Xcode, ejecuta `bash tools/safari.sh` después de la compilación para generar el proyecto de Safari y compilar los destinos sin firma.
+El empaquetado usa una lista explícita de archivos y genera una carpeta y un ZIP por familia en `dist/`.
 
-Chromium prueba los controles, el teclado y la accesibilidad de la extensión instalada. Firefox instala temporalmente el ZIP. WebKit comprueba el ajuste de las plantillas móviles y Xcode compila los destinos de Apple. Para actualizar la captura de la ventana usa `SCREENSHOTS=1 npm run test:browser`.
+Chromium prueba los controles, el teclado y la accesibilidad de la extensión instalada. Firefox instala temporalmente el ZIP. La prueba móvil comprueba el ajuste de la plantilla en Chromium a 320, 375 y 430 píxeles. Para actualizar la captura de la ventana usa `SCREENSHOTS=1 npm run test:browser`.
 
 ### Validación en TikTok
 
@@ -156,7 +151,7 @@ La firma usa el canal **unlisted** de Mozilla. GitHub aloja los paquetes. La fir
 
 1. El titular crea [credenciales de API de Mozilla](https://addons.mozilla.org/developers/addon/api/key/) y guarda el emisor y el secreto en [GitHub Actions Secrets](https://github.com/alvar3zjos3/Eliminador-de-likes-TikTok/settings/secrets/actions) como `AMO_JWT_ISSUER` y `AMO_JWT_SECRET`. Nunca se incluyen en el código ni en el ZIP.
 2. En [Actions → Extensión para navegadores](https://github.com/alvar3zjos3/Eliminador-de-likes-TikTok/actions/workflows/ci.yml), ejecuta **Run workflow** en `main` si has configurado las claves después de subir el código. Los siguientes cambios en `main` lanzan el flujo automáticamente. Incrementa la versión en los manifiestos y el archivo de bloqueo para cada nueva firma.
-3. Tras las pruebas y la compilación de Apple, la tarea de firma envía la nueva versión a Mozilla sin listar. Si faltan claves, el resumen muestra una advertencia. Si Mozilla devuelve el XPI, el flujo compara los archivos, prueba su instalación permanente en Firefox y actualiza `firefox/` con el XPI, su SHA-256 y el catálogo. Una regla que impida escrituras en `main` puede impedir este último paso.
+3. Tras las pruebas de Chromium y Firefox, la tarea de firma envía la nueva versión a Mozilla sin listar. Si faltan claves, el resumen muestra una advertencia. Si Mozilla devuelve el XPI, el flujo compara los archivos, prueba su instalación permanente en Firefox y actualiza `firefox/` con el XPI, su SHA-256 y el catálogo. Una regla que impida escrituras en `main` puede impedir este último paso.
 4. Si la revisión supera el tiempo de espera o el envío ya existe, recupera el XPI aprobado desde Mozilla. Para publicar una firma pendiente de la misma compilación, ejecuta `npm run build`, coloca únicamente ese XPI en `dist/signed/`, ejecuta `node tools/firefox-update.js`, `npx prettier --write firefox/updates.json`, `npm test` y `npm run test:firefox`. Sube juntos el XPI y los dos archivos de control de `firefox/` tras validar la instalación.
 
 La versión 3.0.0 carece de `update_url`. Instala una vez el nuevo XPI firmado sobre la versión anterior. Firefox podrá comprobar las versiones posteriores en GitHub si están activadas las actualizaciones y el navegador las admite. Cada nueva versión necesita su propia firma, aunque el envío sea automático.

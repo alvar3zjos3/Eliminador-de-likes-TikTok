@@ -35,10 +35,9 @@ jobs:
           gh release view "v$version" --json isDraft,targetCommitish,assets |
             jq -e --arg sha "$GITHUB_SHA" '.isDraft and .targetCommitish == $sha and (.assets | length == 0)'
           gh api "$run/artifacts" > artifacts.json
-          for family in chromium firefox safari-xcode; do
+          for family in chromium firefox; do
             file="tiktok-$version-$family.zip"
             name="$file"
-            if [[ "$family" == safari-xcode ]]; then name=Safari-Xcode; fi
             entry=$(jq -ce --arg name "$name" '[.artifacts[] | select(.name == $name and .expired == false)] | select(length == 1) | .[0]' artifacts.json)
             id=$(jq -er .id <<< "$entry")
             hash=$(jq -er .digest <<< "$entry")

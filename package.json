@@ -13,7 +13,7 @@
     "build": "node tools/build.js",
     "format:check": "prettier --check .",
     "test:firefox": "node --test tests/firefox.js",
-    "test:webkit": "node --test tests/webkit.js",
+    "test:mobile": "node --test tests/mobile.js",
     "stores": "node tools/stores.js"
   },
   "devDependencies": {
