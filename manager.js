@@ -1,6 +1,6 @@
 import { webext } from "./platform.js";
 import { byId as el, t } from "./common.js";
-import { inspect, videoPath } from "./controls.js";
+import { discover, inspect, videoPath } from "./controls.js";
 import { delay } from "./core.js";
 
 const modes = Array.from(el("modes").querySelectorAll("button"));
@@ -13,13 +13,15 @@ function sync() {
 function reset() {
   selected.clear();
   el("videos").replaceChildren();
+  el("candidates").replaceChildren();
+  el("links").hidden = true;
   el("feedback").textContent = "";
   sync();
 }
 for (const option of modes)
   option.onclick = () => {
     reset();
-    kind = option.dataset.i18n;
+    kind = option.dataset.kind || option.dataset.i18n;
     for (const node of modes)
       node.setAttribute("aria-pressed", String(node === option));
   };
@@ -40,6 +42,21 @@ function append(record) {
     outcome.textContent = t(key);
   };
   el("videos").append(row);
+}
+function appendLink(path, verified) {
+  const row = document.createElement("li");
+  const link = document.createElement("a");
+  link.href = "https://www.tiktok.com" + path;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = path.slice(1) + " ↗";
+  const note = document.createElement("small");
+  note.textContent = verified
+    ? t(kind === "reposts" ? "shared" : kind)
+    : t("unverified");
+  row.append(link, note);
+  el("candidates").append(row);
+  el("links").hidden = false;
 }
 function freeze(value) {
   for (const field of document.querySelectorAll(
@@ -82,10 +99,20 @@ el("scan").onclick = () =>
     let handle;
     const seen = new Set();
     const ready = [];
+    const links = new Map();
     for (const tab of tabs) {
       signal.throwIfAborted();
       const path = videoPath(tab.url);
-      if (!path || seen.has(path)) continue;
+      if (!path) {
+        const grid = await discover(tab, kind).catch(() => []);
+        for (const item of grid) {
+          if (!links.has(item.path) || item.verified)
+            links.set(item.path, item.verified);
+        }
+        continue;
+      }
+      if (seen.has(path)) continue;
+      if (!links.has(path)) links.set(path, false);
       const record = await inspect(tab, kind).catch(() => null);
       if (!record) continue;
       handle ??= record.handle;
@@ -94,10 +121,16 @@ el("scan").onclick = () =>
       ready.push(record);
     }
     signal.throwIfAborted();
-    for (const record of ready) append(record);
+    for (const record of ready) {
+      append(record);
+      links.delete(record.path);
+    }
+    for (const [path, verified] of links) appendLink(path, verified);
     el("feedback").textContent = ready.length
       ? t(kind) + " · " + ready.length
-      : t("noControls");
+      : links.size
+        ? t("reviewLinks") + " · " + links.size
+        : t("noControls");
   });
 const dialog = el("decision");
 el("proceed").onclick = () => {

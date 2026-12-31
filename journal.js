@@ -19,7 +19,7 @@ export function eta(seconds) {
 export async function saved() {
   return webext.storage.local.get(["batch", "timeline", "ids"]);
 }
-export async function begin(account, targets, resumeId) {
+export async function begin(account, targets, resumeId, deferred = []) {
   const { batch, timeline = [] } = await saved();
   if (resumeId && (batch?.id !== resumeId || batch.account !== account))
     throw new Error("expired");
@@ -35,7 +35,7 @@ export async function begin(account, targets, resumeId) {
   const storage = webext.storage.local;
   await storage.set({
     batch: current,
-    ids: targets.map((v) => v.id),
+    ids: [...targets.map((v) => v.id), ...deferred],
     timeline: history,
   });
   return {
@@ -47,7 +47,7 @@ export async function begin(account, targets, resumeId) {
     async confirm() {
       entry.uncertain = 0;
       entry.done++;
-      if (entry.done === entry.size)
+      if (entry.done === entry.size && !deferred.length)
         await storage.set({ timeline: history, batch: null, ids: [] });
       else await storage.set({ timeline: history });
     },

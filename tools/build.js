@@ -49,6 +49,8 @@ for (const family of ["chromium", "firefox", "safari"]) {
       gecko: {
         id: "likes-tiktok@alvarezjose.me",
         strict_min_version: "140.0",
+        update_url:
+          "https://raw.githubusercontent.com/alvar3zjos3/Eliminador-de-likes-TikTok/main/firefox/updates.json",
         data_collection_permissions: {
           required: [
             "authenticationInfo",

@@ -16,6 +16,14 @@ const pairs = {
     ["remove repost", "repost"],
     ["undo repost", "repost"],
     ["eliminar republicación", "republicar"],
+    ["eliminar la republicación", "republicar"],
+    ["quitar republicación", "republicar"],
+    ["quitar la republicación", "republicar"],
+    ["deshacer la republicación", "republicar"],
+    ["eliminar repost", "repostear"],
+    ["quitar repost", "repostear"],
+    ["deshacer repost", "repostear"],
+    ["remove repost", "repost video"],
     ["deshacer republicación", "republicar"],
     ["annuler la republication", "republier"],
     ["remover republicação", "republicar"],
@@ -27,6 +35,8 @@ const pairs = {
   collections: [
     ["remove from collection", "add to collection"],
     ["quitar de la colección", "añadir a la colección"],
+    ["quitar de colección", "añadir a colección"],
+    ["eliminar de colección", "agregar a colección"],
     ["eliminar de la colección", "agregar a la colección"],
     ["retirer de la collection", "ajouter à la collection"],
     ["aus sammlung entfernen", "zur sammlung hinzufügen"],
@@ -179,4 +189,106 @@ export async function inspect(tab, kind) {
       if (outcome.result !== true) throw new Error("verifyResult");
     },
   };
+}
+
+// Se inyecta solo al pulsar Revisar. Lee enlaces, nunca pulsa la cuadrícula.
+export function gridLinks(kind, handle) {
+  if (location.origin !== "https://www.tiktok.com") return [];
+  const path = location.pathname.replace(/\/$/, "");
+  const profile = "/@" + handle;
+  const collection =
+    kind === "collections" &&
+    (path.startsWith(profile + "/collection/") ||
+      path.startsWith("/collection/"));
+  if (!collection && path !== profile && path !== "/profile") return [];
+  const labels = {
+    reposts:
+      /^(?:compartidos|republicaciones|reposteos|reposts?|republicados|republications|republicações|erneut veröffentlicht|yeniden paylaşımlar|posting ulang|siaran semula)$/i,
+    bookmarks:
+      /^(?:guardados|favoritos|favou?rites|favoris|favoriten|favoriler|favorit|kegemaran)$/i,
+    collections:
+      /^(?:colecciones|collections|coleções|sammlungen|koleksiyonlar|koleksi)$/i,
+  };
+  const visible = (node) =>
+    !!node.getClientRects().length &&
+    !node.closest('[hidden],[aria-hidden="true"],[inert]') &&
+    getComputedStyle(node).visibility === "visible";
+  const active = Array.from(
+    document.querySelectorAll(
+      '[role="tab"][aria-selected="true"],[data-e2e^="user-tab"][aria-selected="true"],[data-e2e^="user-tab"][data-state="active"]',
+    ),
+  ).find(visible);
+  const marker = active?.getAttribute("data-e2e") || "";
+  const matches =
+    active &&
+    (labels[kind].test(
+      (active.getAttribute("aria-label") || active.innerText).trim(),
+    ) ||
+      {
+        reposts: /^user-tab-reposts?$/,
+        bookmarks: /^user-tab-(?:favorites?|saved)$/,
+        collections: /^user-tab-collections?$/,
+      }[kind].test(marker));
+  if (!collection && active && !matches) return [];
+  const specific = {
+    reposts: "repost",
+    bookmarks: "favorite",
+    collections: "collection",
+  }[kind];
+  const panel = Array.from(
+    document.querySelectorAll(
+      '[data-e2e="user-' +
+        specific +
+        '-item-list"],[data-e2e="' +
+        specific +
+        '-list"]',
+    ),
+  ).find(visible);
+  const scope =
+    panel ||
+    (active && document.getElementById(active.getAttribute("aria-controls"))) ||
+    document.querySelector("main") ||
+    document.querySelector('[data-e2e="user-post-item-list"]') ||
+    document.body;
+  const links = [];
+  for (const link of scope.querySelectorAll('a[href*="/video/"]')) {
+    if (
+      !visible(link) ||
+      link.closest('aside,nav,header,footer,[role="dialog"]')
+    )
+      continue;
+    if (
+      !collection &&
+      !panel &&
+      !active &&
+      !link.closest(
+        '[data-e2e="user-post-item"],[data-e2e="user-post-item-list"],[role="tabpanel"],[class*="DivItemContainer"]',
+      )
+    )
+      continue;
+    links.push({
+      url: link.href,
+      verified: !!(collection || panel || matches),
+    });
+  }
+  return links;
+}
+
+export async function discover(tab, kind) {
+  if (
+    !/^https:\/\/www\.tiktok\.com\/(?:profile\/?(?:[?#]|$)|@[a-zA-Z0-9._]{1,64}(?:\/?(?:[?#]|$)|\/collection\/)|collection\/)/.test(
+      tab.url,
+    )
+  )
+    return [];
+  const target = { tabId: tab.id };
+  const frame = await execute(target, readContext, [], "MAIN");
+  const user = frame.result;
+  if (!user?.secUid || !/^[a-zA-Z0-9._]{1,64}$/.test(user.uniqueId || ""))
+    return [];
+  if (frame.documentId) target.documentIds = [frame.documentId];
+  const { result } = await execute(target, gridLinks, [kind, user.uniqueId]);
+  return result
+    .map(({ url, verified }) => ({ path: videoPath(url), verified }))
+    .filter((item) => item.path);
 }
