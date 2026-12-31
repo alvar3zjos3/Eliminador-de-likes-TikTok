@@ -6,7 +6,7 @@
     "message": "TikTok etkinlik yöneticisi"
   },
   "description": {
-    "message": "Tüm beğenileri otomatik kaldır veya videoları seç. Filtreler ve CSV ya da JSON raporları dahildir."
+    "message": "TikTok beğenilerini, yeniden paylaşımlarını ve favorilerini otomatik veya elle kaldır. Raporları incele."
   },
   "login": {
     "message": "Giriş yap"
@@ -87,7 +87,7 @@
     "message": "Okunan sayfa"
   },
   "removed": {
-    "message": "Kaldırılan"
+    "message": "Kaldırılanlar"
   },
   "failed": {
     "message": "Onaysız"
@@ -144,7 +144,7 @@
     "message": "Beğenilerde kalacak videoların işaretini kaldır."
   },
   "running": {
-    "message": "Beğeniler kaldırılıyor…"
+    "message": "Değişiklikler uygulanıyor…"
   },
   "paused": {
     "message": "Duraklatıldı"
@@ -370,5 +370,23 @@
   },
   "linkHelp": {
     "message": "Videoyu açıp sekmeleri tekrar tarayın. Yalnızca ilgili işlem görünürse seçim yapılabilir. Bağlantıları kontrol edin."
+  },
+  "activityTitle": {
+    "message": "Etkinliğin"
+  },
+  "category": {
+    "message": "Kategori"
+  },
+  "favorites": {
+    "message": "Favoriler"
+  },
+  "gridHint": {
+    "message": "Profilin bu bölümündeki videoları tarar."
+  },
+  "gridNotice": {
+    "message": "Onaydan sonra bu bölümde bulunan öğeler kaldırılacak. TikTok bazı videoları gizleyebilir. Sekmeleri açık tut."
+  },
+  "gridFinished": {
+    "message": "Bulunan liste işlendi"
   }
 }

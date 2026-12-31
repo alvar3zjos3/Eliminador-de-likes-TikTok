@@ -18,7 +18,8 @@ export function summarize(entries, days, now = Date.now()) {
     removed,
     unconfirmed,
     daily,
-    sessions: sessions.map(({ time, size, done, uncertain }) => ({
+    sessions: sessions.map(({ time, size, done, uncertain, kind }) => ({
+      kind: ["reposts", "bookmarks"].includes(kind) ? kind : "likes",
       started: new Date(time).toISOString(),
       size,
       done,
@@ -29,9 +30,9 @@ export function summarize(entries, days, now = Date.now()) {
 export function activityReport(summary, type) {
   if (type === "json") return JSON.stringify(summary, null, 2);
   return [
-    "started_utc,selected,removed,unconfirmed",
-    ...summary.sessions.map(({ started, size, done, uncertain }) =>
-      [started, Number(size), Number(done), Number(uncertain)].join(","),
+    "started_utc,category,selected,removed,unconfirmed",
+    ...summary.sessions.map(({ started, kind, size, done, uncertain }) =>
+      [started, kind, Number(size), Number(done), Number(uncertain)].join(","),
     ),
   ].join("\r\n");
 }

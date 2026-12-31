@@ -3,7 +3,7 @@
   "minimum_chrome_version": "106",
   "name": "__MSG_appTitle__",
   "description": "__MSG_description__",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "author": "Jose Alvarez",
   "homepage_url": "https://github.com/alvar3zjos3/Eliminador-de-likes-TikTok",
   "default_locale": "es",

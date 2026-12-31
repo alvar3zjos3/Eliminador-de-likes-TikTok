@@ -6,7 +6,7 @@
     "message": "Pengelola aktivitas TikTok"
   },
   "description": {
-    "message": "Hapus semua suka secara otomatis atau pilih video. Tersedia filter dan laporan CSV atau JSON."
+    "message": "Hapus suka, posting ulang, dan favorit TikTok secara otomatis atau manual. Termasuk laporan."
   },
   "login": {
     "message": "Masuk"
@@ -144,7 +144,7 @@
     "message": "Hapus centang pada video yang ingin tetap disukai."
   },
   "running": {
-    "message": "Menghapus suka…"
+    "message": "Menerapkan perubahan…"
   },
   "paused": {
     "message": "Dijeda"
@@ -370,5 +370,23 @@
   },
   "linkHelp": {
     "message": "Buka video dan periksa lagi tab. Pilihan hanya tersedia jika tindakan yang tepat terlihat. Periksa tautan."
+  },
+  "activityTitle": {
+    "message": "Aktivitasmu"
+  },
+  "category": {
+    "message": "Kategori"
+  },
+  "favorites": {
+    "message": "Favorit"
+  },
+  "gridHint": {
+    "message": "Telusuri video di bagian profil ini."
+  },
+  "gridNotice": {
+    "message": "Setelah konfirmasi, semua item yang ditemukan di bagian ini akan dihapus. TikTok dapat menyembunyikan video. Biarkan tab terbuka."
+  },
+  "gridFinished": {
+    "message": "Daftar yang ditemukan telah diproses"
   }
 }

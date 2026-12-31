@@ -6,7 +6,7 @@
     "message": "Pengurus aktiviti TikTok"
   },
   "description": {
-    "message": "Buang semua suka secara automatik atau pilih video. Termasuk penapis dan laporan CSV dan JSON."
+    "message": "Alih keluar suka, siaran semula dan kegemaran TikTok secara automatik atau manual. Termasuk laporan."
   },
   "login": {
     "message": "Log masuk"
@@ -87,7 +87,7 @@
     "message": "Halaman dibaca"
   },
   "removed": {
-    "message": "Dibuang"
+    "message": "Dialih keluar"
   },
   "failed": {
     "message": "Belum disahkan"
@@ -144,7 +144,7 @@
     "message": "Nyahtanda video yang hendak dikekalkan."
   },
   "running": {
-    "message": "Membuang suka…"
+    "message": "Menggunakan perubahan…"
   },
   "paused": {
     "message": "Dijeda"
@@ -370,5 +370,23 @@
   },
   "linkHelp": {
     "message": "Buka video dan semak tab semula. Pilihan hanya tersedia jika tindakan yang tepat kelihatan. Semak pautan."
+  },
+  "activityTitle": {
+    "message": "Aktiviti anda"
+  },
+  "category": {
+    "message": "Kategori"
+  },
+  "favorites": {
+    "message": "Kegemaran"
+  },
+  "gridHint": {
+    "message": "Cari video dalam bahagian profil ini."
+  },
+  "gridNotice": {
+    "message": "Selepas pengesahan, semua item yang ditemui di bahagian ini akan dialih keluar. TikTok mungkin menyembunyikan video. Biarkan tab terbuka."
+  },
+  "gridFinished": {
+    "message": "Senarai yang ditemui telah diproses"
   }
 }

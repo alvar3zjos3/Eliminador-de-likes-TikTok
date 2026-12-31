@@ -6,7 +6,7 @@
     "message": "Gestionnaire d’activité pour TikTok"
   },
   "description": {
-    "message": "Retirez automatiquement tous vos J’aime TikTok ou choisissez des vidéos. Filtres et rapports CSV et JSON."
+    "message": "Retire tes mentions J’aime, republications et favoris TikTok en mode automatique ou manuel. Rapports inclus."
   },
   "login": {
     "message": "Se connecter"
@@ -87,7 +87,7 @@
     "message": "Pages lues"
   },
   "removed": {
-    "message": "J’aime retirés"
+    "message": "Retraits"
   },
   "failed": {
     "message": "Non confirmés"
@@ -144,7 +144,7 @@
     "message": "Décochez les vidéos à conserver dans vos J’aime."
   },
   "running": {
-    "message": "Retrait en cours…"
+    "message": "Modification en cours…"
   },
   "paused": {
     "message": "En pause"
@@ -370,5 +370,23 @@
   },
   "linkHelp": {
     "message": "Ouvrez la vidéo et relancez l’analyse des onglets. Seule une action explicite permet la sélection. Vérifiez les liens."
+  },
+  "activityTitle": {
+    "message": "Ton activité"
+  },
+  "category": {
+    "message": "Catégorie"
+  },
+  "favorites": {
+    "message": "Favoris"
+  },
+  "gridHint": {
+    "message": "Parcourt cette section du profil pour trouver les vidéos."
+  },
+  "gridNotice": {
+    "message": "Après confirmation, tous les éléments trouvés dans cette section seront retirés. TikTok peut masquer des vidéos. Garde les onglets ouverts."
+  },
+  "gridFinished": {
+    "message": "Liste détectée traitée"
   }
 }

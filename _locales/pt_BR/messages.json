@@ -6,7 +6,7 @@
     "message": "Gestor de atividade para TikTok"
   },
   "description": {
-    "message": "Remova todas as curtidas do TikTok automaticamente ou escolha os vídeos. Inclui filtros e relatórios CSV e JSON."
+    "message": "Remova curtidas, republicações e favoritos no TikTok. Modo automático ou manual com relatórios."
   },
   "login": {
     "message": "Entrar"
@@ -87,7 +87,7 @@
     "message": "Páginas lidas"
   },
   "removed": {
-    "message": "Curtidas removidas"
+    "message": "Removidos"
   },
   "failed": {
     "message": "Sem confirmação"
@@ -144,7 +144,7 @@
     "message": "Desmarque os vídeos que deseja manter nas curtidas."
   },
   "running": {
-    "message": "Removendo curtidas…"
+    "message": "Aplicando alterações…"
   },
   "paused": {
     "message": "Em pausa"
@@ -370,5 +370,23 @@
   },
   "linkHelp": {
     "message": "Abra o vídeo e verifique as abas novamente. Só é possível selecionar quando a ação exata aparece. Confira os links."
+  },
+  "activityTitle": {
+    "message": "Sua atividade"
+  },
+  "category": {
+    "message": "Categoria"
+  },
+  "favorites": {
+    "message": "Favoritos"
+  },
+  "gridHint": {
+    "message": "Busca vídeos nesta seção do seu perfil."
+  },
+  "gridNotice": {
+    "message": "Após confirmar, os itens encontrados nesta seção serão removidos. O TikTok pode ocultar vídeos. Mantenha as abas abertas."
+  },
+  "gridFinished": {
+    "message": "Lista encontrada processada"
   }
 }

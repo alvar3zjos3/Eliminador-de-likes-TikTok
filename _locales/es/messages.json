@@ -6,7 +6,7 @@
     "message": "Gestor de actividad para TikTok"
   },
   "description": {
-    "message": "Elimina automáticamente todos tus Me gusta de TikTok o elige vídeos en modo manual. Incluye filtros e informes CSV y JSON."
+    "message": "Quita Me gusta, deshaz republicaciones y elimina vídeos de Favoritos en TikTok. Modo automático o manual e informes."
   },
   "login": {
     "message": "Iniciar sesión"
@@ -87,7 +87,7 @@
     "message": "Páginas leídas"
   },
   "removed": {
-    "message": "Me gusta retirados"
+    "message": "Retirados"
   },
   "failed": {
     "message": "Sin confirmar"
@@ -144,7 +144,7 @@
     "message": "Desmarca los vídeos que quieras conservar en tus Me gusta."
   },
   "running": {
-    "message": "Quitando Me gusta…"
+    "message": "Aplicando cambios…"
   },
   "paused": {
     "message": "En pausa"
@@ -370,5 +370,23 @@
   },
   "linkHelp": {
     "message": "Abre el vídeo y vuelve a revisar las pestañas. Solo podrás marcarlo si aparece la acción exacta. Comprueba los enlaces sin verificar antes de continuar."
+  },
+  "activityTitle": {
+    "message": "Tu actividad"
+  },
+  "category": {
+    "message": "Qué quieres quitar"
+  },
+  "favorites": {
+    "message": "Favoritos"
+  },
+  "gridHint": {
+    "message": "Recorre tu perfil y revisa los vídeos de esta sección."
+  },
+  "gridNotice": {
+    "message": "Tras confirmar, se quitarán los elementos detectados en esta sección de tu perfil. TikTok puede ocultar vídeos. Mantén las pestañas abiertas."
+  },
+  "gridFinished": {
+    "message": "Lista detectada procesada"
   }
 }

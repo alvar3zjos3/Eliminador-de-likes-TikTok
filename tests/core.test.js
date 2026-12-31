@@ -344,3 +344,36 @@ test("Firefox solo anuncia XPI firmados con versión, ID y huella coincidentes",
     );
   }
 });
+
+import { request } from "../tiktok.js";
+test("Un estado de éxito sin is_digg requiere comprobar el vídeo", async (t) => {
+  const original = globalThis.location;
+  t.after(() => {
+    if (original === undefined) delete globalThis.location;
+    else globalThis.location = original;
+  });
+  globalThis.location = { origin: "https://www.tiktok.com" };
+  let response = { status_code: 0 };
+  t.mock.method(globalThis, "fetch", async () => Response.json(response));
+  const send = () => request({ id: "123", csrf: "test" });
+  assert.equal((await send()).needsCheck, true);
+  response.is_digg = 1;
+  assert.equal((await send()).error, "invalidData");
+  response.is_digg = false;
+  assert.deepEqual(await send(), { ok: true });
+  response.verifyConfig = {};
+  assert.equal((await send()).error, "invalidData");
+});
+test("Historial anterior y categorías nuevas quedan separados", () => {
+  const entry = { time: 1, size: 1, done: 1, uncertain: 0 };
+  const stats = summarize(
+    [entry, { ...entry, kind: "reposts" }, { ...entry, kind: "bookmarks" }],
+    0,
+    2,
+  );
+  assert.deepEqual(
+    stats.sessions.map((s) => s.kind),
+    ["likes", "reposts", "bookmarks"],
+  );
+  assert.match(activityReport(stats, "csv"), /,reposts,1,1,0/);
+});

@@ -13,7 +13,7 @@ destino="$PWD/dist/apple"
 for intento in 1 2; do
   carpeta=$(mktemp -d "$PWD/dist/xcode-proyecto.XXXXXX")
   if xcrun "$converter" "$PWD/dist/safari" \
-    --project-location "$carpeta" --app-name "Gestor de Me gusta" \
+    --project-location "$carpeta" --app-name "Gestor de actividad" \
     --bundle-identifier me.alvarezjose.gestorlikes --no-prompt --no-open --copy-resources; then
     root="$carpeta"
     break
