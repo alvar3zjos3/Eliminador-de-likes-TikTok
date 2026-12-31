@@ -33,7 +33,12 @@ const expected = list("dist/tiktok-" + version + "-firefox.zip");
 const signed = list(source);
 assert.ok(signed.includes("META-INF/mozilla.rsa"));
 assert.deepEqual(
-  signed.filter((f) => !f.startsWith("META-INF/")),
+  // web-ext puede guardar entradas de directorio vacías para las traducciones.
+  signed.filter(
+    (f) =>
+      !f.startsWith("META-INF/") &&
+      !(f.endsWith("/") && expected.some((name) => name.startsWith(f))),
+  ),
   expected,
 );
 for (const name of expected) {

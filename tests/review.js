@@ -415,3 +415,36 @@ test("Nunca se pulsa Compartir ni una retirada ambigua, desactivada o sustituida
   assert.equal(await run(false), null);
   assert.equal(await page.evaluate(() => writes), 0);
 });
+
+test("El desplazamiento conserva los vídeos de una cuadrícula virtual", async (t) => {
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  await page.route("**/*", (route) =>
+    route.fulfill({
+      contentType: "text/html; charset=utf-8",
+      body: `
+    <button role="tab" data-e2e="user-tab-favorite" aria-selected="true">Favoritos</button>
+    <div data-e2e="user-favorite-item-list" style="overflow:auto;height:160px">
+    <div style="height:600px"><a href="/@a/video/111">A</a></div>
+    </div>
+    <script>
+      const grid=document.querySelector('[data-e2e=user-favorite-item-list]');
+      grid.onscroll=()=>grid.querySelector("a").href="/@b/video/222";
+    </script>`,
+    }),
+  );
+  await page.goto("https://www.tiktok.com/@test");
+  await page.addScriptTag({
+    content: "window.readGrid=" + readGrid.toString(),
+  });
+  const first = await page.evaluate(() =>
+    readGrid("bookmarks", "test", null, true),
+  );
+  assert.deepEqual(first.urls, ["https://www.tiktok.com/@a/video/111"]);
+  await page.waitForSelector('a[href$="222"]', { state: "attached" });
+  const second = await page.evaluate(() =>
+    readGrid("bookmarks", "test", null, false),
+  );
+  assert.ok(second.before > first.before);
+  assert.deepEqual(second.urls, ["https://www.tiktok.com/@b/video/222"]);
+});
