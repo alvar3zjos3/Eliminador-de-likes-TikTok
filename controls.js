@@ -5,6 +5,9 @@ const pairs = {
     ["remove from favourites", "add to favourites"],
     ["quitar de favoritos", "añadir a favoritos"],
     ["eliminar de favoritos", "agregar a favoritos"],
+    ["quitar de favoritos", "guardar en favoritos"],
+    ["retirar de favoritos", "añadir a favoritos"],
+    ["remove from favorites", "save to favorites"],
     ["retirer des favoris", "ajouter aux favoris"],
     ["aus favoriten entfernen", "zu favoriten hinzufügen"],
     ["remover dos favoritos", "adicionar aos favoritos"],
@@ -25,6 +28,14 @@ const pairs = {
     ["deshacer repost", "repostear"],
     ["remove repost", "repost video"],
     ["deshacer republicación", "republicar"],
+    ["eliminar publicación compartida", "compartir de nuevo"],
+    ["quitar de compartidos", "volver a publicar"],
+    ["eliminar de compartidos", "volver a publicar"],
+    ["quitar publicación compartida", "republicar"],
+    ["quitar compartido", "volver a publicar"],
+    ["eliminar repost", "volver a publicar"],
+    ["deshacer repost", "republicar"],
+    ["deshacer republicación", "volver a publicar"],
     ["annuler la republication", "republier"],
     ["remover republicação", "republicar"],
     ["erneute veröffentlichung entfernen", "erneut veröffentlichen"],
@@ -50,6 +61,7 @@ const pairs = {
 // proceden exclusivamente del catálogo local y se envían como texto al navegador.
 export function actionPatterns(kind) {
   const count = String.raw`(?:\.\s+\d+(?:[.,]\d+)?[kmb]?\s+added to favou?rites)?`;
+  const spanish = String.raw`(?:\.\s+\d+(?:[.,]\d+)?(?:\s?(?:k|m|mil|millones))?\s+(?:veces en favoritos|(?:añadidos|agregados|guardados) (?:a|en) favoritos))?`;
   return pairs[kind].map((pair) =>
     pair.map((text) => {
       const counted =
@@ -58,7 +70,11 @@ export function actionPatterns(kind) {
       return (
         "^" +
         text.replace(/[.*+?^\$\{\}()|[\]\\]/g, "\\$&") +
-        (counted ? count : "") +
+        (counted
+          ? count
+          : kind === "bookmarks" && text.endsWith("favoritos")
+            ? spanish
+            : "") +
         "$"
       );
     }),
@@ -73,12 +89,29 @@ export function videoPath(url) {
   );
 }
 // Se ejecuta en el mundo aislado. Nunca usa color, posición ni botones genéricos de compartir o borrar.
-async function inspectControl(path, patterns, nonce, apply) {
+export async function inspectControl(path, patterns, nonce, kind, apply) {
   const labels = patterns.map((pair) =>
     pair.map((pattern) => new RegExp(pattern, "u")),
   );
   const valid = () =>
-    location.origin === "https://www.tiktok.com" && location.pathname === path;
+    location.origin === "https://www.tiktok.com" &&
+    location.pathname === path &&
+    !document.querySelector(
+      '[id^="captcha-"],[data-e2e="captcha"],iframe[src*="captcha"]',
+    );
+  if (
+    valid() &&
+    kind === "reposts" &&
+    (apply === false || apply === "verify")
+  ) {
+    const share = document.querySelectorAll(
+      '[data-e2e="share-icon"],[data-e2e="share-button"]',
+    );
+    if (share.length === 1) {
+      // Algunos menús se muestran al pasar el puntero. No pulsar Compartir.
+      share[0].dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
+    }
+  }
   if (!valid()) return null;
   const matches = (index) =>
     Array.from(
@@ -125,8 +158,21 @@ async function inspectControl(path, patterns, nonce, apply) {
       )
         .trim()
         .toLowerCase();
+      if (
+        kind === "bookmarks" &&
+        /^(favoritos|favorites|favourites|favoris|favoriten|favoriler|favorit|kegemaran)$/.test(
+          label,
+        ) &&
+        node.matches(
+          '[data-e2e="favorite-button"],[data-e2e="favorite-icon"],[data-e2e="browse-favorite"]',
+        )
+      )
+        return (
+          node.getAttribute("aria-pressed") === (index === 0 ? "true" : "false")
+        );
       return labels.some((pair) => pair[index].test(label));
     });
+  if (apply === "verify") return matches(1).length === 1 && !matches(0).length;
   const buttons = matches(0);
   if (buttons.length !== 1 || matches(1).length) return null;
   const button = buttons[0];
@@ -146,6 +192,15 @@ async function inspectControl(path, patterns, nonce, apply) {
     const original = matches(0),
       inverse = matches(1);
     if (original.length > 1 || inverse.length > 1) return false;
+    if (
+      apply === "automatic" &&
+      kind === "reposts" &&
+      !original.length &&
+      !inverse.length &&
+      i >= 4 &&
+      !button.isConnected
+    )
+      return "refresh";
     if (original.length || !inverse.length) {
       if (since !== null) return false;
       continue;
@@ -156,7 +211,7 @@ async function inspectControl(path, patterns, nonce, apply) {
   }
   return false;
 }
-export async function inspect(tab, kind) {
+export async function inspect(tab, kind, expected) {
   const path = videoPath(tab.url);
   if (!path || !Object.hasOwn(pairs, kind)) return null;
   const target = { tabId: tab.id };
@@ -168,15 +223,21 @@ export async function inspect(tab, kind) {
     !account.secUid
   )
     return null;
+  if (
+    expected &&
+    (expected.secUid !== account.secUid ||
+      expected.uniqueId !== account.uniqueId)
+  )
+    throw new Error("sessionChanged");
   if (frame.documentId) target.documentIds = [frame.documentId];
   const expires = Date.now() + 5 * 60_000;
-  const args = [path, actionPatterns(kind), crypto.randomUUID()];
+  const args = [path, actionPatterns(kind), crypto.randomUUID(), kind];
   if ((await execute(target, inspectControl, [...args, false])).result !== true)
     return null;
   return {
     path,
     handle: "@" + account.uniqueId,
-    async apply(signal) {
+    async apply(signal, beforeClick) {
       if (Date.now() > expires) throw new Error("sessionChanged");
       const { result } = await execute(target, readContext, [], "MAIN");
       if (
@@ -184,8 +245,13 @@ export async function inspect(tab, kind) {
         result.uniqueId !== account.uniqueId
       )
         throw new Error("sessionChanged");
+      await beforeClick?.();
       signal.throwIfAborted();
-      const outcome = await execute(target, inspectControl, [...args, true]);
+      const outcome = await execute(target, inspectControl, [
+        ...args,
+        expected ? "automatic" : true,
+      ]);
+      if (expected && outcome.result === "refresh") return;
       if (outcome.result !== true) throw new Error("verifyResult");
     },
   };

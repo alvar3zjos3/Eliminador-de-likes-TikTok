@@ -98,8 +98,8 @@ export async function request({ secUid, cursor, id, csrf, identity }) {
     if (json?.status_code !== 0 || json.verifyConfig || json.verify_config)
       return { error: "invalidData" };
     if (write) {
-      if (json.is_digg != null && ![false, 0].includes(json.is_digg))
-        return { error: "invalidData" };
+      if (json.is_digg == null) return { ok: true, needsCheck: true };
+      if (![false, 0].includes(json.is_digg)) return { error: "invalidData" };
       return { ok: true };
     }
     const itemList = Array.isArray(json.itemList)
@@ -174,12 +174,19 @@ export async function connect(signal) {
     if (!identity) throw new Error("sessionChanged");
   }
 
+  async function verifyAccount(destination = target) {
+    signal.throwIfAborted();
+    const { result } = await execute(destination, readContext, [], "MAIN");
+    if (result?.secUid !== secUid || result.uniqueId !== uniqueId)
+      throw new Error("sessionChanged");
+    signal.throwIfAborted();
+    return result;
+  }
+
   async function send(operation, gate) {
     signal.throwIfAborted();
     if (gate?.paused) await gate.ready();
-    const { result } = await execute(target, readContext, [], "MAIN");
-    if (result?.secUid !== secUid || result.uniqueId !== uniqueId)
-      throw new Error("sessionChanged");
+    const result = await verifyAccount();
     if (gate?.paused) return send(operation, gate);
     signal.throwIfAborted();
     const { result: response } = await execute(target, request, [
@@ -207,6 +214,9 @@ export async function connect(signal) {
         (n) => n.toString(16).padStart(2, "0"),
       ).join(""),
     handle: "@" + uniqueId,
+    target,
+    verifyAccount,
+    identity,
     list: (cursor) => send({ cursor }),
     remove: (id, gate) => send({ id }, gate),
   };

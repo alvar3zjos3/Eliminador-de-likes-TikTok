@@ -7,11 +7,15 @@ import { readFile } from "node:fs/promises";
 import { setTimeout as wait } from "node:timers/promises";
 import { firefox } from "playwright";
 
+const signedVersion = JSON.parse(await readFile("firefox/updates.json", "utf8"))
+  .addons["likes-tiktok@alvarezjose.me"].updates[0].version;
 for (const temporary of [true, false])
   test(
     temporary
-      ? "Firefox instala el ZIP temporal 3.1.0 y valida los controles"
-      : "Firefox instala el XPI firmado 3.0.0 en un perfil independiente",
+      ? "Firefox instala el ZIP temporal 3.2.0 y valida los controles"
+      : "Firefox instala el XPI firmado " +
+          signedVersion +
+          " en un perfil independiente",
     { timeout: 60000 },
     async (t) => {
       const driver = spawn("geckodriver", [
@@ -87,7 +91,7 @@ for (const temporary of [true, false])
       try {
         const path = temporary
           ? resolve("dist/tiktok-" + manifest.version + "-firefox.zip")
-          : resolve("firefox/tiktok-3.0.0-firefox.xpi");
+          : resolve("firefox/tiktok-" + signedVersion + "-firefox.xpi");
         assert.equal(
           await session("/moz/addon/install", { path, temporary }),
           id,
@@ -102,7 +106,7 @@ for (const temporary of [true, false])
           await evaluate(
             "return document.querySelector('#version').textContent",
           ),
-          "v" + (temporary ? manifest.version : "3.0.0"),
+          "v" + (temporary ? manifest.version : signedVersion),
         );
         assert.ok(
           await evaluate(`

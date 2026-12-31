@@ -10,6 +10,7 @@ import {
   Queue,
   report,
 } from "./core.js";
+import { collectGrid, removeItem } from "./automation.js";
 import { connect } from "./tiktok.js";
 
 import { begin, saved, remaining, eta } from "./journal.js";
@@ -24,6 +25,9 @@ let items = [];
 let editable = false;
 let selectNew = true;
 const outcomes = new Map();
+let category = "likes";
+const label = () =>
+  t({ likes: "likes", reposts: "shared", bookmarks: "favorites" }[category]);
 
 function status(key, hint = "") {
   el("status").textContent = t(key);
@@ -111,12 +115,14 @@ function confirmSelection(handle, partial) {
   el("confirm").hidden = false;
   el("collection").hidden = false;
   el("stop").textContent = t("cancel");
-  el("question").textContent = t(partial ? "partialQuestion" : "question");
+  el("question").textContent =
+    category === "likes"
+      ? t(partial ? "partialQuestion" : "question")
+      : t("confirmChanges") + " · " + t(category);
   el("quantity").textContent = "";
   el("confirm").onclick = () => {
     if (!selected.size || !editable) return;
-    el("quantity").textContent =
-      handle + " · " + selected.size + " " + t("likes");
+    el("quantity").textContent = handle + " · " + selected.size + " " + label();
     el("dialog").returnValue = "cancel";
     el("dialog").showModal();
   };
@@ -150,6 +156,10 @@ function confirmAutomatic(terms) {
   el("terms").hidden = !terms.length;
   el("terms").textContent = terms.join(" · ");
   el("startAuto").textContent = t(terms.length ? "removeMatches" : "removeAll");
+  if (category !== "likes") {
+    status(category, "gridNotice");
+    el("startAuto").textContent = t("confirmChanges") + " · " + label();
+  }
   el("cancelAuto").focus();
   return new Promise((resolve, reject) => {
     el("cancelAuto").onclick = () => {
@@ -183,7 +193,7 @@ function download(format) {
   });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = "tiktok-" + Date.now() + "." + format;
+  a.download = "tiktok-" + category + "-" + Date.now() + "." + format;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1500);
 }
@@ -197,7 +207,25 @@ function stop() {
 el("stop").onclick = stop;
 window.addEventListener("pagehide", () => queue.stop(), { once: true });
 
-async function run({ config, mode, words, strategy, resumeId, advanced = {} }) {
+async function run({
+  config,
+  mode,
+  words,
+  strategy,
+  resumeId,
+  advanced = {},
+  kind = "likes",
+}) {
+  if (!["likes", "reposts", "bookmarks"].includes(kind))
+    throw new Error("expired");
+  category = kind;
+  const grid = kind !== "likes";
+  document.querySelector(".brand span").textContent = label();
+  if (grid) {
+    if (mode !== "all" || Object.keys(advanced).length)
+      throw new Error("invalidFilter");
+    document.querySelector('[value="remove"]').textContent = t(kind);
+  }
   if (strategy === "inspect") {
     const api = await connect(signal);
     el("handle").textContent = api.handle;
@@ -226,7 +254,8 @@ async function run({ config, mode, words, strategy, resumeId, advanced = {} }) {
   let pending;
   if (resumeId) {
     const { batch, ids } = await saved();
-    if (automatic || batch?.id !== resumeId) throw new Error("expired");
+    if (automatic || batch?.id !== resumeId || (batch.kind ?? "likes") !== kind)
+      throw new Error("expired");
     pending = remaining(ids, batch, await api.fingerprint());
     el("keepManual").checked = true;
     el("keepManual").disabled = true;
@@ -266,7 +295,10 @@ async function run({ config, mode, words, strategy, resumeId, advanced = {} }) {
   try {
     await Promise.race([
       interrupted,
-      collect({
+      (grid ? collectGrid : collect)({
+        kind,
+        scan,
+        api,
         list: async (cursor) => {
           await scan.ready();
           return api.list(cursor);
@@ -274,7 +306,11 @@ async function run({ config, mode, words, strategy, resumeId, advanced = {} }) {
         terms,
         accept: (item) => (!pending || pending.has(item.id)) && accept(item),
         signal: scan.signal,
-        wait: () => delay(config.pagePauseSeconds * 1000, scan.signal),
+        wait: () =>
+          delay(
+            Math.max(grid ? 1200 : 0, config.pagePauseSeconds * 1000),
+            scan.signal,
+          ),
         onPage: ({ pages, listed }, added) => {
           el("pages").textContent = pages;
           el("total").textContent = listed;
@@ -305,7 +341,7 @@ async function run({ config, mode, words, strategy, resumeId, advanced = {} }) {
   let targets = items;
   if (!automatic || partial) {
     if (automatic) el("keepManual").checked = el("keepAuto").checked;
-    status(partial ? "partial" : "selection", "selectHint");
+    status(partial ? "partial" : "selection", grid ? "gridHint" : "selectHint");
     targets = await confirmSelection(api.handle, partial);
   }
   signal.throwIfAborted();
@@ -325,14 +361,15 @@ async function run({ config, mode, words, strategy, resumeId, advanced = {} }) {
         await api.fingerprint(),
         targets,
         resumeId,
-        partial ? [...unseen] : [],
+        partial || grid ? [...unseen] : [],
+        kind,
       )
     : null;
   const times =
     config.requestIntervalMode === "range"
       ? Object.values(config.requestIntervalRange)
       : config.requestIntervalSet;
-  const seconds = times.reduce((a, b) => a + b) / times.length;
+  const seconds = times.reduce((a, b) => a + b) / times.length + (grid ? 8 : 0);
   const estimate = () => {
     const left = targets.length - results.removed.length;
     el("eta").hidden = left < 2;
@@ -340,6 +377,7 @@ async function run({ config, mode, words, strategy, resumeId, advanced = {} }) {
   };
   estimate();
   allowPause("running", "pending");
+  const index = new Map(targets.map((item) => [item.id, item]));
   await queue.run(targets, {
     results,
     onChange: async (item) => {
@@ -348,12 +386,13 @@ async function run({ config, mode, words, strategy, resumeId, advanced = {} }) {
       if (results.removed.at(-1) === item) await journal?.confirm();
     },
     remove: async (id) => {
-      await journal?.reserve();
-      return api.remove(id, queue);
+      return removeItem(api, kind, index.get(id), queue, () =>
+        journal?.reserve(),
+      );
     },
     wait: () => delay(interval(config), signal),
   });
-  status("finished", "reload");
+  status(grid ? "gridFinished" : "finished", "reload");
 }
 
 async function start() {
@@ -385,6 +424,8 @@ try {
     "savedJob",
     "expired",
     "network",
+    "verifyResult",
+    "noControls",
     "rateLimited",
     "sessionChanged",
     "invalidData",

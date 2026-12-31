@@ -6,7 +6,7 @@
     "message": "Aktivitätsmanager für TikTok"
   },
   "description": {
-    "message": "Entferne alle TikTok-Likes automatisch oder wähle Videos manuell. Mit Filtern und CSV- oder JSON-Bericht."
+    "message": "Likes, Reposts und Favoriten auf TikTok manuell oder automatisch entfernen. Mit Berichten."
   },
   "login": {
     "message": "Anmelden"
@@ -87,7 +87,7 @@
     "message": "Gelesene Seiten"
   },
   "removed": {
-    "message": "Entfernte Likes"
+    "message": "Entfernt"
   },
   "failed": {
     "message": "Unbestätigt"
@@ -144,7 +144,7 @@
     "message": "Entferne das Häkchen bei Videos, die du behalten möchtest."
   },
   "running": {
-    "message": "Likes werden entfernt…"
+    "message": "Änderungen werden angewendet…"
   },
   "paused": {
     "message": "Pausiert"
@@ -370,5 +370,23 @@
   },
   "linkHelp": {
     "message": "Video öffnen und Tabs erneut prüfen. Nur bei eindeutiger Aktion ist die Auswahl möglich. Links prüfen."
+  },
+  "activityTitle": {
+    "message": "Deine Aktivität"
+  },
+  "category": {
+    "message": "Bereich"
+  },
+  "favorites": {
+    "message": "Favoriten"
+  },
+  "gridHint": {
+    "message": "Videos in diesem Profilbereich automatisch erfassen."
+  },
+  "gridNotice": {
+    "message": "Nach Bestätigung werden alle gefundenen Einträge dieses Bereichs entfernt. TikTok kann Videos ausblenden. Tabs geöffnet lassen."
+  },
+  "gridFinished": {
+    "message": "Gefundene Einträge bearbeitet"
   }
 }

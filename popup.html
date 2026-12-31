@@ -34,12 +34,32 @@
     <main>
       <section class="intro">
         <div>
-          <h1 data-i18n="title"></h1>
+          <h1 data-i18n="activityTitle"></h1>
           <p id="hint"></p>
         </div>
         <img src="heart.svg" alt="" width="90" height="90" />
       </section>
       <form id="options">
+        <fieldset class="categories">
+          <legend data-i18n="category"></legend>
+          <div class="tabs">
+            <label
+              ><input type="radio" name="kind" value="likes" checked /><span
+                data-i18n="likes"
+              ></span
+            ></label>
+            <label
+              ><input type="radio" name="kind" value="reposts" /><span
+                data-i18n="shared"
+              ></span
+            ></label>
+            <label
+              ><input type="radio" name="kind" value="bookmarks" /><span
+                data-i18n="favorites"
+              ></span
+            ></label>
+          </div>
+        </fieldset>
         <fieldset>
           <legend data-i18n="scope"></legend>
           <div class="tabs">

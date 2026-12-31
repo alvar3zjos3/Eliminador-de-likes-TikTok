@@ -21,8 +21,22 @@ before(async () => {
       "--disable-extensions-except=" + directory,
       "--load-extension=" + directory,
       "--disable-background-networking",
+      "--host-resolver-rules=MAP www.tiktok.com ~NOTFOUND",
       "--lang=es",
     ],
+  });
+  // Playwright se adjunta después de la navegación inicial de tabs.create.
+  // Dar tiempo a interceptarla sin permitir resoluciones de red del sitio.
+  await context.addInitScript(() => {
+    if (location.protocol !== "chrome-extension:" || !chrome.tabs) return;
+    const create = chrome.tabs.create.bind(chrome.tabs);
+    chrome.tabs.create = async (options) => {
+      if (!options.url.startsWith("https://www.tiktok.com/"))
+        return create(options);
+      const tab = await create({ url: "about:blank", active: false });
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      return chrome.tabs.update(tab.id, { url: options.url });
+    };
   });
   context.setDefaultTimeout(10000);
 
@@ -147,3 +161,109 @@ test("Sin vídeos de TikTok no se habilita ninguna retirada", async () => {
     assert.equal(await popup.locator("#videos li").count(), 0);
   }
 });
+
+// Se sustituye TODO el tráfico del sitio. El código de la extensión sí se ejecuta
+// en los mundos MAIN y aislado del navegador, incluida la lectura posterior.
+for (const [kind, label, remove, reverse] of [
+  ["likes", "Me gusta"],
+  ["reposts", "Compartidos", "Deshacer republicación", "Republicar"],
+  [
+    "bookmarks",
+    "Favoritos",
+    "Quitar de favoritos. 12 añadidos a favoritos",
+    "Añadir a favoritos",
+  ],
+])
+  test(
+    "Extensión instalada · automático de " + label,
+    { timeout: 90000 },
+    async (t) => {
+      const writes = [];
+      const views = [];
+      const session =
+        '<script>window.__$UNIVERSAL_DATA$__={__DEFAULT_SCOPE__:{"webapp.app-context":{csrfToken:"test",user:{uniqueId:"test",secUid:"one"}}}}</script>';
+      const pattern = "https://www.tiktok.com/**";
+      await context.route(pattern, async (route) => {
+        const url = new URL(route.request().url());
+        const html = (body) =>
+          route.fulfill({
+            contentType: "text/html; charset=utf-8",
+            body: session + body,
+          });
+        if (url.pathname === "/profile")
+          return html(`
+    <button role="tab" aria-selected="true">Vídeos</button>
+    <button role="tab" aria-controls="items" onclick="this.previousElementSibling.setAttribute('aria-selected','false');this.setAttribute('aria-selected','true');items.hidden=false">${label}</button>
+    <div hidden id="items">
+    <a href="/@a/video/111">A</a><a href="/@a/video/111?x=1">A</a>
+    <a hidden href="/@a/video/222">B</a><a href="https://invalid.test/@a/video/333">C</a>
+    </div>`);
+        if (kind === "likes" && url.pathname === "/api/favorite/item_list/")
+          return route.fulfill({
+            json: {
+              status_code: 0,
+              itemList: [{ id: "111", author: { uniqueId: "a" } }],
+              hasMore: false,
+            },
+          });
+        if (kind === "likes" && url.pathname === "/api/commit/item/digg/") {
+          writes.push(
+            url.searchParams.get("type") === "0" &&
+              route.request().method() === "POST"
+              ? url.searchParams.get("aweme_id")
+              : "wrong",
+          );
+          return route.fulfill({ json: { status_code: 0 } });
+        }
+        if (url.pathname === "/record") {
+          writes.push(url.searchParams.get("id"));
+          return route.fulfill({ body: "ok" });
+        }
+        if (url.pathname === "/@a/video/111") {
+          views.push("111");
+          if (kind === "likes")
+            return html(
+              '<script>window.__$UNIVERSAL_DATA$__.__DEFAULT_SCOPE__["webapp.video-detail"]={itemInfo:{itemStruct:{id:"111",digged:false}}}</script>',
+            );
+          return html(`<button onclick="fetch('/record?id=wrong')">Compartir</button>
+        <button onclick="fetch('/record?id=111'); this.textContent='${reverse}'">${writes.length ? reverse : remove}</button>`);
+        }
+        return route.abort();
+      });
+      t.after(() => context.unroute(pattern));
+      await popup.locator('input[value="' + kind + '"]').check();
+      await popup.locator("summary").click();
+      await popup.fill("#pause", "0");
+      const next = context.waitForEvent("page", {
+        predicate: (page) => page.url().startsWith(extension + "review"),
+      });
+      await popup.click("#review");
+      const page = await next;
+      await page.waitForSelector("#startAuto", { timeout: 15000 });
+      assert.equal(await page.textContent("#handle"), "@test");
+      assert.deepEqual(writes, []);
+      await page.check("#keepAuto");
+      await page.click("#startAuto");
+      await page.waitForSelector("#stop[hidden]", {
+        state: "attached",
+        timeout: 55000,
+      });
+      const message = await page.textContent("#status");
+      assert.equal(
+        message,
+        await page.evaluate(
+          (k) => chrome.i18n.getMessage(k),
+          kind === "likes" ? "finished" : "gridFinished",
+        ),
+      );
+      assert.deepEqual(writes, ["111"]);
+      assert.deepEqual(views, kind === "likes" ? ["111"] : ["111", "111"]);
+      assert.equal(await page.textContent("#done"), "1");
+      const { timeline, batch } = await page.evaluate(() =>
+        chrome.storage.local.get(null),
+      );
+      assert.equal(timeline[0].kind, kind);
+      assert.equal(timeline[0].done, 1);
+      assert.equal(batch, null);
+    },
+  );

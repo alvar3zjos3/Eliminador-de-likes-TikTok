@@ -23,6 +23,7 @@ const files = [
   "manager.html",
   "manager.js",
   "controls.js",
+  "automation.js",
   "activity.js",
   "common.js",
   "core.js",

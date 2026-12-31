@@ -843,3 +843,98 @@ li small {
   min-width: min(145px, 100%);
   overflow-wrap: anywhere;
 }
+.categories {
+  margin-bottom: 14px;
+}
+.categories .tabs {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  font-size: 13px;
+}
+.categories .tabs span {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  overflow-wrap: anywhere;
+  padding-inline: 2px;
+}
+.categories input:checked + span {
+  background: #48292c;
+  color: #ffaba7;
+}
+.popup .intro {
+  padding-block: 16px;
+}
+.popup .intro h1 {
+  font-size: 30px;
+}
+.popup:has(details[open]) .intro {
+  display: none;
+}
+.popup:has(details[open]) .categories {
+  margin: 8px 0;
+}
+.popup:has(details[open]) .tabs {
+  margin-top: 4px;
+}
+.popup:has(details[open]) .tabs span {
+  padding-block: 6px;
+}
+.popup:has(details[open]) .fields {
+  gap: 8px;
+}
+.popup:has(details[open]) .mast {
+  height: 46px;
+}
+.popup:has(details[open]) .categories legend {
+  position: absolute;
+  clip-path: inset(50%);
+}
+#totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
+  gap: 12px;
+}
+#totals div,
+.studio .mast,
+.popup .tools,
+.popup .tabs span {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 440px) {
+  .popup .tabs {
+    font-size: 12px;
+  }
+  .popup .intro img {
+    width: 19%;
+  }
+  .popup .tools,
+  .popup .fields,
+  .popup .filterLine {
+    font-size: 12px;
+  }
+  #automatic button {
+    width: 100%;
+    padding-inline: 10px;
+  }
+  .popup .filterLine {
+    flex-wrap: wrap;
+  }
+  #totals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.popup .mast {
+  height: 52px;
+}
+.popup .intro {
+  padding-block: 12px;
+}
+.popup details {
+  margin: 12px 0;
+}
+.popup summary {
+  padding-block: 12px;
+}
+.popup footer {
+  padding-block: 10px;
+}

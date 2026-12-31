@@ -342,3 +342,76 @@ test("Revisión a 320, 375 y 430 px", async (t) => {
     );
   }
 });
+
+import { readGrid } from "../automation.js";
+import { inspectControl } from "../controls.js";
+test("La lectura automática exige la cuenta y sección correctas y se detiene ante un desafío", async (t) => {
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  await page.route("**/*", (route) =>
+    route.fulfill({
+      contentType: "text/html; charset=utf-8",
+      body: `
+  <button role="tab" aria-selected="true" aria-controls="grid">Compartidos</button>
+  <div id="grid"><a href="/@a/video/111">Test</a></div>`,
+    }),
+  );
+  await page.goto("https://www.tiktok.com/@test");
+  await page.addScriptTag({
+    content: "window.readGrid=" + readGrid.toString(),
+  });
+  assert.equal(
+    (await page.evaluate(() => readGrid("reposts", "wrong"))).error,
+    "sessionChanged",
+  );
+  assert.ok((await page.evaluate(() => readGrid("bookmarks", "test"))).waiting);
+  assert.deepEqual(
+    (await page.evaluate(() => readGrid("reposts", "test"))).urls,
+    ["https://www.tiktok.com/@a/video/111"],
+  );
+  await page.evaluate(() =>
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      '<div id="captcha-test"></div>',
+    ),
+  );
+  assert.equal(
+    (await page.evaluate(() => readGrid("reposts", "test"))).error,
+    "verifyResult",
+  );
+});
+test("Nunca se pulsa Compartir ni una retirada ambigua, desactivada o sustituida", async (t) => {
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  await page.route("**/*", (route) =>
+    route.fulfill({
+      contentType: "text/html; charset=utf-8",
+      body: "<button>Compartir</button><button>Quitar republicación</button><button>Quitar republicación</button>",
+    }),
+  );
+  await page.goto("https://www.tiktok.com/@test/video/111");
+  await page.addScriptTag({
+    content:
+      "window.writes=0;document.onclick=()=>writes++;window.inspectControl=" +
+      inspectControl.toString(),
+  });
+  const run = (apply) =>
+    page.evaluate(
+      ([patterns, apply]) =>
+        inspectControl(location.pathname, patterns, "nonce", "reposts", apply),
+      [actionPatterns("reposts"), apply],
+    );
+  assert.equal(await run(false), null);
+  await page.evaluate(
+    () => (document.querySelectorAll("button")[1].disabled = true),
+  );
+  assert.equal(await run(false), true);
+  await page.evaluate(() => {
+    const button = document.querySelectorAll("button")[2];
+    button.replaceWith(button.cloneNode(true));
+  });
+  assert.equal(await run("automatic"), null);
+  await page.evaluate(() => document.querySelectorAll("button")[2].remove());
+  assert.equal(await run(false), null);
+  assert.equal(await page.evaluate(() => writes), 0);
+});

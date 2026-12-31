@@ -32,7 +32,10 @@ el("version").textContent = "v" + webext.runtime.getManifest().version;
 el("words").placeholder = t("sample");
 
 function sync() {
-  const filtering = el("filter").checked;
+  const kind = form.elements.kind.value;
+  const likes = kind === "likes";
+  const filtering = likes && el("filter").checked;
+  document.querySelector(".filterLine").hidden = !likes;
   const count = Object.keys(advanced).length;
   el("openRules").textContent = t("advanced") + (count ? " · " + count : "");
   const limited = filtering || count;
@@ -43,6 +46,10 @@ function sync() {
   el("action").textContent = t(
     auto ? (limited ? "removeMatches" : "removeAll") : "review",
   );
+  if (!likes) {
+    el("hint").textContent = t("gridHint");
+    el("action").textContent = auto ? t(kind) : t("selection");
+  }
   const range = el("mode").value === "range";
   el("terms").hidden = !filtering;
   el("range").hidden = !range;
@@ -115,15 +122,23 @@ form.addEventListener("submit", async (event) => {
   if (el("review").disabled) return;
   el("review").disabled = true;
   try {
-    const mode = el("filter").checked ? "filter" : "all";
+    const kind = form.elements.kind.value;
+    const mode = kind === "likes" && el("filter").checked ? "filter" : "all";
     const strategy = form.elements.strategy.value;
     const words = mode === "filter" ? el("words").value.trim() : "";
     keywords(mode, words);
     const config = read();
     await webext.storage.local.set({
-      tlvrConfig: { ...config, useKeywords: mode === "filter" },
+      tlvrConfig: { ...config, useKeywords: el("filter").checked },
     });
-    await launch({ strategy, mode, words, config, advanced });
+    await launch({
+      kind,
+      strategy,
+      mode,
+      words,
+      config,
+      advanced: kind === "likes" ? advanced : {},
+    });
   } catch (error) {
     if (error.message === "invalidSettings") el("settings").open = true;
     if (error.message === "invalidFilter") el("words").focus();

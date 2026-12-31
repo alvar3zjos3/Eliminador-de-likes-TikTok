@@ -18,6 +18,20 @@ function draw(summary) {
     tile.append(t(key), n);
     totals.append(tile);
   }
+  for (const [kind, key] of [
+    ["likes", "likes"],
+    ["reposts", "shared"],
+    ["bookmarks", "favorites"],
+  ]) {
+    const tile = document.createElement("div");
+    const count = document.createElement("strong");
+    count.textContent = summary.sessions
+      .filter((s) => s.kind === kind)
+      .reduce((sum, s) => sum + s.done, 0)
+      .toLocaleString();
+    tile.append(t(key), count);
+    totals.append(tile);
+  }
   const chart = el("chart");
   chart.replaceChildren();
   const max = Math.max(1, ...summary.daily.map((d) => d.count));
@@ -59,6 +73,13 @@ async function render() {
   for (const entry of summary.sessions) {
     const line = document.createElement("p");
     line.textContent = [
+      t(
+        entry.kind === "bookmarks"
+          ? "favorites"
+          : entry.kind === "reposts"
+            ? "shared"
+            : "likes",
+      ),
       new Date(entry.started).toLocaleString(),
       t("removed") + " " + entry.done + " / " + entry.size,
       entry.uncertain ? t("interrupted") : "",
@@ -76,6 +97,7 @@ async function render() {
         [key]: {
           strategy: "manual",
           resumeId: batch.id,
+          kind: batch.kind ?? "likes",
           mode: "all",
           words: "",
           config: preferences(tlvrConfig ?? defaults),

@@ -19,14 +19,26 @@ export function eta(seconds) {
 export async function saved() {
   return webext.storage.local.get(["batch", "timeline", "ids"]);
 }
-export async function begin(account, targets, resumeId, deferred = []) {
+export async function begin(
+  account,
+  targets,
+  resumeId,
+  deferred = [],
+  kind = "likes",
+) {
   const { batch, timeline = [] } = await saved();
-  if (resumeId && (batch?.id !== resumeId || batch.account !== account))
+  if (
+    resumeId &&
+    (batch?.id !== resumeId ||
+      batch.account !== account ||
+      (batch.kind ?? "likes") !== kind)
+  )
     throw new Error("expired");
   if (batch && !resumeId) throw new Error("savedJob");
-  const current = { id: crypto.randomUUID(), account, next: 0 };
+  const current = { id: crypto.randomUUID(), account, kind, next: 0 };
   const entry = {
     time: Date.now(),
+    kind,
     size: targets.length,
     done: 0,
     uncertain: 0,
