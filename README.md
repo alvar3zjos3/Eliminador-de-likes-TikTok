@@ -6,37 +6,22 @@ Gestiona **Me gusta, Compartidos y Favoritos** en la web de TikTok. Elige una ca
   <img src="docs/ventana.png" alt="Ventana de la extensión con el modo automático seleccionado" width="390">
 </p>
 
-## Versión 3.2.0
+## Versión 3.2.1
 
-1. Inicia sesión en `www.tiktok.com`. Elige **Me gusta**, **Compartidos** (republicaciones propias) o **Favoritos** (vídeos guardados).
-2. Selecciona **Automático** para recorrer la sección tras una confirmación o **Manual** para elegir uno, varios o todos los vídeos detectados. Comprueba el usuario antes de confirmar. Cada categoría requiere una confirmación independiente.
-3. Mantén el panel y el perfil abiertos. Puedes pausar o detener el proceso. Si detienes la lectura, podrás confirmar solo lo seleccionado. Activa **Guardar progreso e historial** al confirmar si quieres poder revisar los pendientes más tarde.
-4. Recarga el perfil y verifica el resultado. Una cuadrícula que deja de cargar puede contener solo parte de la actividad. El éxito del proceso se refiere a los vídeos detectados.
+1. Inicia sesión en [TikTok](https://www.tiktok.com/) y abre la extensión desde esa pestaña. Sirven el inicio, el perfil o un vídeo. Si hay varias pestañas de TikTok en la ventana, activa la que quieres usar. Guarda cualquier trabajo antes de empezar.
+2. Elige **Me gusta**, **Compartidos** (republicaciones propias) o **Favoritos** (vídeos guardados). Usa **Automático** para procesar la categoría tras una confirmación o **Manual** para elegir vídeos. Comprueba el usuario antes de confirmar.
+3. Mantén abiertos el panel de la extensión y la pestaña de TikTok. La extensión navega por esa misma pestaña. Puedes quedarte en el panel mientras se leen los vídeos y se retiran uno a uno. Evita cambiar la página o la cuenta durante el proceso.
+4. Mientras se lee la lista, **Retirados** permanece en cero. **Detener** permite revisar y confirmar una selección parcial. Cada retirada usa el control de TikTok y solo cuenta si la extensión comprueba el estado contrario al recargar el vídeo. Si el resultado es incierto, se detiene sin repetir el clic.
 
-**Compartidos y Favoritos** se leen desplazando la cuadrícula del perfil propio. Tras varias lecturas estables al final de la cuadrícula, se procesa cada vídeo en pestañas temporales. Antes de quitarlo se exige una acción explícita compatible y la misma cuenta. Una segunda apertura verifica el estado inverso. La extensión se detiene si no puede verificarlo. Los controles que TikTok solo muestra en la aplicación, las fotos, los mensajes privados y los enlaces enviados a terceros quedan fuera.
+Para **Compartidos y Favoritos**, la extensión abre tu perfil, cambia a la sección elegida y desplaza la cuadrícula. TikTok puede ocultar vídeos o cargar solo una parte. El resultado se refiere a los vídeos detectados. Quedan fuera las fotos, los mensajes privados, los enlaces enviados a terceros y los controles exclusivos de la aplicación móvil.
 
-**Me gusta** mantiene la paginación y los filtros de palabras, creadores y fechas. Si TikTok omite la confirmación del cambio, el gestor comprueba el identificador y el estado del vídeo mediante una nueva lectura. Los filtros y excepciones se aplican exclusivamente a Me gusta.
+**Me gusta** corresponde a los corazones que tú diste en la sección **Perfil → Me gusta**. El contador al lado de tus seguidores indica los Me gusta recibidos y no cambia con esta acción. La extensión consulta tu lista por páginas. Solo esta categoría admite los filtros y excepciones.
 
-## Más acciones para vídeos ya abiertos y colecciones
-
-1. Abre tu perfil en la **web de TikTok**. Entra en Compartidos (dos flechas), Favoritos o una colección. Desplázate para cargar los vídeos que quieres revisar y deja la pestaña abierta.
-2. En la misma ventana, abre **Más acciones**, elige la sección correspondiente y pulsa **Revisar pestañas**. Los vídeos que TikTok todavía no ha cargado o que solo aparecen en la aplicación móvil pueden faltar.
-3. En **Vídeos para revisar**, abre el enlace de cada vídeo que te interese. «Sin verificar» indica que no se pudo identificar la sección o la acción. Comprueba el vídeo, abre su menú si hace falta y vuelve a pulsar **Revisar pestañas**. Cada revisión borra la selección anterior.
-4. Solo aparecen casillas para vídeos individuales con un control de retirada explícito, visible y sin ambigüedad. En **Compartidos**, la operación es **Deshacer republicación**. Nunca se pulsa el botón genérico de compartir. Comprueba la cuenta y los identificadores antes de confirmar.
-5. La revisión caduca a los cinco minutos. Tras cada acción, el gestor comprueba que el control inverso permanezca visible seis segundos. Si no puede comprobarlo, detiene la cola. Recarga el perfil para verificar el resultado antes de repetir. La compatibilidad con el sitio real depende de la interfaz de TikTok.
-
-| Acción          | Alcance                                                                                                                     |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Me gusta        | Lista completa disponible, filtros o selección manual. Puede guardar el progreso.                                           |
-| Favoritos       | Retirar vídeos guardados cuando se identifique el botón explícito. No abarca sonidos ni efectos.                            |
-| Republicaciones | Deshacer una republicación propia. No se retiran mensajes, enlaces compartidos fuera de TikTok ni publicaciones originales. |
-| Colecciones     | Quitar vídeos de una colección si aparece esa acción concreta. No se borran colecciones completas.                          |
-
-Los filtros y el historial de Me gusta no se aplican a **Más acciones**. El gestor lee enlaces de la cuadrícula cargada y controles en vídeos abiertos. No consulta conversaciones.
+**Favoritos → Revisar colecciones** recorre la sección Colecciones en modo de solo lectura y muestra los nombres y enlaces que expone TikTok. Si hay un contador, puedes comparar el número detectado con el total anunciado. La acción **Quitar de Favoritos** recorre Publicaciones. Un vídeo que retires de Favoritos también puede desaparecer de las colecciones donde lo guardaste. La extensión no borra colecciones ni publicaciones originales.
 
 ## Instalación por navegador
 
-Descarga el ZIP de tu navegador desde la [última versión oficial](https://github.com/alvar3zjos3/Eliminador-de-likes-TikTok/releases/latest). Compara el SHA-256 del ZIP con `SHA256SUMS.txt`. Los archivos «Source code» son copias del repositorio.
+Descarga el paquete de tu navegador desde la [última versión oficial](https://github.com/alvar3zjos3/Eliminador-de-likes-TikTok/releases/latest). Compara el SHA-256 del archivo con `SHA256SUMS.txt`. Los archivos «Source code» son copias del repositorio.
 
 | Navegador                                                                 | Paquete y compatibilidad                                                                                                      |
 | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
@@ -57,17 +42,17 @@ Descarga el ZIP de tu navegador desde la [última versión oficial](https://gith
 
 - **Escritorio**. Guarda el XPI sin descomprimirlo. En `about:addons`, abre el engranaje, elige **Instalar complemento desde archivo**, selecciona el XPI y comprueba el acceso a TikTok.
 - **Android**. En Firefox 142 o posterior, guarda el XPI. En **Ajustes → Acerca de Firefox** toca el logotipo cinco veces. Vuelve a Ajustes y elige **Instalar extensión desde archivo** si está disponible. Comprueba el resultado en el navegador.
-- **Prueba temporal de la 3.2.0 en escritorio**. En un perfil de prueba abre `about:debugging#/runtime/this-firefox`, pulsa **Cargar complemento temporal** y selecciona `tiktok-3.2.0-firefox.zip`. La carga temporal se pierde al reiniciar.
+- **Prueba temporal de la 3.2.1 en escritorio**. En un perfil de prueba abre `about:debugging#/runtime/this-firefox`, pulsa **Cargar complemento temporal** y selecciona `tiktok-3.2.1-firefox.zip`. La carga temporal se pierde al reiniciar.
 - **Actualizaciones**. La 3.0.0 necesita una primera actualización manual al nuevo XPI firmado. Desde la 3.2.0, Firefox podrá consultar [el catálogo de GitHub](firefox/updates.json) para las versiones firmadas posteriores. El ZIP de pruebas no sirve para una instalación permanente.
 
-En cualquier navegador, cierra las pestañas de TikTok abiertas con versiones anteriores antes de empezar. En móviles, el sistema puede suspender pestañas en segundo plano y TikTok puede mostrar una versión distinta de la web. Las pruebas en ordenador no garantizan la ejecución en un teléfono.
+Después de actualizar, recarga la pestaña de TikTok antes de empezar. En móviles, el sistema puede suspender pestañas en segundo plano y TikTok puede mostrar una versión distinta de la web. Las pruebas en ordenador no garantizan la ejecución en un teléfono.
 
 ## Eliminar Me gusta automáticamente
 
 1. Inicia sesión en [TikTok](https://www.tiktok.com/login) y abre la extensión.
 2. Deja **Automático** seleccionado y **Filtrar por palabras** desactivado. Pulsa **Eliminar todos los Me gusta**.
 3. Comprueba el nombre de la cuenta en el panel y confirma la eliminación. Puedes cancelar antes de que se consulte la lista.
-4. Mantén abiertas tanto la pestaña del panel como la del perfil. Primero se leen todas las páginas y se descartan los vídeos repetidos. Después se retiran los Me gusta uno a uno, sin volver a pedir confirmación.
+4. Mantén abiertas tanto la pestaña del panel como la de TikTok. Primero se leen todas las páginas y se descartan los vídeos repetidos. Después se retiran los Me gusta uno a uno, sin volver a pedir confirmación.
 
 > [!IMPORTANT]
 > Se retiran los Me gusta de los vídeos que TikTok devuelve en esa lectura. Los vídeos siguen publicados. La extensión no puede deshacer la operación. Evita cambiar de cuenta hasta terminar y actualiza tu perfil para comprobar el resultado.
@@ -103,7 +88,7 @@ Filtra por fecha de **publicación del vídeo** (ambos días incluidos, UTC), cr
 
 ### Reanudar una lista
 
-Activa **Guardar progreso e historial en este dispositivo** en la confirmación. Si cierras el panel durante la retirada, abre **Historial → Revisar pendientes** con la misma cuenta. La extensión vuelve a leer la categoría guardada y ofrece solo los pendientes que todavía existen. Revisa la selección antes de confirmar. Al continuar se sustituye la cola anterior por la nueva selección. Una operación interrumpida en pleno envío nunca se reintenta automáticamente. Si no queda nada pendiente, usa **Borrar datos locales** antes de guardar otra lista.
+Activa **Guardar progreso e historial en este dispositivo** en la confirmación. Si cierras el panel durante la retirada, abre **Historial → Revisar pendientes** con la misma cuenta. La extensión vuelve a leer la categoría guardada y ofrece solo los pendientes que todavía existen. Revisa la selección antes de confirmar. Al continuar se sustituye la cola anterior por la nueva selección. Una operación interrumpida en pleno envío nunca se reintenta automáticamente. Puedes guardar otra selección aunque haya listas pendientes. Las anteriores se mantienen por separado en Historial.
 
 El tiempo estimado refleja las pausas configuradas. La velocidad de TikTok y el tiempo que dejes la tarea en pausa pueden alargarlo.
 
@@ -139,7 +124,7 @@ npm run test:mobile
 
 El empaquetado usa una lista explícita de archivos y genera una carpeta y un ZIP por familia en `dist/`.
 
-Chromium prueba los controles, el teclado y la accesibilidad de la extensión instalada. Firefox instala temporalmente el ZIP. La prueba móvil comprueba el ajuste de la plantilla en Chromium a 320, 375 y 430 píxeles. Para actualizar la captura de la ventana usa `SCREENSHOTS=1 npm run test:browser`.
+Chromium prueba los controles, el teclado y la accesibilidad de la extensión instalada. Los recorridos de las tres categorías se prueban con respuestas simuladas en Chromium. Firefox instala temporalmente el ZIP y prueba la instalación permanente del último XPI firmado. La prueba móvil comprueba el ajuste de la plantilla en Chromium a 320, 375 y 430 píxeles. Para actualizar la captura de la ventana usa `SCREENSHOTS=1 npm run test:browser`.
 
 ### Validación en TikTok
 

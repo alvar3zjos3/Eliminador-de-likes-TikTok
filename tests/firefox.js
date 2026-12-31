@@ -12,7 +12,7 @@ const signedVersion = JSON.parse(await readFile("firefox/updates.json", "utf8"))
 for (const temporary of [true, false])
   test(
     temporary
-      ? "Firefox instala el ZIP temporal 3.2.0 y valida los controles"
+      ? "Firefox instala el ZIP temporal 3.2.1 y valida los controles"
       : "Firefox instala el XPI firmado " +
           signedVersion +
           " en un perfil independiente",

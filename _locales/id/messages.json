@@ -168,7 +168,7 @@
     "message": "Membuka profil…"
   },
   "keep": {
-    "message": "Biarkan tab ini dan TikTok terbuka."
+    "message": "Biarkan TikTok terbuka tanpa beralih akun atau halaman."
   },
   "stopped": {
     "message": "Dihentikan"
@@ -263,9 +263,6 @@
   "interrupted": {
     "message": "Periksa tindakan terakhir di TikTok. Tindakan ini akan dilewati."
   },
-  "savedJob": {
-    "message": "Periksa atau hapus daftar tertunda di riwayat."
-  },
   "advanced": {
     "message": "Filter lanjutan"
   },
@@ -314,38 +311,20 @@
   "daily": {
     "message": "Dihapus menurut hari mulai"
   },
-  "manage": {
-    "message": "Tindakan lain"
-  },
-  "manager": {
-    "message": "Kelola video terbuka"
-  },
   "bookmarks": {
     "message": "Hapus dari Favorit"
   },
   "reposts": {
     "message": "Batalkan posting ulang"
   },
-  "collections": {
-    "message": "Hapus dari koleksi"
-  },
-  "scan": {
-    "message": "Periksa tab"
-  },
-  "openHelp": {
-    "message": "Buka posting ulang, favorit, atau koleksi di profil TikTok Anda. Gulir, pilih bagian yang sama lalu periksa tab."
-  },
   "noControls": {
-    "message": "Tidak ada kontrol cocok. Buka menu video atau gunakan aplikasi TikTok."
+    "message": "Tombol penghapusan tidak dapat dikenali dengan pasti."
   },
   "confirmChanges": {
     "message": "Konfirmasi perubahan"
   },
   "verifyResult": {
     "message": "Periksa di TikTok sebelum mengulang."
-  },
-  "visibleChange": {
-    "message": "Perubahan terlihat"
   },
   "partialQuestion": {
     "message": "Hapus hanya suka yang sudah dipilih?"
@@ -354,22 +333,13 @@
     "message": "Peninjauan dihentikan"
   },
   "scanHint": {
-    "message": "Berhenti untuk meninjau dan mengonfirmasi pilihan saat ini."
+    "message": "Membaca daftar. Hentikan untuk mengonfirmasi pilihan saat ini."
   },
   "noChanges": {
     "message": "Tidak ada perubahan."
   },
   "shared": {
     "message": "Posting ulang"
-  },
-  "reviewLinks": {
-    "message": "Video untuk ditinjau"
-  },
-  "unverified": {
-    "message": "Belum diverifikasi"
-  },
-  "linkHelp": {
-    "message": "Buka video dan periksa lagi tab. Pilihan hanya tersedia jika tindakan yang tepat terlihat. Periksa tautan."
   },
   "activityTitle": {
     "message": "Aktivitasmu"
@@ -388,5 +358,29 @@
   },
   "gridFinished": {
     "message": "Daftar yang ditemukan telah diproses"
+  },
+  "openTab": {
+    "message": "Buka TikTok dan jalankan ekstensi dari tab itu."
+  },
+  "tabUnavailable": {
+    "message": "Tab TikTok berubah atau tidak merespons."
+  },
+  "tabNotice": {
+    "message": "Video dibuka di tab ini. Biarkan panel dan TikTok terbuka."
+  },
+  "reviewCollections": {
+    "message": "Tinjau koleksi"
+  },
+  "collections": {
+    "message": "Koleksi"
+  },
+  "collectionsHint": {
+    "message": "Hanya baca. Hanya koleksi yang terlihat di profil Anda yang ditampilkan. Tidak ada yang dihapus."
+  },
+  "favoritesWarning": {
+    "message": "Menghapus video dari Favorit juga dapat menghapusnya dari koleksi Anda."
+  },
+  "sectionMissing": {
+    "message": "Bagian ini tidak muncul atau tidak dapat dikenali."
   }
 }

@@ -168,7 +168,7 @@
     "message": "Membuka profil…"
   },
   "keep": {
-    "message": "Biarkan tab ini dan TikTok terbuka."
+    "message": "Biarkan TikTok terbuka tanpa menukar akaun atau halaman."
   },
   "stopped": {
     "message": "Dihentikan"
@@ -263,9 +263,6 @@
   "interrupted": {
     "message": "Semak tindakan terakhir di TikTok. Tindakan ini akan dilangkau."
   },
-  "savedJob": {
-    "message": "Semak atau padam senarai tertunda dalam sejarah."
-  },
   "advanced": {
     "message": "Penapis lanjutan"
   },
@@ -314,38 +311,20 @@
   "daily": {
     "message": "Dibuang mengikut hari mula"
   },
-  "manage": {
-    "message": "Tindakan lain"
-  },
-  "manager": {
-    "message": "Urus video terbuka"
-  },
   "bookmarks": {
     "message": "Alih keluar daripada Kegemaran"
   },
   "reposts": {
     "message": "Buang siaran semula"
   },
-  "collections": {
-    "message": "Alih keluar daripada koleksi"
-  },
-  "scan": {
-    "message": "Semak tab"
-  },
-  "openHelp": {
-    "message": "Buka siaran semula, kegemaran atau koleksi dalam profil TikTok anda. Tatal, pilih bahagian yang sama dan semak tab."
-  },
   "noControls": {
-    "message": "Tiada kawalan serasi. Buka menu video atau gunakan aplikasi TikTok."
+    "message": "Butang pengalihan keluar tidak dapat dikenal pasti."
   },
   "confirmChanges": {
     "message": "Sahkan perubahan"
   },
   "verifyResult": {
     "message": "Semak di TikTok sebelum mengulang."
-  },
-  "visibleChange": {
-    "message": "Perubahan kelihatan"
   },
   "partialQuestion": {
     "message": "Alih keluar tanda suka yang dipilih setakat ini sahaja?"
@@ -354,22 +333,13 @@
     "message": "Semakan dihentikan"
   },
   "scanHint": {
-    "message": "Berhenti untuk menyemak dan mengesahkan pilihan semasa sahaja."
+    "message": "Membaca senarai. Berhenti untuk mengesahkan pilihan semasa."
   },
   "noChanges": {
     "message": "Tiada perubahan."
   },
   "shared": {
     "message": "Siaran semula"
-  },
-  "reviewLinks": {
-    "message": "Video untuk disemak"
-  },
-  "unverified": {
-    "message": "Belum disahkan"
-  },
-  "linkHelp": {
-    "message": "Buka video dan semak tab semula. Pilihan hanya tersedia jika tindakan yang tepat kelihatan. Semak pautan."
   },
   "activityTitle": {
     "message": "Aktiviti anda"
@@ -388,5 +358,29 @@
   },
   "gridFinished": {
     "message": "Senarai yang ditemui telah diproses"
+  },
+  "openTab": {
+    "message": "Buka TikTok dan jalankan sambungan pada tab itu."
+  },
+  "tabUnavailable": {
+    "message": "Tab TikTok berubah atau tidak bertindak balas."
+  },
+  "tabNotice": {
+    "message": "Video dibuka pada tab ini. Biarkan panel dan TikTok terbuka."
+  },
+  "reviewCollections": {
+    "message": "Semak koleksi"
+  },
+  "collections": {
+    "message": "Koleksi"
+  },
+  "collectionsHint": {
+    "message": "Baca sahaja. Hanya koleksi yang kelihatan pada profil anda dipaparkan. Tiada yang dialih keluar."
+  },
+  "favoritesWarning": {
+    "message": "Video yang dialih keluar daripada Kegemaran juga mungkin dikeluarkan daripada koleksi anda."
+  },
+  "sectionMissing": {
+    "message": "Bahagian ini tidak dipaparkan atau tidak dapat dikenal pasti."
   }
 }

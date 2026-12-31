@@ -168,7 +168,7 @@
     "message": "Ouverture du profil…"
   },
   "keep": {
-    "message": "Gardez cet onglet et TikTok ouverts."
+    "message": "Garde TikTok ouvert sans changer de compte ou de page."
   },
   "stopped": {
     "message": "Opération arrêtée"
@@ -263,9 +263,6 @@
   "interrupted": {
     "message": "Vérifiez sur TikTok la dernière action incertaine. Elle sera ignorée."
   },
-  "savedJob": {
-    "message": "Vérifiez ou effacez la liste en attente dans l’historique."
-  },
   "advanced": {
     "message": "Filtres avancés"
   },
@@ -314,38 +311,20 @@
   "daily": {
     "message": "Retraits par date de début"
   },
-  "manage": {
-    "message": "Autres actions"
-  },
-  "manager": {
-    "message": "Gérer les vidéos ouvertes"
-  },
   "bookmarks": {
     "message": "Retirer des favoris"
   },
   "reposts": {
     "message": "Annuler la republication"
   },
-  "collections": {
-    "message": "Retirer de la collection"
-  },
-  "scan": {
-    "message": "Vérifier les onglets"
-  },
-  "openHelp": {
-    "message": "Ouvrez les republications, les favoris ou une collection sur votre profil TikTok. Faites défiler, choisissez la même rubrique et analysez les onglets."
-  },
   "noControls": {
-    "message": "Aucune commande compatible. Ouvrez la vidéo et son menu ou utilisez l’application TikTok."
+    "message": "Aucun bouton de retrait clairement identifié."
   },
   "confirmChanges": {
     "message": "Confirmer les modifications"
   },
   "verifyResult": {
     "message": "Vérifiez sur TikTok avant de réessayer."
-  },
-  "visibleChange": {
-    "message": "Changement visible"
   },
   "partialQuestion": {
     "message": "Retirer uniquement les mentions J’aime déjà sélectionnées ?"
@@ -354,22 +333,13 @@
     "message": "Analyse arrêtée"
   },
   "scanHint": {
-    "message": "Arrêtez pour vérifier et confirmer la sélection actuelle."
+    "message": "Lecture de la liste. Arrête pour confirmer la sélection actuelle."
   },
   "noChanges": {
     "message": "Aucune modification."
   },
   "shared": {
     "message": "Republications"
-  },
-  "reviewLinks": {
-    "message": "Vidéos à vérifier"
-  },
-  "unverified": {
-    "message": "Non vérifié"
-  },
-  "linkHelp": {
-    "message": "Ouvrez la vidéo et relancez l’analyse des onglets. Seule une action explicite permet la sélection. Vérifiez les liens."
   },
   "activityTitle": {
     "message": "Ton activité"
@@ -388,5 +358,29 @@
   },
   "gridFinished": {
     "message": "Liste détectée traitée"
+  },
+  "openTab": {
+    "message": "Ouvre TikTok et lance l’extension depuis cet onglet."
+  },
+  "tabUnavailable": {
+    "message": "L’onglet TikTok a changé ou ne répond plus."
+  },
+  "tabNotice": {
+    "message": "Les vidéos défileront dans cet onglet. Garde TikTok et le panneau ouverts."
+  },
+  "reviewCollections": {
+    "message": "Consulter les collections"
+  },
+  "collections": {
+    "message": "Collections"
+  },
+  "collectionsHint": {
+    "message": "Lecture seule. Seules les collections visibles sur ton profil apparaissent. Aucun retrait."
+  },
+  "favoritesWarning": {
+    "message": "Retirer une vidéo des favoris peut aussi la retirer de tes collections."
+  },
+  "sectionMissing": {
+    "message": "Cette section est absente ou impossible à identifier."
   }
 }

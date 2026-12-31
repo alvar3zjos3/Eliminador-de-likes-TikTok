@@ -207,12 +207,7 @@ test("Todos los idiomas cubren la misma interfaz y cumplen los límites del mani
     assert.ok(messages.description.message.length <= 132);
     assert.ok(Object.values(messages).every((m) => m.message.trim()));
   }
-  for (const name of [
-    "popup.html",
-    "review.html",
-    "history.html",
-    "manager.html",
-  ]) {
+  for (const name of ["popup.html", "review.html", "history.html"]) {
     const html = await readFile(name, "utf8");
     for (const [, key] of html.matchAll(/data-(?:label|i18n)="(\w+)"/g))
       assert.ok(key in es, key);
@@ -298,7 +293,7 @@ test("Un contador de Favoritos nunca convierte el botón de guardar en una retir
     assert.ok(patterns.some((pair) => new RegExp(pair[1], "u").test(value)));
     assert.ok(!patterns.some((pair) => new RegExp(pair[0], "u").test(value)));
   }
-  for (const kind of ["bookmarks", "collections", "reposts"]) {
+  for (const kind of ["bookmarks", "likes", "reposts"]) {
     const options = actionPatterns(kind);
     for (const label of [
       "like video\n753.2k likes",
@@ -346,23 +341,21 @@ test("Firefox solo anuncia XPI firmados con versión, ID y huella coincidentes",
 });
 
 import { request } from "../tiktok.js";
-test("Un estado de éxito sin is_digg requiere comprobar el vídeo", async (t) => {
+test("La API interna solo lee la lista y no envía retiradas", async (t) => {
   const original = globalThis.location;
   t.after(() => {
     if (original === undefined) delete globalThis.location;
     else globalThis.location = original;
   });
   globalThis.location = { origin: "https://www.tiktok.com" };
-  let response = { status_code: 0 };
-  t.mock.method(globalThis, "fetch", async () => Response.json(response));
-  const send = () => request({ id: "123", csrf: "test" });
-  assert.equal((await send()).needsCheck, true);
-  response.is_digg = 1;
-  assert.equal((await send()).error, "invalidData");
-  response.is_digg = false;
-  assert.deepEqual(await send(), { ok: true });
-  response.verifyConfig = {};
-  assert.equal((await send()).error, "invalidData");
+  const calls = [];
+  t.mock.method(globalThis, "fetch", async (url, params) => {
+    calls.push([url.pathname, params.method]);
+    return Response.json({ status_code: 0, itemList: [], hasMore: false });
+  });
+  const response = await request({ id: "123", secUid: "test", cursor: "0" });
+  assert.ok(response.ok);
+  assert.deepEqual(calls, [["/api/favorite/item_list/", "GET"]]);
 });
 test("Historial anterior y categorías nuevas quedan separados", () => {
   const entry = { time: 1, size: 1, done: 1, uncertain: 0 };

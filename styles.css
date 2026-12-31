@@ -344,47 +344,13 @@ button:disabled {
 }
 .tools {
   display: grid;
-  grid-template-columns: 1.35fr 1fr;
+  grid-template-columns: 1fr;
   gap: 8px;
   font-size: 13px;
-}
-.tools a {
-  border: 1px solid #454549;
-  border-radius: 10px;
-  display: grid;
-  place-items: center;
   margin-top: 10px;
-  color: var(--ink);
-  font-weight: 650;
-  text-align: center;
-  padding: 6px;
 }
-.modes {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.modes button {
-  flex: 1;
-  margin: 0;
-  font-size: 14px;
-}
-.modes [aria-pressed="true"] {
-  background: var(--ink);
-  color: var(--bg);
-}
-#videos label,
-#details {
-  overflow-wrap: anywhere;
-}
-#details {
-  white-space: pre-wrap;
-  max-height: 42vh;
-  overflow: auto;
-  margin-block: 16px;
-}
+#reviewCollections,
 #inspect {
-  margin-top: 10px;
   min-height: 38px;
 }
 footer {
@@ -817,32 +783,6 @@ li small {
     box-shadow: 0 20px 58px #0006;
   }
 }
-#links {
-  margin-top: 24px;
-  padding-top: 18px;
-  border-top: 1px solid var(--line);
-}
-#links h2 {
-  font-size: 20px;
-}
-#candidates li {
-  justify-content: space-between;
-  flex-wrap: wrap;
-  padding-block: 10px;
-}
-#candidates a {
-  font-size: 15px;
-  overflow-wrap: anywhere;
-  padding: 6px 0;
-}
-.modes svg {
-  flex: none;
-  margin-inline-end: 6px;
-}
-.modes button {
-  min-width: min(145px, 100%);
-  overflow-wrap: anywhere;
-}
 .categories {
   margin-bottom: 14px;
 }
@@ -937,4 +877,13 @@ li small {
 }
 .popup footer {
   padding-block: 10px;
+}
+
+#folders li {
+  padding: 14px 0;
+  overflow-wrap: anywhere;
+}
+#folders a {
+  font-size: 16px;
+  padding-inline: 0;
 }

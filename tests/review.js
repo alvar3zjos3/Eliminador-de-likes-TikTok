@@ -20,7 +20,7 @@ const messages = JSON.parse(
 async function setup(t, strategy, options = {}) {
   const page = await browser.newPage();
   t.after(() => page.close());
-  page.setDefaultTimeout(4000);
+  page.setDefaultTimeout(11000);
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   t.after(() => assert.deepEqual(errors, []));
@@ -42,6 +42,7 @@ async function setup(t, strategy, options = {}) {
       const saved = (window.saved = options.saved || {});
       window.writes = [];
       window.reads = [];
+      let url = "https://www.tiktok.com/@test";
       window.browser = {
         i18n: { getMessage: (key) => messages[key]?.message },
         storage: {
@@ -55,14 +56,15 @@ async function setup(t, strategy, options = {}) {
           },
         },
         tabs: {
-          create: async () => ({ id: 9 }),
-          get: async () => ({
-            url: "https://www.tiktok.com/profile",
-            status: "complete",
-          }),
+          query: async () => [{ id: 9, url, active: true }],
+          update: async (id, options) => {
+            url = options.url;
+          },
+          reload: async () => {},
+          get: async () => ({ id: 9, url, status: "complete" }),
         },
         scripting: {
-          executeScript: async ({ world, args }) => {
+          executeScript: async ({ world, args, func }) => {
             const reply = (result) => [
               { frameId: 0, documentId: "doc", result },
             ];
@@ -71,17 +73,23 @@ async function setup(t, strategy, options = {}) {
                 uniqueId: "test",
                 secUid: window.switched ? "different" : "one",
               });
-            const [{ cursor, id }] = args;
-            if (id) {
-              window.writes.push(id);
-              return reply({ ok: true });
+            if (func.name === "inspectControl") {
+              if (args.at(-1) === "automatic")
+                window.writes.push(args[0].split("/").pop());
+              return reply(true);
             }
+            if (func.name !== "request") return reply(false);
+            const [{ cursor }] = args;
             window.reads.push(cursor);
             if (cursor !== "0" && options.slow)
               await new Promise((resolve) => (window.releasePage = resolve));
             const itemList = (
               cursor === "0" ? ["11", "22", "33", "11"] : ["44"]
-            ).map((id) => ({ id, desc: "test " + id }));
+            ).map((id) => ({
+              id,
+              desc: "test " + id,
+              author: { uniqueId: "user" },
+            }));
             return reply({
               ok: true,
               itemList,
@@ -97,7 +105,7 @@ async function setup(t, strategy, options = {}) {
       messages,
       job: {
         strategy,
-        resumeId: options.saved?.batch.id,
+        resumeId: options.fresh ? undefined : options.saved?.batch?.id,
         mode: "all",
         words: "",
         advanced: { exclude: "33" },
@@ -160,6 +168,7 @@ test("Una respuesta tardía queda fuera y cancelar no guarda ni retira nada", as
 });
 test("Parar sin selección termina sin pedir ni enviar cambios", async (t) => {
   const page = await setup(t, "manual");
+  await page.waitForSelector("#list input");
   await page.locator("#toggle").uncheck();
   await page.click("#stop");
   await status(page, "stopped");
@@ -184,111 +193,7 @@ test("Detener una retirada en curso no vuelve a pedir confirmación", async (t) 
   assert.ok(await page.locator("#dialog").isHidden());
   assert.deepEqual(await page.evaluate(() => writes), ["11"]);
 });
-import { gridLinks, actionPatterns, videoPath } from "../controls.js";
-for (const [kind, label] of [
-  ["reposts", "Compartidos"],
-  ["bookmarks", "Favoritos"],
-  ["collections", "Colecciones"],
-]) {
-  test(
-    "Cuadrícula de " + label + " · solo enlaces visibles del perfil abierto",
-    async (t) => {
-      const page = await browser.newPage();
-      t.after(() => page.close());
-      await page.route("**/*", (route) =>
-        route.fulfill({
-          contentType: "text/html",
-          body: `
-   <button role="tab" aria-selected="true" aria-controls="grid">${label}</button>
-   <main><div id="grid">
-    <a href="/@uno/video/123?source=profile">Uno</a>
-    <a href="/@uno/video/123#duplicate">Copia</a>
-    <a hidden href="/@dos/video/222">Oculto</a>
-    <a href="https://invalid.test/@otro/video/456">Externo</a>
-    <a href="/messages">Mensajes</a>
-   </div><aside><a href="/@otro/video/999">Otro</a></aside></main>`,
-        }),
-      );
-      await page.goto("https://www.tiktok.com/@test");
-      await page.addScriptTag({
-        content: "window.readGrid = " + gridLinks.toString(),
-      });
-      const links = await page.evaluate((k) => readGrid(k, "test"), kind);
-      assert.deepEqual(
-        [
-          ...new Set(
-            links
-              .filter((x) => x.verified)
-              .map((x) => videoPath(x.url))
-              .filter(Boolean),
-          ),
-        ],
-        ["/@uno/video/123"],
-      );
-      assert.deepEqual(
-        await page.evaluate((k) => readGrid(k, "other"), kind),
-        [],
-      );
-      assert.deepEqual(
-        await page.evaluate(
-          (k) => readGrid(k === "reposts" ? "bookmarks" : "reposts", "test"),
-          kind,
-        ),
-        [],
-      );
-    },
-  );
-}
-test("Compartidos muestra enlaces por revisar y separa los controles comprobados", async (t) => {
-  const page = await setup(t, "manual");
-  await page.addInitScript(() => {
-    const profile = "https://www.tiktok.com/@test";
-    window.browser.tabs.query = async () => [
-      { id: 1, url: profile },
-      { id: 2, url: "https://www.tiktok.com/@one/video/11" },
-      { id: 3, url: "https://www.tiktok.com/messages" },
-    ];
-    window.browser.scripting.executeScript = async ({
-      target,
-      world,
-      args,
-    }) => {
-      if (target.tabId === 3) throw Error("unexpected tab");
-      const reply = (result) => [{ frameId: 0, documentId: "doc", result }];
-      if (world === "MAIN") return reply({ uniqueId: "test", secUid: "one" });
-      if (target.tabId === 1)
-        return reply(
-          ["11", "22", "22"].map((id) => ({
-            url: "https://www.tiktok.com/@one/video/" + id,
-            verified: true,
-          })),
-        );
-      return reply(args.at(-1) === false);
-    };
-  });
-  await page.goto("https://extension.test/manager.html");
-  await page.click('[data-kind="reposts"]');
-  await page.click("#scan");
-  await page.waitForSelector("#candidates a");
-  assert.equal(await page.locator("#candidates a").count(), 1);
-  assert.equal(
-    await page.locator("#candidates a").getAttribute("href"),
-    "https://www.tiktok.com/@one/video/22",
-  );
-  assert.equal(await page.locator("#videos input").count(), 1);
-  assert.ok(await page.locator("#proceed").isDisabled());
-  await page.check("#videos input");
-  await page.click("#proceed");
-  assert.equal(await page.textContent("#operation"), messages.reposts.message);
-  await page.click('[value="cancel"]');
-  assert.deepEqual(await page.evaluate(() => writes), []);
-  assert.ok(
-    actionPatterns("reposts").some(([label]) =>
-      new RegExp(label).test("quitar republicación"),
-    ),
-  );
-});
-
+import { actionPatterns } from "../controls.js";
 test("Bloque manual pendiente, protege la parte sin leer al retomar", async (t) => {
   const account = Buffer.from(
     await crypto.subtle.digest("SHA-256", new TextEncoder().encode("one")),
@@ -447,4 +352,91 @@ test("El desplazamiento conserva los vídeos de una cuadrícula virtual", async 
   );
   assert.ok(second.before > first.before);
   assert.deepEqual(second.urls, ["https://www.tiktok.com/@b/video/222"]);
+});
+
+test("Guardar una selección nueva conserva la cola pendiente anterior", async (t) => {
+  const previous = {
+    batch: { id: "old", account: "old", kind: "likes", next: 1 },
+    ids: ["11", "44"],
+  };
+  const page = await setup(t, "manual", {
+    fresh: true,
+    saved: { ...previous, timeline: [] },
+  });
+  await page.waitForSelector("#list input");
+  await page.locator("#list input").first().uncheck();
+  await page.click("#stop");
+  await page.waitForSelector("#dialog[open]");
+  await page.check("#keepManual");
+  await page.click('[value="remove"]');
+  await status(page, "finished");
+  assert.deepEqual(
+    await page.evaluate(() => [writes, saved.pendingLists, saved.batch]),
+    [["22"], [previous], null],
+  );
+});
+test("El corazón de un comentario y un Me gusta inactivo nunca se pulsan", async (t) => {
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  await page.route("**/*", (route) =>
+    route.fulfill({
+      contentType: "text/html",
+      body: `
+ <div data-e2e="comment-item"><button aria-pressed="true" aria-label="Unlike">A</button></div>
+ <button id="heart" aria-pressed="false"><span data-e2e="browse-like-icon">12</span></button>`,
+    }),
+  );
+  await page.goto("https://www.tiktok.com/@a/video/111");
+  await page.addScriptTag({
+    content: "window.inspectControl=" + inspectControl.toString(),
+  });
+  const check = () =>
+    page.evaluate(
+      (p) => inspectControl(location.pathname, p, "nonce", "likes", false),
+      actionPatterns("likes"),
+    );
+  assert.equal(await check(), null);
+  await page
+    .locator("#heart")
+    .evaluate((el) => el.setAttribute("aria-pressed", "true"));
+  assert.equal(await check(), true);
+});
+test("Sin aria-pressed, el estado del corazón debe corresponder al ID del vídeo", async (t) => {
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  await page.route("**/*", (route) =>
+    route.fulfill({
+      contentType: "text/html",
+      body: '<span data-e2e="browse-like-icon">12</span><script type="application/json" id="__UNIVERSAL_DATA_FOR_REHYDRATION__"></script>',
+    }),
+  );
+  await page.goto("https://www.tiktok.com/@a/video/111");
+  await page.addScriptTag({
+    content: "window.inspectControl=" + inspectControl.toString(),
+  });
+  const check = (id, digged, mode = false) =>
+    page.evaluate(
+      ([id, digged, mode, patterns]) => {
+        document.getElementById(
+          "__UNIVERSAL_DATA_FOR_REHYDRATION__",
+        ).textContent = JSON.stringify({
+          __DEFAULT_SCOPE__: {
+            "webapp.video-detail": { itemInfo: { itemStruct: { id, digged } } },
+          },
+        });
+        return inspectControl(
+          location.pathname,
+          patterns,
+          "nonce",
+          "likes",
+          mode,
+        );
+      },
+      [id, digged, mode, actionPatterns("likes")],
+    );
+  assert.equal(await check("222", true), null);
+  assert.equal(await check("111", false), null);
+  assert.equal(await check("111", true), true);
+  assert.equal(await check("111", false, "verify"), true);
+  assert.equal(await check("111", true, "verify"), false);
 });

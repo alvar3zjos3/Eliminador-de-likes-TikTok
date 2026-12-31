@@ -168,7 +168,7 @@
     "message": "Profil wird geöffnet…"
   },
   "keep": {
-    "message": "Diesen Tab und TikTok offen lassen."
+    "message": "Lass TikTok geöffnet und wechsle weder Konto noch Seite."
   },
   "stopped": {
     "message": "Gestoppt"
@@ -263,9 +263,6 @@
   "interrupted": {
     "message": "Letzte unbestätigte Aktion auf TikTok prüfen. Sie wird übersprungen."
   },
-  "savedJob": {
-    "message": "Offene Liste zuerst im Verlauf prüfen oder löschen."
-  },
   "advanced": {
     "message": "Weitere Filter"
   },
@@ -314,38 +311,20 @@
   "daily": {
     "message": "Entfernungen nach Starttag"
   },
-  "manage": {
-    "message": "Weitere Aktionen"
-  },
-  "manager": {
-    "message": "Offene Videos verwalten"
-  },
   "bookmarks": {
     "message": "Aus Favoriten entfernen"
   },
   "reposts": {
     "message": "Erneute Veröffentlichung entfernen"
   },
-  "collections": {
-    "message": "Aus Sammlung entfernen"
-  },
-  "scan": {
-    "message": "Tabs prüfen"
-  },
-  "openHelp": {
-    "message": "Öffne Reposts, Favoriten oder eine Sammlung im TikTok-Profil. Scrolle, wähle hier denselben Bereich und prüfe die Tabs."
-  },
   "noControls": {
-    "message": "Keine passenden Steuerelemente. Video und Menü öffnen oder die TikTok-App nutzen."
+    "message": "Keine eindeutige Schaltfläche zum Entfernen gefunden."
   },
   "confirmChanges": {
     "message": "Änderungen bestätigen"
   },
   "verifyResult": {
     "message": "Vor erneutem Versuch in TikTok prüfen."
-  },
-  "visibleChange": {
-    "message": "Änderung sichtbar"
   },
   "partialQuestion": {
     "message": "Nur bisher ausgewählte Likes entfernen?"
@@ -354,22 +333,13 @@
     "message": "Suche angehalten"
   },
   "scanHint": {
-    "message": "Zum Prüfen und Bestätigen der bisherigen Auswahl auf Stopp klicken."
+    "message": "Zuerst wird die Liste gelesen. Mit Stopp kannst du die aktuelle Auswahl bestätigen."
   },
   "noChanges": {
     "message": "Keine Änderungen."
   },
   "shared": {
     "message": "Reposts"
-  },
-  "reviewLinks": {
-    "message": "Videos prüfen"
-  },
-  "unverified": {
-    "message": "Ungeprüft"
-  },
-  "linkHelp": {
-    "message": "Video öffnen und Tabs erneut prüfen. Nur bei eindeutiger Aktion ist die Auswahl möglich. Links prüfen."
   },
   "activityTitle": {
     "message": "Deine Aktivität"
@@ -388,5 +358,29 @@
   },
   "gridFinished": {
     "message": "Gefundene Einträge bearbeitet"
+  },
+  "openTab": {
+    "message": "Öffne TikTok und starte die Erweiterung in diesem Tab."
+  },
+  "tabUnavailable": {
+    "message": "Der TikTok-Tab hat sich geändert oder reagiert nicht."
+  },
+  "tabNotice": {
+    "message": "Dieser Tab zeigt die Videos nacheinander. Lass ihn und das Bedienfeld geöffnet."
+  },
+  "reviewCollections": {
+    "message": "Sammlungen ansehen"
+  },
+  "collections": {
+    "message": "Sammlungen"
+  },
+  "collectionsHint": {
+    "message": "Nur Ansicht. Angezeigt werden die in deinem Profil sichtbaren Sammlungen. Es wurde nichts entfernt."
+  },
+  "favoritesWarning": {
+    "message": "Wenn du ein Video aus den Favoriten entfernst, kann es auch aus deinen Sammlungen verschwinden."
+  },
+  "sectionMissing": {
+    "message": "Dieser Bereich ist nicht sichtbar oder nicht eindeutig erkennbar."
   }
 }

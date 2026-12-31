@@ -16,8 +16,26 @@ export function eta(seconds) {
   if (!Number.isFinite(seconds) || seconds <= 0) return "—";
   return Math.ceil(seconds / 60) + " min";
 }
-export async function saved() {
-  return webext.storage.local.get(["batch", "timeline", "ids"]);
+export async function saved(resumeId) {
+  const {
+    batch,
+    ids = [],
+    timeline = [],
+    pendingLists = [],
+  } = await webext.storage.local.get([
+    "batch",
+    "timeline",
+    "ids",
+    "pendingLists",
+  ]);
+  // Compatibilidad con la cola original de 3.0/3.2.0. No volver a ofrecer el envío incierto.
+  const lists = [...(batch ? [{ batch, ids }] : []), ...pendingLists].filter(
+    (job) => job.batch.next < job.ids.length,
+  );
+  const selected = resumeId
+    ? lists.find((job) => job.batch.id === resumeId)
+    : lists[0];
+  return { timeline, lists, ...selected };
 }
 export async function begin(
   account,
@@ -26,7 +44,7 @@ export async function begin(
   deferred = [],
   kind = "likes",
 ) {
-  const { batch, timeline = [] } = await saved();
+  const { batch, timeline, lists } = await saved(resumeId);
   if (
     resumeId &&
     (batch?.id !== resumeId ||
@@ -34,7 +52,7 @@ export async function begin(
       (batch.kind ?? "likes") !== kind)
   )
     throw new Error("expired");
-  if (batch && !resumeId) throw new Error("savedJob");
+  const pendingLists = lists.filter((job) => job.batch.id !== resumeId);
   const current = { id: crypto.randomUUID(), account, kind, next: 0 };
   const entry = {
     time: Date.now(),
@@ -47,6 +65,7 @@ export async function begin(
   const storage = webext.storage.local;
   await storage.set({
     batch: current,
+    pendingLists,
     ids: [...targets.map((v) => v.id), ...deferred],
     timeline: history,
   });

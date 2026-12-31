@@ -105,7 +105,7 @@
     "message": "¿Quitar estos Me gusta?"
   },
   "warning": {
-    "message": "Los vídeos seguirán en TikTok. La extensión no puede deshacer esta acción."
+    "message": "Los vídeos seguirán publicados. Esta acción no se puede deshacer desde la extensión."
   },
   "back": {
     "message": "Volver a la lista"
@@ -165,22 +165,22 @@
     "message": "Ya hay una revisión abierta"
   },
   "opening": {
-    "message": "Abriendo tu perfil…"
+    "message": "Conectando con la pestaña de TikTok…"
   },
   "keep": {
-    "message": "Mantén abiertas esta pestaña y la de TikTok."
+    "message": "Usa una pestaña de TikTok con la sesión iniciada. No cambies de cuenta ni de página durante el proceso."
   },
   "stopped": {
     "message": "Proceso detenido"
   },
   "network": {
-    "message": "Error de conexión con TikTok"
+    "message": "No se pudo leer la lista de TikTok"
   },
   "rateLimited": {
     "message": "TikTok ha limitado las solicitudes"
   },
   "sessionChanged": {
-    "message": "El perfil cambió o se cerró"
+    "message": "La cuenta o la página de TikTok cambió"
   },
   "invalidData": {
     "message": "Respuesta de TikTok sin confirmar"
@@ -195,7 +195,7 @@
     "message": "TikTok tardó demasiado en responder"
   },
   "check": {
-    "message": "Comprueba el último vídeo en TikTok antes de repetir. No se harán más cambios."
+    "message": "La cola se ha detenido. Revisa el último vídeo antes de repetir la operación."
   },
   "restart": {
     "message": "Para volver a intentarlo, abre la extensión más tarde."
@@ -207,7 +207,7 @@
     "message": "Manual"
   },
   "autoHint": {
-    "message": "Quita todos tus Me gusta con una sola confirmación."
+    "message": "Quita los corazones que diste a vídeos de TikTok."
   },
   "autoFilter": {
     "message": "Quita solo los Me gusta que coincidan con el filtro."
@@ -219,7 +219,7 @@
     "message": "Eliminar coincidencias"
   },
   "autoQuestion": {
-    "message": "¿Eliminar todos tus Me gusta?"
+    "message": "¿Quitar los Me gusta que diste a los vídeos?"
   },
   "filteredQuestion": {
     "message": "¿Eliminar los Me gusta que coincidan?"
@@ -262,9 +262,6 @@
   },
   "interrupted": {
     "message": "Comprueba en TikTok la última operación sin confirmar. Se excluye al reanudar."
-  },
-  "savedJob": {
-    "message": "Ya hay una lista pendiente. Revísala o bórrala en Historial antes de guardar otra."
   },
   "advanced": {
     "message": "Filtros avanzados"
@@ -314,38 +311,20 @@
   "daily": {
     "message": "Retiradas por día de inicio"
   },
-  "manage": {
-    "message": "Más acciones"
-  },
-  "manager": {
-    "message": "Gestionar vídeos abiertos"
-  },
   "bookmarks": {
     "message": "Quitar de Favoritos"
   },
   "reposts": {
     "message": "Deshacer republicación"
   },
-  "collections": {
-    "message": "Quitar de la colección"
-  },
-  "scan": {
-    "message": "Revisar pestañas"
-  },
-  "openHelp": {
-    "message": "Abre tu perfil de TikTok en esta ventana y entra en Compartidos (dos flechas), Favoritos o una colección. Desplázate para cargar vídeos. Elige la misma sección aquí y pulsa Revisar pestañas."
-  },
   "noControls": {
-    "message": "Sin controles compatibles. Abre el vídeo y su menú en TikTok. Si la opción solo aparece en la aplicación, úsala allí."
+    "message": "No se encontró un botón de retirada inequívoco en TikTok."
   },
   "confirmChanges": {
     "message": "Confirmar cambios"
   },
   "verifyResult": {
     "message": "Comprueba el resultado en TikTok antes de repetir."
-  },
-  "visibleChange": {
-    "message": "Cambio visible"
   },
   "partialQuestion": {
     "message": "¿Quitar solo los Me gusta seleccionados hasta ahora?"
@@ -354,22 +333,13 @@
     "message": "Revisión detenida"
   },
   "scanHint": {
-    "message": "Pulsa Detener para revisar y confirmar solo lo seleccionado hasta ahora."
+    "message": "Las retiradas empiezan al terminar la lectura. Pulsa Detener para revisar y confirmar solo lo seleccionado hasta ahora."
   },
   "noChanges": {
     "message": "No se ha cambiado nada."
   },
   "shared": {
     "message": "Compartidos"
-  },
-  "reviewLinks": {
-    "message": "Vídeos para revisar"
-  },
-  "unverified": {
-    "message": "Sin verificar"
-  },
-  "linkHelp": {
-    "message": "Abre el vídeo y vuelve a revisar las pestañas. Solo podrás marcarlo si aparece la acción exacta. Comprueba los enlaces sin verificar antes de continuar."
   },
   "activityTitle": {
     "message": "Tu actividad"
@@ -381,12 +351,36 @@
     "message": "Favoritos"
   },
   "gridHint": {
-    "message": "Recorre tu perfil y revisa los vídeos de esta sección."
+    "message": "La extensión busca los vídeos en esta sección de tu perfil."
   },
   "gridNotice": {
     "message": "Tras confirmar, se quitarán los elementos detectados en esta sección de tu perfil. TikTok puede ocultar vídeos. Mantén las pestañas abiertas."
   },
   "gridFinished": {
     "message": "Lista detectada procesada"
+  },
+  "openTab": {
+    "message": "Abre TikTok y pulsa la extensión desde esa pestaña."
+  },
+  "tabUnavailable": {
+    "message": "La pestaña de TikTok cambió o dejó de responder."
+  },
+  "tabNotice": {
+    "message": "La extensión usará esa pestaña para navegar por los vídeos. Mantén el panel y TikTok abiertos."
+  },
+  "reviewCollections": {
+    "message": "Revisar colecciones"
+  },
+  "collections": {
+    "message": "Colecciones"
+  },
+  "collectionsHint": {
+    "message": "Solo lectura. Se muestran las colecciones que TikTok deja ver en tu perfil. No se ha eliminado nada."
+  },
+  "favoritesWarning": {
+    "message": "Quitar un vídeo de Favoritos también puede sacarlo de tus colecciones."
+  },
+  "sectionMissing": {
+    "message": "TikTok no muestra esta sección o no permite identificarla."
   }
 }

@@ -63,7 +63,7 @@ el("period").onchange = () =>
     el("problem").textContent = t("unavailable");
   });
 async function render() {
-  const { batch, timeline = [], ids = [] } = await saved();
+  const { lists, timeline } = await saved();
   el("historyList").replaceChildren();
   const summary = summarize(timeline, Number(el("period").value));
   el("activity").hidden = !timeline.length;
@@ -88,27 +88,44 @@ async function render() {
       .join(" · ");
     el("historyList").append(line);
   }
-  el("recover").hidden = !batch || batch.next >= ids.length;
-  el("recover").onclick = async () => {
-    try {
-      const { tlvrConfig } = await webext.storage.local.get("tlvrConfig");
-      const key = crypto.randomUUID();
-      await webext.storage.session.set({
-        [key]: {
-          strategy: "manual",
-          resumeId: batch.id,
-          kind: batch.kind ?? "likes",
-          mode: "all",
-          words: "",
-          config: preferences(tlvrConfig ?? defaults),
-          created: Date.now(),
-        },
-      });
-      location.assign("review.html#" + key);
-    } catch {
-      el("problem").textContent = t("unavailable");
-    }
-  };
+  el("recover").hidden = !lists.length;
+  el("recover").replaceChildren();
+  for (const { batch, ids } of lists) {
+    const button = document.createElement("button");
+    button.className = "primary";
+    button.textContent = [
+      t("recover"),
+      t(
+        batch.kind === "bookmarks"
+          ? "favorites"
+          : batch.kind === "reposts"
+            ? "shared"
+            : "likes",
+      ),
+      ids.length - batch.next,
+    ].join(" · ");
+    el("recover").append(button);
+    button.onclick = async () => {
+      try {
+        const { tlvrConfig } = await webext.storage.local.get("tlvrConfig");
+        const key = crypto.randomUUID();
+        await webext.storage.session.set({
+          [key]: {
+            strategy: "manual",
+            resumeId: batch.id,
+            kind: batch.kind ?? "likes",
+            mode: "all",
+            words: "",
+            config: preferences(tlvrConfig ?? defaults),
+            created: Date.now(),
+          },
+        });
+        location.assign("review.html#" + key);
+      } catch {
+        el("problem").textContent = t("unavailable");
+      }
+    };
+  }
 }
 el("forget").onclick = async () => {
   if (!confirm(t("forget") + "?")) return;
@@ -121,7 +138,12 @@ el("forget").onclick = async () => {
           el("problem").textContent = t("busy");
           return;
         }
-        await webext.storage.local.remove(["timeline", "batch", "ids"]);
+        await webext.storage.local.remove([
+          "timeline",
+          "batch",
+          "ids",
+          "pendingLists",
+        ]);
         el("problem").textContent = "";
         await render();
       },

@@ -25,19 +25,6 @@ before(async () => {
       "--lang=es",
     ],
   });
-  // Playwright se adjunta después de la navegación inicial de tabs.create.
-  // Dar tiempo a interceptarla sin permitir resoluciones de red del sitio.
-  await context.addInitScript(() => {
-    if (location.protocol !== "chrome-extension:" || !chrome.tabs) return;
-    const create = chrome.tabs.create.bind(chrome.tabs);
-    chrome.tabs.create = async (options) => {
-      if (!options.url.startsWith("https://www.tiktok.com/"))
-        return create(options);
-      const tab = await create({ url: "about:blank", active: false });
-      await new Promise((resolve) => setTimeout(resolve, 300));
-      return chrome.tabs.update(tab.id, { url: options.url });
-    };
-  });
   context.setDefaultTimeout(10000);
 
   home = context.pages()[0];
@@ -146,26 +133,21 @@ test("Prepara capturas de tienda sin datos de cuenta", async () => {
   await popup.locator("#openRules").click();
   await popup.screenshot({ path: "dist/stores/filtros.png" });
 });
-test("Sin vídeos de TikTok no se habilita ninguna retirada", async () => {
-  await popup.goto(extension + "manager.html");
-  await audit(popup);
-  for (const option of await popup.locator("#modes button").all()) {
-    await option.click();
-    await popup.locator("#scan").click();
-    await popup.waitForFunction(
-      () =>
-        document.querySelector("#feedback").textContent ===
-        chrome.i18n.getMessage("noControls"),
-    );
-    assert.ok(await popup.locator("#proceed").isDisabled());
-    assert.equal(await popup.locator("#videos li").count(), 0);
-  }
+test("Sin TikTok abierto se explica cómo iniciar y no se abren pestañas", async () => {
+  assert.equal(await popup.locator('a[href="manager.html"]').count(), 0);
+  await popup.click("#review");
+  await popup.waitForSelector("#error");
+  assert.equal(
+    await popup.textContent("#error"),
+    await popup.evaluate(() => chrome.i18n.getMessage("openTab")),
+  );
+  assert.equal(context.pages().length, 2);
 });
-
 // Se sustituye TODO el tráfico del sitio. El código de la extensión sí se ejecuta
 // en los mundos MAIN y aislado del navegador, incluida la lectura posterior.
-for (const [kind, label, remove, reverse] of [
-  ["likes", "Me gusta"],
+for (const [kind, label, remove, reverse, rollback] of [
+  ["likes", "Me gusta", "Quitar Me gusta", "Me gusta"],
+  ["likes", "Me gusta revertido al recargar", "", "", true],
   ["reposts", "Compartidos", "Deshacer republicación", "Republicar"],
   [
     "bookmarks",
@@ -181,7 +163,7 @@ for (const [kind, label, remove, reverse] of [
       const writes = [];
       const views = [];
       const session =
-        '<script>window.__$UNIVERSAL_DATA$__={__DEFAULT_SCOPE__:{"webapp.app-context":{csrfToken:"test",user:{uniqueId:"test",secUid:"one"}}}}</script>';
+        '<script>window.__$UNIVERSAL_DATA$__={__DEFAULT_SCOPE__:{"webapp.app-context":{user:{uniqueId:"test",secUid:"one"}}}}</script>';
       const pattern = "https://www.tiktok.com/**";
       await context.route(pattern, async (route) => {
         const url = new URL(route.request().url());
@@ -190,7 +172,8 @@ for (const [kind, label, remove, reverse] of [
             contentType: "text/html; charset=utf-8",
             body: session + body,
           });
-        if (url.pathname === "/profile")
+        if (url.pathname === "/foryou") return html("<main>Inicio</main>");
+        if (url.pathname === "/@test")
           return html(`
     <button role="tab" aria-selected="true">Vídeos</button>
     <button role="tab" aria-controls="items" onclick="this.previousElementSibling.setAttribute('aria-selected','false');this.setAttribute('aria-selected','true');items.hidden=false">${label}</button>
@@ -206,15 +189,6 @@ for (const [kind, label, remove, reverse] of [
               hasMore: false,
             },
           });
-        if (kind === "likes" && url.pathname === "/api/commit/item/digg/") {
-          writes.push(
-            url.searchParams.get("type") === "0" &&
-              route.request().method() === "POST"
-              ? url.searchParams.get("aweme_id")
-              : "wrong",
-          );
-          return route.fulfill({ json: { status_code: 0 } });
-        }
         if (url.pathname === "/record") {
           writes.push(url.searchParams.get("id"));
           return route.fulfill({ body: "ok" });
@@ -223,7 +197,7 @@ for (const [kind, label, remove, reverse] of [
           views.push("111");
           if (kind === "likes")
             return html(
-              '<script>window.__$UNIVERSAL_DATA$__.__DEFAULT_SCOPE__["webapp.video-detail"]={itemInfo:{itemStruct:{id:"111",digged:false}}}</script>',
+              `<button aria-label="Like video. 12 likes" aria-pressed="${rollback || !writes.length}" data-e2e="browse-like-icon" onclick="fetch('/record?id=111');this.setAttribute('aria-pressed','false')">Like</button>`,
             );
           return html(`<button onclick="fetch('/record?id=wrong')">Compartir</button>
         <button onclick="fetch('/record?id=111'); this.textContent='${reverse}'">${writes.length ? reverse : remove}</button>`);
@@ -231,6 +205,13 @@ for (const [kind, label, remove, reverse] of [
         return route.abort();
       });
       t.after(() => context.unroute(pattern));
+      const original = await context.newPage();
+      await original.goto("https://www.tiktok.com/foryou");
+      await popup.bringToFront();
+      const created = [];
+      const listener = (p) => created.push(p);
+      context.on("page", listener);
+      t.after(() => context.off("page", listener));
       await popup.locator('input[value="' + kind + '"]').check();
       await popup.locator("summary").click();
       await popup.fill("#pause", "0");
@@ -253,17 +234,80 @@ for (const [kind, label, remove, reverse] of [
         message,
         await page.evaluate(
           (k) => chrome.i18n.getMessage(k),
-          kind === "likes" ? "finished" : "gridFinished",
+          rollback
+            ? "verifyResult"
+            : kind === "likes"
+              ? "finished"
+              : "gridFinished",
         ),
       );
       assert.deepEqual(writes, ["111"]);
-      assert.deepEqual(views, kind === "likes" ? ["111"] : ["111", "111"]);
-      assert.equal(await page.textContent("#done"), "1");
+      assert.deepEqual(views, ["111", "111"]);
+      assert.equal(created.length, 1);
+      assert.equal(created[0], page);
+      assert.equal(original.url(), "https://www.tiktok.com/@a/video/111");
+      assert.equal(await page.textContent("#done"), rollback ? "0" : "1");
       const { timeline, batch } = await page.evaluate(() =>
         chrome.storage.local.get(null),
       );
       assert.equal(timeline[0].kind, kind);
-      assert.equal(timeline[0].done, 1);
+      assert.equal(timeline[0].done, rollback ? 0 : 1);
+      if (rollback) {
+        assert.equal(await page.textContent("#failed"), "1");
+        assert.equal(timeline[0].uncertain, 1);
+        return;
+      }
       assert.equal(batch, null);
     },
   );
+
+test("Favoritos · Revisar colecciones es de solo lectura y distingue ambos contadores", async (t) => {
+  const pattern = "https://www.tiktok.com/**";
+  const seen = [];
+  await context.route(pattern, (route) => {
+    const url = new URL(route.request().url());
+    seen.push(url.pathname);
+    return route.fulfill({
+      contentType: "text/html; charset=utf-8",
+      body: `
+    <script>window.__$UNIVERSAL_DATA$__={__DEFAULT_SCOPE__:{"webapp.app-context":{user:{uniqueId:"test",secUid:"one"}}}}</script>
+    <main>
+     <button role="tab" aria-selected="true">Vídeos</button>
+     <button role="tab" aria-controls="saved" onclick="this.previousElementSibling.setAttribute('aria-selected','false');this.setAttribute('aria-selected','true');saved.hidden=false"><span data-e2e="user-tab-favorite">Favoritos</span></button>
+     <div id="saved" hidden>
+      <button onclick="fetch('/wrong')">Crear una nueva colección</button>
+      <button aria-selected="true" onclick="fetch('/wrong')">Publicaciones 500</button>
+      <button aria-selected="false" aria-controls="folders" onclick="this.previousElementSibling.setAttribute('aria-selected','false');this.setAttribute('aria-selected','true');folders.hidden=false">Colecciones <span>2</span></button>
+      <a href="/@a/video/111">Test</a>
+      <div id="folders" hidden>
+      <a href="/@test/collection/musica-11">Música</a>
+      <a href="/@test/collection/juegos-22">Juegos</a>
+      <a href="/@another/collection/other-33">Otra cuenta</a>
+      <a href="https://example.com/collection/other-44">Otro sitio</a>
+      </div>
+     </div>
+    </main>`,
+    });
+  });
+  t.after(() => context.unroute(pattern));
+  const original = await context.newPage();
+  await original.goto("https://www.tiktok.com/@test");
+  await popup.bringToFront();
+  assert.ok(await popup.locator("#reviewCollections").isHidden());
+  await popup.check("input[value=bookmarks]");
+  await audit(popup);
+  const result = context.waitForEvent("page", {
+    predicate: (p) => p.url().startsWith(extension + "review"),
+  });
+  await popup.click("#reviewCollections");
+  const page = await result;
+  await page.waitForSelector("#folders li");
+  assert.deepEqual(await page.locator("#folders a").allTextContents(), [
+    "Música",
+    "Juegos",
+  ]);
+  assert.match(await page.textContent("#status"), /2 \/ 2/);
+  assert.ok(await page.locator("#confirm").isHidden());
+  assert.ok(await page.locator("#startAuto").isHidden());
+  assert.deepEqual(seen, ["/@test"]);
+});

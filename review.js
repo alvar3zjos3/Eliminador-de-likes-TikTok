@@ -213,6 +213,7 @@ async function run({
   words,
   strategy,
   resumeId,
+  sourceId,
   advanced = {},
   kind = "likes",
 }) {
@@ -226,8 +227,51 @@ async function run({
       throw new Error("invalidFilter");
     document.querySelector('[value="remove"]').textContent = t(kind);
   }
+  if (strategy === "collections") {
+    const api = await connect(signal, sourceId);
+    el("handle").textContent = api.handle;
+    document.querySelector(".brand span").textContent = t("favorites");
+    document.querySelector("[data-login]").hidden = true;
+    el("workspace").hidden = true;
+    el("folders").hidden = false;
+    status("reviewCollections", "tabNotice");
+    await collectGrid({
+      api,
+      kind: "collections",
+      scan: queue,
+      wait: () => delay(1200, signal),
+      onPage: ({ listed, expected }, added) => {
+        for (const entry of added) {
+          const row = document.createElement("li");
+          const link = document.createElement(entry.url ? "a" : "b");
+          link.textContent = entry.title;
+          link.dir = "auto";
+          if (entry.url) {
+            link.href = entry.url;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+          }
+          row.append(link);
+          el("folders").append(row);
+        }
+        el("status").textContent =
+          t("collections") +
+          " · " +
+          listed +
+          (expected == null ? "" : " / " + expected);
+        el("detail").textContent = t("tabNotice");
+      },
+    });
+    el("detail").textContent = t("collectionsHint");
+    return;
+  }
+  if (kind === "bookmarks")
+    for (const notice of document.querySelectorAll(
+      "[data-i18n=favoritesWarning]",
+    ))
+      notice.hidden = false;
   if (strategy === "inspect") {
-    const api = await connect(signal);
+    const api = await connect(signal, sourceId);
     el("handle").textContent = api.handle;
     pageItems(await api.list("0"));
     signal.throwIfAborted();
@@ -244,7 +288,7 @@ async function run({
     ...Object.entries(advanced).map(([k, v]) => t(k) + " · " + v),
   ];
   preferences(config);
-  const api = await connect(signal);
+  const api = await connect(signal, sourceId);
   el("handle").textContent = api.handle;
   el("scope").textContent = summary.length ? summary.join(" · ") : t("all");
   el("download").textContent =
@@ -253,7 +297,7 @@ async function run({
   document.querySelector("[data-login]").hidden = true;
   let pending;
   if (resumeId) {
-    const { batch, ids } = await saved();
+    const { batch, ids } = await saved(resumeId);
     if (automatic || batch?.id !== resumeId || (batch.kind ?? "likes") !== kind)
       throw new Error("expired");
     pending = remaining(ids, batch, await api.fingerprint());
@@ -369,7 +413,7 @@ async function run({
     config.requestIntervalMode === "range"
       ? Object.values(config.requestIntervalRange)
       : config.requestIntervalSet;
-  const seconds = times.reduce((a, b) => a + b) / times.length + (grid ? 8 : 0);
+  const seconds = times.reduce((a, b) => a + b) / times.length + 5;
   const estimate = () => {
     const left = targets.length - results.removed.length;
     el("eta").hidden = left < 2;
@@ -386,6 +430,14 @@ async function run({
       if (results.removed.at(-1) === item) await journal?.confirm();
     },
     remove: async (id) => {
+      el("detail").textContent =
+        label() +
+        " · " +
+        (results.removed.length + 1) +
+        " / " +
+        targets.length +
+        " · " +
+        id;
       return removeItem(api, kind, index.get(id), queue, () =>
         journal?.reserve(),
       );
@@ -421,11 +473,13 @@ try {
   const known = [
     "stopped",
     "busy",
-    "savedJob",
     "expired",
     "network",
+    "openTab",
+    "tabUnavailable",
     "verifyResult",
     "noControls",
+    "sectionMissing",
     "rateLimited",
     "sessionChanged",
     "invalidData",
@@ -436,11 +490,19 @@ try {
     "invalidFilter",
     "badRules",
   ];
-  if (code === "loginRequired" || code === "sessionChanged")
+  if (
+    code === "loginRequired" ||
+    code === "sessionChanged" ||
+    code === "openTab"
+  )
     document.querySelector("[data-login]").hidden = false;
   status(
     known.includes(code) ? code : "unavailable",
-    results.failed.length ? "check" : "restart",
+    results.failed.length
+      ? "check"
+      : code === "openTab" || code === "tabUnavailable"
+        ? "keep"
+        : "restart",
   );
 } finally {
   editable = false;

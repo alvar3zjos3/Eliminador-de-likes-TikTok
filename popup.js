@@ -1,3 +1,4 @@
+import { sourceTab } from "./tiktok.js";
 import { webext } from "./platform.js";
 import { byId as el, t } from "./common.js";
 import { defaults, keywords, preferences } from "./core.js";
@@ -34,6 +35,7 @@ el("words").placeholder = t("sample");
 function sync() {
   const kind = form.elements.kind.value;
   const likes = kind === "likes";
+  el("reviewCollections").hidden = kind !== "bookmarks";
   const filtering = likes && el("filter").checked;
   document.querySelector(".filterLine").hidden = !likes;
   const count = Object.keys(advanced).length;
@@ -86,9 +88,15 @@ function showError(message) {
 }
 
 async function launch(job) {
+  const sourceId = await sourceTab();
+  if (sourceId === null) {
+    showError("openTab");
+    el("review").disabled = el("inspect").disabled = false;
+    return;
+  }
   const key = crypto.randomUUID();
   await webext.storage.session.set({
-    [key]: { ...job, created: Date.now() },
+    [key]: { ...job, sourceId, created: Date.now() },
   });
   try {
     await webext.tabs.create({
@@ -100,6 +108,17 @@ async function launch(job) {
   }
   window.close();
 }
+el("reviewCollections").onclick = async () => {
+  const button = el("reviewCollections");
+  button.disabled = true;
+  try {
+    await launch({ strategy: "collections" });
+  } catch {
+    showError("unavailable");
+  } finally {
+    button.disabled = false;
+  }
+};
 el("inspect").onclick = async () => {
   el("inspect").disabled = true;
   try {

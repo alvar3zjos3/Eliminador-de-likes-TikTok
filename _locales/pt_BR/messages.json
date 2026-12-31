@@ -168,7 +168,7 @@
     "message": "Abrindo perfil…"
   },
   "keep": {
-    "message": "Mantenha esta aba e o TikTok abertos."
+    "message": "Deixe o TikTok aberto sem mudar de página ou conta."
   },
   "stopped": {
     "message": "Processo interrompido"
@@ -263,9 +263,6 @@
   "interrupted": {
     "message": "Confira a última ação incerta no TikTok. Ela será ignorada."
   },
-  "savedJob": {
-    "message": "Revise ou apague a lista pendente no histórico."
-  },
   "advanced": {
     "message": "Filtros avançados"
   },
@@ -314,38 +311,20 @@
   "daily": {
     "message": "Remoções por data de início"
   },
-  "manage": {
-    "message": "Mais ações"
-  },
-  "manager": {
-    "message": "Gerenciar vídeos abertos"
-  },
   "bookmarks": {
     "message": "Remover dos favoritos"
   },
   "reposts": {
     "message": "Remover republicação"
   },
-  "collections": {
-    "message": "Remover da coleção"
-  },
-  "scan": {
-    "message": "Verificar abas"
-  },
-  "openHelp": {
-    "message": "Abra as republicações, os favoritos ou uma coleção no seu perfil do TikTok. Role para carregar vídeos, escolha a mesma seção aqui e verifique as abas."
-  },
   "noControls": {
-    "message": "Nenhum controle compatível. Abra o vídeo e seu menu ou use o aplicativo TikTok."
+    "message": "Nenhum botão de remoção identificado com segurança."
   },
   "confirmChanges": {
     "message": "Confirmar alterações"
   },
   "verifyResult": {
     "message": "Confira no TikTok antes de repetir."
-  },
-  "visibleChange": {
-    "message": "Alteração visível"
   },
   "partialQuestion": {
     "message": "Remover só as curtidas selecionadas até agora?"
@@ -354,22 +333,13 @@
     "message": "Análise interrompida"
   },
   "scanHint": {
-    "message": "Pare para revisar e confirmar apenas a seleção atual."
+    "message": "Lendo a lista. Pare para confirmar a seleção atual."
   },
   "noChanges": {
     "message": "Nenhuma alteração."
   },
   "shared": {
     "message": "Republicações"
-  },
-  "reviewLinks": {
-    "message": "Vídeos para revisar"
-  },
-  "unverified": {
-    "message": "Não verificado"
-  },
-  "linkHelp": {
-    "message": "Abra o vídeo e verifique as abas novamente. Só é possível selecionar quando a ação exata aparece. Confira os links."
   },
   "activityTitle": {
     "message": "Sua atividade"
@@ -388,5 +358,29 @@
   },
   "gridFinished": {
     "message": "Lista encontrada processada"
+  },
+  "openTab": {
+    "message": "Abra o TikTok e inicie a extensão nessa aba."
+  },
+  "tabUnavailable": {
+    "message": "A aba do TikTok mudou ou parou de responder."
+  },
+  "tabNotice": {
+    "message": "Os vídeos serão abertos nessa aba. Mantenha o painel e o TikTok abertos."
+  },
+  "reviewCollections": {
+    "message": "Ver coleções"
+  },
+  "collections": {
+    "message": "Coleções"
+  },
+  "collectionsHint": {
+    "message": "Somente leitura. São exibidas as coleções visíveis no seu perfil. Nada foi removido."
+  },
+  "favoritesWarning": {
+    "message": "Remover um vídeo dos Favoritos também pode removê-lo das suas coleções."
+  },
+  "sectionMissing": {
+    "message": "Esta seção está oculta ou não pôde ser identificada."
   }
 }

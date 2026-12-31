@@ -20,8 +20,6 @@ const files = [
   "rules.js",
   "history.html",
   "history.js",
-  "manager.html",
-  "manager.js",
   "controls.js",
   "automation.js",
   "activity.js",

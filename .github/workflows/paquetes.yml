@@ -20,18 +20,28 @@ jobs:
       GH_REPO: ${{ github.repository }}
       RUN_ID: ${{ inputs.run_id }}
     steps:
-      - name: Validar el commit y los ZIP antes de adjuntarlos
+      - name: Validar el código, los ZIP y el XPI firmado
         shell: bash
         run: |
           set -euo pipefail
           [[ "$RUN_ID" =~ ^[0-9]+$ ]]
           api="repos/$GH_REPO"
           run="$api/actions/runs/$RUN_ID"
-          gh api "$run" | jq -e --arg sha "$GITHUB_SHA" '
-            .conclusion == "success" and .head_branch == "main" and
-            .head_sha == $sha and .event == "push" and .path == ".github/workflows/ci.yml"'
+          tested=$(gh api "$run" | jq -er '
+            select(.conclusion == "success" and .head_branch == "main" and
+            .event == "push" and .path == ".github/workflows/ci.yml") | .head_sha')
+          [[ "$tested" =~ ^[0-9a-f]{40}$ ]]
           version=$(gh api "$api/contents/manifest.json?ref=$GITHUB_SHA" --jq .content | base64 -d | jq -er .version)
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          xpi="tiktok-$version-firefox.xpi"
+          # La firma se guarda en un único commit posterior a las pruebas.
+          if [[ "$tested" != "$GITHUB_SHA" ]]; then
+            gh api "$api/commits/$GITHUB_SHA" | jq -e --arg tested "$tested" --arg version "$version" --arg file "firefox/$xpi" '
+              [.parents[].sha] == [$tested] and
+              .commit.message == ("Distribuir Firefox " + $version + " firmado por Mozilla") and
+              ([.files[].filename] | sort) == (["firefox/SHA256SUMS.txt", "firefox/updates.json", $file] | sort) and
+              all(.files[]; .status == "added" or .status == "modified")'
+          fi
           gh release view "v$version" --json isDraft,targetCommitish,assets |
             jq -e --arg sha "$GITHUB_SHA" '.isDraft and .targetCommitish == $sha and (.assets | length == 0)'
           gh api "$run/artifacts" > artifacts.json
@@ -45,6 +55,14 @@ jobs:
             gh api "$api/actions/artifacts/$id/zip" > "$file"
             echo "${hash#sha256:}  $file" >> SHA256SUMS.txt
           done
+          gh api "$api/contents/firefox/$xpi?ref=$GITHUB_SHA" --jq .content | base64 -d > "$xpi"
+          hash=$(gh api "$api/contents/firefox/updates.json?ref=$GITHUB_SHA" --jq .content | base64 -d |
+            jq -er --arg version "$version" '.addons["likes-tiktok@alvarezjose.me"].updates[0] | select(.version == $version) | .update_hash')
+          [[ "$hash" =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "${hash#sha256:}  $xpi" >> SHA256SUMS.txt
           sha256sum --check SHA256SUMS.txt
+          unzip -tq "$xpi"
+          unzip -p "$xpi" manifest.json | jq -e --arg version "$version" '.version == $version and .browser_specific_settings.gecko.id == "likes-tiktok@alvarezjose.me"'
+          unzip -p "$xpi" META-INF/mozilla.rsa > /dev/null
           for file in *.zip; do unzip -tq "$file"; done
-          gh release upload "v$version" *.zip SHA256SUMS.txt
+          gh release upload "v$version" *.zip "$xpi" SHA256SUMS.txt

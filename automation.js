@@ -1,4 +1,3 @@
-import { webext } from "./platform.js";
 import { execute } from "./tiktok.js";
 import {
   videoPath,
@@ -10,12 +9,15 @@ import { delay } from "./core.js";
 
 const origin = "https://www.tiktok.com";
 
-// Se inyecta en la pestaña del perfil creada por la extensión. Nunca pulsa una tarjeta.
+// Se inyecta en la pestaña del perfil elegida para esta tarea. Nunca pulsa una tarjeta.
 export function readGrid(kind, handle, identity, activate) {
   if (
     location.origin !== "https://www.tiktok.com" ||
-    !["/profile", "/@" + handle].includes(
-      location.pathname.replace(/\/$/, ""),
+    !["/profile", "/@" + handle.toLowerCase()].includes(
+      location.pathname
+        .replace(/^\/[a-z]{2}(?:-[a-z]{2})?\//i, "/")
+        .replace(/\/$/, "")
+        .toLowerCase(),
     ) ||
     (identity && identity !== globalThis.__likesDocument)
   )
@@ -29,7 +31,7 @@ export function readGrid(kind, handle, identity, activate) {
   const visible = (el) =>
     el.getClientRects().length &&
     !el.closest(
-      "[hidden],[aria-hidden=true],[inert],nav,aside,footer,[role=dialog]",
+      "[hidden],[aria-hidden=true],[inert],aside,footer,[role=dialog]",
     ) &&
     getComputedStyle(el).visibility === "visible";
   const repost = kind === "reposts";
@@ -39,16 +41,30 @@ export function readGrid(kind, handle, identity, activate) {
   const marker = repost
     ? /^user-tab-reposts?$/
     : /^user-tab-(?:favorites?|saved)$/;
+  // TikTok a veces coloca el identificador dentro del elemento con rol de pestaña.
   const tabs = [
-    ...document.querySelectorAll('[role=tab],[data-e2e^="user-tab"]'),
-  ].filter(visible);
+    ...new Set(
+      [...document.querySelectorAll('[role=tab],[data-e2e^="user-tab-"]')]
+        .filter(visible)
+        .map((el) => el.closest("[role=tab]") ?? el),
+    ),
+  ];
+  const identified = (el) =>
+    marker.test(el.dataset.e2e) ||
+    [...el.querySelectorAll('[data-e2e^="user-tab-"]')].some((child) =>
+      marker.test(child.dataset.e2e),
+    );
   const candidates = tabs.filter(
     (el) =>
-      marker.test(el.dataset.e2e) ||
-      names.test((el.getAttribute("aria-label") || el.innerText).trim()),
+      identified(el) ||
+      names.test((el.getAttribute("aria-label") || el.innerText || "").trim()),
   );
   if (candidates.length !== 1) return { waiting: true };
   const tab = candidates[0];
+  const strip = tab.closest("[role=tablist]") ?? tab.parentElement;
+  const siblings = tabs.filter(
+    (el) => strip?.contains(el) && !el.closest("[role=tabpanel]"),
+  );
   const specific = repost ? "repost" : "favorite";
   const panel = [
     ...document.querySelectorAll(
@@ -64,33 +80,180 @@ export function readGrid(kind, handle, identity, activate) {
       "[aria-selected=true],[aria-current=true],[data-state=active],[data-active=true]",
     ) ||
     (el.matches('[role=tab][tabindex="0"]:not([aria-selected])') &&
-      tabs.some((other) => other.matches('[role=tab][tabindex="-1"]')));
-  if (activate && !selected(tab) && !panel) {
+      siblings.some((other) => other.matches('[role=tab][tabindex="-1"]')));
+  const generic = [
+    ...document.querySelectorAll('[data-e2e="user-post-item-list"]'),
+  ].filter(visible);
+  const folders = kind === "collections";
+  // Dentro de Favoritos se distinguen Publicaciones y Colecciones con sus contadores.
+  // Solo se acciona el par de selectores exactos, nunca «Crear una nueva colección».
+  const sub = repost
+    ? []
+    : [
+        ...document.querySelectorAll(
+          'button,[role=tab],[role=button],[data-e2e^="user-tab-"],p,span,div',
+        ),
+      ].filter(
+        (node) =>
+          !node.closest("article,a[href],[data-e2e=user-post-item]") &&
+          node.childElementCount <= 3 &&
+          node.textContent.length < 65 &&
+          /^(?:publicaciones|posts|publications|beiträge|publicações|gönderiler|postingan|siaran|colecciones|collections|sammlungen|coleções|koleksiyonlar|koleksi)(?:\s*\(?[\d.,]+\)?)?$/i.test(
+            node.textContent.trim(),
+          ) &&
+          visible(node),
+      );
+  const controls = [
+    ...new Set(
+      sub.map(
+        (node) => node.closest("button,[role=tab],[role=button]") ?? node,
+      ),
+    ),
+  ];
+  const unique = (re) => {
+    const group = controls.filter((node) => re.test(node.textContent.trim()));
+    const outer = group.filter(
+      (node) => !group.some((other) => other !== node && other.contains(node)),
+    );
+    return outer.length === 1 ? outer[0] : null;
+  };
+  const collections = unique(
+    /^(?:colecciones|collections|sammlungen|coleções|koleksiyonlar|koleksi)/i,
+  );
+  const posts = unique(
+    /^(?:publicaciones|posts|publications|beiträge|publicações|gönderiler|postingan|siaran)/i,
+  );
+  const submenu =
+    collections &&
+    posts &&
+    !collections.contains(posts) &&
+    !posts.contains(collections);
+  if (activate && !selected(tab) && !panel && !submenu) {
     if (tab.matches("[disabled],[aria-disabled=true]"))
       return { error: "noControls" };
+    // No mezclar los vídeos de la sección anterior con la primera página nueva.
+    globalThis.__previousGrid = {
+      kind,
+      grid: generic[0],
+      links: [...(generic[0]?.querySelectorAll('a[href*="/video/"]') ?? [])],
+    };
     tab.click();
     return { activated: true };
   }
+  const previous = globalThis.__previousGrid;
+  const changed =
+    previous?.kind === kind &&
+    generic.length === 1 &&
+    (previous.grid !== generic[0] ||
+      previous.links.length ||
+      generic[0].querySelector('a[href*="/video/"]')) &&
+    previous.links.every((a) => !a.isConnected || !generic[0].contains(a));
+  const switched =
+    changed &&
+    identified(tab) &&
+    !tab.hasAttribute("aria-selected") &&
+    !tab.hasAttribute("data-state") &&
+    !tab.hasAttribute("data-active");
   if (
-    (!selected(tab) && !panel) ||
-    tabs.some((el) => el !== tab && selected(el))
+    (!selected(tab) && !panel && !switched && !submenu) ||
+    siblings.some(
+      (el) =>
+        el !== tab &&
+        !sub.includes(el) &&
+        el !== posts &&
+        el !== collections &&
+        selected(el),
+    )
   )
     return { waiting: true };
+  if (folders && !submenu) return { waiting: true };
+  if (submenu) {
+    const target = folders ? collections : posts;
+    const prior = globalThis.__likesSubview;
+    if (!selected(target) && prior !== kind) {
+      if (
+        target.matches("[disabled],[aria-disabled=true]") ||
+        target.closest("a[href]")
+      )
+        return { error: "sectionMissing" };
+      globalThis.__likesSubview = kind;
+      target.click();
+      return { activated: true };
+    }
+    if (
+      selected(folders ? posts : collections) ||
+      target.matches("[aria-selected=false]")
+    )
+      return { waiting: true };
+  }
   const controlled = document.getElementById(tab.getAttribute("aria-controls"));
-  const grid =
-    panel ||
-    controlled ||
-    [
-      ...document.querySelectorAll(
-        '[role=tabpanel],[data-e2e="user-post-item-list"]',
-      ),
-    ].find(visible);
-  if (!grid || !visible(grid)) return { waiting: true };
-  const links = [...grid.querySelectorAll('a[href*="/video/"]')].filter(
+  const panels = [...document.querySelectorAll("[role=tabpanel]")].filter(
     visible,
   );
+  const grid =
+    (submenu &&
+      document.getElementById(
+        (folders ? collections : posts).getAttribute("aria-controls"),
+      )) ||
+    panel ||
+    controlled ||
+    (panels.length === 1
+      ? panels[0]
+      : generic.length === 1
+        ? generic[0]
+        : null);
+  if (
+    !panel &&
+    !controlled &&
+    previous?.kind === kind &&
+    previous.grid === grid &&
+    previous.links.some((a) => grid?.contains(a))
+  )
+    return { waiting: true };
+  let entries, expected;
+  if (folders) {
+    const digits = collections.textContent.match(/[\d.,]+/);
+    expected = digits && /^\d+$/.test(digits[0]) ? Number(digits[0]) : null;
+    const area = tab.closest("main") || document.body;
+    const cards = [
+      ...area.querySelectorAll(
+        'a[href*="/collection/"],[data-e2e="collection-item"],[data-e2e="user-collection-item"]',
+      ),
+    ].filter(visible);
+    entries = [];
+    for (const card of cards) {
+      const link = card.closest("a[href]") || card.querySelector("a[href]");
+      if (
+        link &&
+        (link.origin !== location.origin ||
+          !(
+            link.pathname.startsWith("/@" + handle + "/collection/") ||
+            link.pathname.startsWith("/collection/")
+          ))
+      )
+        continue;
+      const title = (
+        card.innerText ||
+        card.getAttribute("aria-label") ||
+        card.title ||
+        link?.pathname.split("/").pop() ||
+        ""
+      )
+        .trim()
+        .slice(0, 240);
+      if (title)
+        entries.push({
+          title,
+          url: link ? location.origin + link.pathname : "",
+        });
+    }
+    if (!entries.length && expected === null) return { waiting: true };
+  } else if (!grid || !visible(grid)) return { waiting: true };
+  const links = folders
+    ? []
+    : [...grid.querySelectorAll('a[href*="/video/"]')].filter(visible);
   const urls = links.map((el) => el.href);
-  let container = grid;
+  let container = grid || document.scrollingElement;
   while (
     container &&
     !(
@@ -104,15 +267,18 @@ export function readGrid(kind, handle, identity, activate) {
   container.scrollBy(0, Math.max(240, container.clientHeight * 0.8));
   return {
     urls,
+    entries,
+    expected,
     before,
     height: container.scrollHeight,
     bottom: before + container.clientHeight >= container.scrollHeight - 4,
-    loading: !!grid.querySelector("[aria-busy=true],[role=progressbar]"),
+    loading: !!grid?.querySelector("[aria-busy=true],[role=progressbar]"),
   };
 }
 
 // En una cuadrícula virtual se acumulan identificadores antes de efectuar cambios.
 export async function collectGrid({ api, kind, scan, onPage, accept, wait }) {
+  await api.profile(scan);
   const seen = new Set();
   let activate = true,
     idle = 0,
@@ -133,7 +299,7 @@ export async function collectGrid({ api, kind, scan, onPage, accept, wait }) {
     if (result?.error) throw new Error(result.error);
     if (result?.activated || result?.waiting) {
       if (result.activated) activate = false;
-      if (pages || ++waiting > 24) throw new Error("noControls");
+      if (pages || ++waiting > 24) throw new Error("sectionMissing");
       await delay(500, scan.signal);
       continue;
     }
@@ -141,6 +307,15 @@ export async function collectGrid({ api, kind, scan, onPage, accept, wait }) {
     activate = false;
     const added = [];
     const prior = seen.size;
+    if (kind === "collections") {
+      for (const entry of result.entries) {
+        const id = entry.url || entry.title;
+        if (!seen.has(id)) {
+          seen.add(id);
+          added.push(entry);
+        }
+      }
+    }
     for (const url of result.urls) {
       const path = videoPath(url);
       if (!path) continue;
@@ -160,105 +335,59 @@ export async function collectGrid({ api, kind, scan, onPage, accept, wait }) {
     const position = result.before + "/" + result.height;
     idle = prior === seen.size && previous === position ? idle + 1 : 0;
     previous = position;
-    onPage({ pages: ++pages, listed: seen.size }, added);
+    onPage(
+      { pages: ++pages, listed: seen.size, expected: result.expected },
+      added,
+    );
     if (result.bottom && !result.loading && idle >= 3) return;
     if (idle >= 10 || pages >= 10000) throw new Error("incomplete");
     await wait();
   }
 }
 
-async function withVideo(item, api, queue, operation) {
+// Un solo documento de vídeo a la vez. Ninguna solicitud interna modifica la cuenta.
+export async function removeItem(api, kind, item, queue, reserve) {
+  if (!["likes", "reposts", "bookmarks"].includes(kind))
+    throw new Error("invalidData");
   const path = videoPath(item.url);
   if (!path || !path.endsWith("/" + item.id)) throw new Error("invalidData");
-  await queue.ready();
-  await api.verifyAccount();
-  await queue.ready();
-  const tab = await webext.tabs.create({ url: origin + path, active: false });
-  const target = { tabId: tab.id };
-  try {
-    for (let i = 0; i < 60; i++) {
-      await delay(500, queue.signal);
-      await queue.ready();
-      const current = await webext.tabs.get(tab.id);
-      if (current.status !== "complete" || current.url === "about:blank")
-        continue;
-      if (videoPath(current.url) !== path) throw new Error("sessionChanged");
-      const account = await api.verifyAccount(target);
-      return await operation({ current, target, path, account });
-    }
-    throw new Error("timeout");
-  } finally {
-    // No cerrar una pestaña que el usuario haya reutilizado.
-    const current = await webext.tabs.get(tab.id).catch(() => null);
-    if (videoPath(current?.url) === path)
-      await webext.tabs.remove(tab.id).catch(() => {});
+  const current = await api.navigate(path, queue);
+  const account = await api.verifyAccount();
+  let record;
+  for (let i = 0; i < 16; i++) {
+    await queue.ready();
+    record = await inspect(current, kind, account);
+    if (record) break;
+    await delay(500, queue.signal);
   }
-}
-
-function unlikeConfirmed(id, path) {
-  if (
-    location.origin !== "https://www.tiktok.com" ||
-    location.pathname !== path
-  )
-    return false;
-  const json = document.getElementById("__UNIVERSAL_DATA_FOR_REHYDRATION__");
-  const data = json
-    ? JSON.parse(json.textContent)
-    : window.__$UNIVERSAL_DATA$__;
-  const video =
-    data?.__DEFAULT_SCOPE__?.["webapp.video-detail"]?.itemInfo?.itemStruct;
-  return video?.id === id && video.digged === false;
-}
-
-export async function removeItem(api, kind, item, queue, reserve) {
-  if (kind === "likes") {
+  if (!record) throw new Error("noControls");
+  await queue.ready();
+  await api.ensure();
+  await queue.ready();
+  await record.apply(queue.signal, async () => {
+    await queue.ready();
     await reserve();
-    const result = await api.remove(item.id, queue);
-    if (!result.needsCheck) return;
-    return withVideo(item, api, queue, async ({ target, path }) => {
-      const { result } = await execute(
-        target,
-        unlikeConfirmed,
-        [item.id, path],
-        "MAIN",
-      );
-      if (result !== true) throw new Error("verifyResult");
-    });
+    await queue.ready();
+    await api.ensure();
+  });
+  // Exigir evidencia persistente en otro documento sin repetir el clic.
+  await api.navigate(path, queue, true);
+  let stable = 0;
+  for (let i = 0; i < 16; i++) {
+    await queue.ready();
+    const { result } = await execute(api.target, inspectControl, [
+      path,
+      actionPatterns(kind),
+      null,
+      kind,
+      "verify",
+    ]);
+    stable = result === true ? stable + 1 : 0;
+    if (stable >= 3) {
+      await api.ensure();
+      return;
+    }
+    await delay(500, queue.signal);
   }
-  if (!["reposts", "bookmarks"].includes(kind)) throw new Error("invalidData");
-  await withVideo(item, api, queue, async ({ current, account }) => {
-    for (let i = 0; i < 12; i++) {
-      await queue.ready();
-      const record = await inspect(current, kind, account);
-      if (record) {
-        await queue.ready();
-        await api.verifyAccount();
-        await queue.ready();
-        return record.apply(queue.signal, reserve);
-      }
-      await delay(500, queue.signal);
-    }
-    throw new Error("noControls");
-  });
-  // Un cambio visual optimista no acredita persistencia. Consultar otro documento.
-  await withVideo(item, api, queue, async ({ target, path }) => {
-    let stable = 0;
-    for (let i = 0; i < 12; i++) {
-      await queue.ready();
-      const { result } = await execute(target, inspectControl, [
-        path,
-        actionPatterns(kind),
-        null,
-        kind,
-        "verify",
-      ]);
-      stable = result === true ? stable + 1 : 0;
-      if (stable >= 3) {
-        await api.verifyAccount(target);
-        return;
-      }
-      await delay(500, queue.signal);
-    }
-    throw new Error("verifyResult");
-  });
+  throw new Error("verifyResult");
 }

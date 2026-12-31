@@ -34,62 +34,37 @@ export function readContext() {
   return {
     secUid,
     uniqueId,
-    csrf: typeof context.csrfToken === "string" ? context.csrfToken : "",
   };
 }
 
 // El navegador ejecuta esta función en el mundo aislado del documento elegido.
-export async function request({ secUid, cursor, id, csrf, identity }) {
+export async function request({ secUid, cursor, identity }) {
   if (identity && globalThis.__likesDocument !== identity)
     return { error: "sessionChanged" };
   if (location.origin !== "https://www.tiktok.com")
     return { error: "sessionChanged" };
-  const write = id !== undefined;
-  const url = new URL(
-    write ? "/api/commit/item/digg/" : "/api/favorite/item_list/",
-    location.origin,
-  );
+  const url = new URL("/api/favorite/item_list/", location.origin);
   const headers = { accept: "application/json" };
-  let params;
-  if (write) {
-    if (!/^[1-9]\d{0,19}$/.test(id)) return { error: "invalidData" };
-    const token =
-      csrf ||
-      document.cookie.match(/(?:^|;\s*)tt[_-]csrf[_-]token=([^;]+)/i)?.[1];
-    if (!token || !/^[\x21-\x7e]{1,512}$/.test(token))
-      return { error: "loginRequired" };
-    headers["tt-csrf-token"] = token;
-    headers["content-type"] = "application/x-www-form-urlencoded";
-    params = {
-      aid: "1988",
-      app_name: "tiktok_web",
-      device_platform: "web_pc",
-      aweme_id: id,
-      type: "0",
-    };
-  } else {
-    params = {
-      aid: "1988",
-      count: "30",
-      coverFormat: "2",
-      needPinnedItemIds: "true",
-      post_item_list_request_type: "0",
-      secUid,
-      cursor,
-    };
-  }
+  const params = {
+    aid: "1988",
+    count: "30",
+    coverFormat: "2",
+    needPinnedItemIds: "true",
+    post_item_list_request_type: "0",
+    secUid,
+    cursor,
+  };
   url.search = new URLSearchParams(params);
   const signal = AbortSignal.timeout(15000);
   try {
     const response = await fetch(url, {
-      method: write ? "POST" : "GET",
+      method: "GET",
       mode: "same-origin",
       credentials: "same-origin",
       redirect: "error",
       cache: "no-store",
       headers,
       signal,
-      body: write ? "" : undefined,
     });
     if (response.status === 429) return { error: "rateLimited" };
     if ([401, 403].includes(response.status)) return { error: "loginRequired" };
@@ -97,11 +72,6 @@ export async function request({ secUid, cursor, id, csrf, identity }) {
     const json = await response.json();
     if (json?.status_code !== 0 || json.verifyConfig || json.verify_config)
       return { error: "invalidData" };
-    if (write) {
-      if (json.is_digg == null) return { ok: true, needsCheck: true };
-      if (![false, 0].includes(json.is_digg)) return { error: "invalidData" };
-      return { ok: true };
-    }
     const itemList = Array.isArray(json.itemList)
       ? json.itemList.map((item) => ({
           id: item?.id,
@@ -128,96 +98,153 @@ export async function execute(target, func, args = [], world = "ISOLATED") {
     if (frame?.frameId !== 0 || frame.error) throw new Error();
     return frame;
   } catch {
-    throw new Error(target.documentIds ? "sessionChanged" : "network");
+    throw new Error("tabUnavailable");
   }
 }
 
-export async function connect(signal) {
-  const { id: tabId } = await webext.tabs.create({
-    url: origin + "/profile",
-    active: false,
-  });
-  const deadline = Date.now() + 30000;
-  let frame;
-  let firstLoad;
-  while (Date.now() < deadline) {
-    await delay(350, signal);
-    const tab = await webext.tabs.get(tabId).catch(() => null);
-    if (!tab) throw new Error("sessionChanged");
-    if (tab.status !== "complete") continue;
-    if (!tab.url?.startsWith(origin + "/")) throw new Error("loginRequired");
-    firstLoad ??= Date.now();
-    frame = await execute({ tabId }, readContext, [], "MAIN");
-    if (frame.result) break;
-    if (Date.now() - firstLoad > 4500) throw new Error("loginRequired");
-  }
-  if (!frame) throw new Error("timeout");
-  const { secUid, uniqueId } = frame.result ?? {};
-  if (
-    !/^[a-z0-9._]{1,64}$/i.test(uniqueId ?? "") ||
-    !secUid ||
-    secUid.length > 512
-  )
-    throw new Error("loginRequired");
+// La pestaña elegida en la ventana emergente queda vinculada a esta tarea.
+export async function sourceTab() {
+  const tabs = (
+    await webext.tabs.query({ currentWindow: true, url: origin + "/*" })
+  ).filter((tab) => tab.url?.startsWith(origin + "/") && !tab.discarded);
+  return (
+    tabs.find((tab) => tab.active)?.id ??
+    (tabs.length === 1 ? tabs[0].id : null)
+  );
+}
+function route(url) {
+  if (!url?.startsWith(origin + "/")) return "";
+  return (
+    new URL(url).pathname
+      .replace(/^\/[a-z]{2}(?:-[a-z]{2})?\//i, "/")
+      .replace(/\/$/, "") || "/"
+  );
+}
+export async function connect(signal, sourceId) {
+  const tabId = sourceId === undefined ? await sourceTab() : sourceId;
+  if (!Number.isInteger(tabId)) throw new Error("openTab");
   const target = { tabId };
-  let identity;
-  if (frame.documentId) {
-    target.documentIds = [frame.documentId];
-  } else {
-    // Firefox anterior a 153 no devuelve documentId.
-    // Una recarga destruye esta marca del contexto aislado de la extensión.
-    const marker = await execute(target, () => {
-      globalThis.__likesDocument = crypto.randomUUID();
-      return globalThis.__likesDocument;
-    });
-    identity = marker.result;
-    if (!identity) throw new Error("sessionChanged");
+  async function current() {
+    signal.throwIfAborted();
+    const tab = await webext.tabs.get(tabId).catch(() => null);
+    if (!tab || !route(tab.url)) throw new Error("tabUnavailable");
+    return tab;
   }
-
+  const initial = await current();
+  let path = route(initial.url);
+  if (
+    !/^\/(?:foryou|following|explore|profile|friends|search|@[a-z\d._]{1,64}(?:\/(?:video|photo)\/[1-9]\d{0,19})?)?$/i.test(
+      path,
+    )
+  )
+    throw new Error("openTab");
+  let account;
   async function verifyAccount(destination = target) {
     signal.throwIfAborted();
     const { result } = await execute(destination, readContext, [], "MAIN");
-    if (result?.secUid !== secUid || result.uniqueId !== uniqueId)
+    if (
+      !result?.secUid ||
+      result.secUid.length > 512 ||
+      !/^[a-z0-9._]{1,64}$/i.test(result.uniqueId ?? "")
+    )
+      throw new Error("loginRequired");
+    if (
+      account &&
+      (result.secUid !== account.secUid || result.uniqueId !== account.uniqueId)
+    )
       throw new Error("sessionChanged");
     signal.throwIfAborted();
     return result;
   }
-
-  async function send(operation, gate) {
-    signal.throwIfAborted();
-    if (gate?.paused) await gate.ready();
-    const result = await verifyAccount();
-    if (gate?.paused) return send(operation, gate);
-    signal.throwIfAborted();
-    const { result: response } = await execute(target, request, [
-      {
-        ...operation,
-        secUid,
-        csrf: result.csrf,
-        identity: identity ?? null,
+  account = await verifyAccount();
+  let identity;
+  async function bind() {
+    // Marcador independiente de documentIds, también en Firefox para Android.
+    identity = crypto.randomUUID();
+    await execute(
+      target,
+      (value) => {
+        globalThis.__likesDocument = value;
+        delete globalThis.__likesSubview;
+        delete globalThis.__previousGrid;
       },
-    ]);
-    if (response?.ok !== true)
-      throw new Error(response?.error ?? "invalidData");
-    return response;
+      [identity],
+    );
   }
-
+  await bind();
+  async function ensure() {
+    const tab = await current();
+    if (
+      route(tab.url) !== path ||
+      (tab.pendingUrl && route(tab.pendingUrl) !== path)
+    )
+      throw new Error("tabUnavailable");
+    await verifyAccount();
+    return tab;
+  }
+  async function navigate(next, gate, refresh = false) {
+    await gate.ready();
+    const before = await ensure();
+    if (!refresh && path === next) return before;
+    await gate.ready();
+    if (refresh) await webext.tabs.reload(tabId, { bypassCache: true });
+    else await webext.tabs.update(tabId, { url: origin + next });
+    const deadline = Date.now() + 30000;
+    while (Date.now() < deadline) {
+      await delay(250, gate.signal);
+      const tab = await current();
+      const actual = route(tab.url);
+      if (actual.startsWith("/login")) throw new Error("loginRequired");
+      if (tab.status !== "complete") continue;
+      if (actual !== next) {
+        if (actual === path) continue;
+        throw new Error("tabUnavailable");
+      }
+      // El navegador puede devolver la página anterior justo después de reload.
+      const { result: old } = await execute(
+        target,
+        (value) => globalThis.__likesDocument === value,
+        [identity],
+      );
+      if (old) continue;
+      await verifyAccount();
+      path = actual;
+      await bind();
+      return tab;
+    }
+    throw new Error("timeout");
+  }
   return {
     fingerprint: async () =>
       Array.from(
         new Uint8Array(
           await crypto.subtle.digest(
             "SHA-256",
-            new TextEncoder().encode(secUid),
+            new TextEncoder().encode(account.secUid),
           ),
         ),
         (n) => n.toString(16).padStart(2, "0"),
       ).join(""),
-    handle: "@" + uniqueId,
+    handle: "@" + account.uniqueId,
     target,
     verifyAccount,
-    identity,
-    list: (cursor) => send({ cursor }),
-    remove: (id, gate) => send({ id }, gate),
+    ensure,
+    navigate,
+    get identity() {
+      return identity;
+    },
+    async profile(gate) {
+      const own = "/@" + account.uniqueId;
+      if (path.toLowerCase() === own.toLowerCase()) return ensure();
+      return navigate(own, gate);
+    },
+    async list(cursor) {
+      await ensure();
+      const { result } = await execute(target, request, [
+        { secUid: account.secUid, cursor, identity },
+      ]);
+      if (result?.ok !== true) throw new Error(result?.error ?? "invalidData");
+      return result;
+    },
   };
 }

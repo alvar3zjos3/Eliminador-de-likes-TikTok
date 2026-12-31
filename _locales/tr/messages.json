@@ -168,7 +168,7 @@
     "message": "Profil açılıyor…"
   },
   "keep": {
-    "message": "Bu sekmeyi ve TikTok’u açık tut."
+    "message": "TikTok'u açık tut. Hesabı veya sayfayı değiştirme."
   },
   "stopped": {
     "message": "İşlem durduruldu"
@@ -263,9 +263,6 @@
   "interrupted": {
     "message": "Son belirsiz işlemi TikTok’ta kontrol et. Tekrarlanmayacak."
   },
-  "savedJob": {
-    "message": "Geçmişteki bekleyen listeyi incele veya sil."
-  },
   "advanced": {
     "message": "Gelişmiş filtreler"
   },
@@ -314,38 +311,20 @@
   "daily": {
     "message": "Başlangıç gününe göre kaldırılanlar"
   },
-  "manage": {
-    "message": "Diğer işlemler"
-  },
-  "manager": {
-    "message": "Açık videoları yönet"
-  },
   "bookmarks": {
     "message": "Favorilerden kaldır"
   },
   "reposts": {
     "message": "Yeniden paylaşımı kaldır"
   },
-  "collections": {
-    "message": "Koleksiyondan kaldır"
-  },
-  "scan": {
-    "message": "Sekmeleri incele"
-  },
-  "openHelp": {
-    "message": "TikTok profilinizde yeniden paylaşımları, favorileri veya bir koleksiyonu açın. Kaydırın, aynı bölümü seçin ve sekmeleri tarayın."
-  },
   "noControls": {
-    "message": "Uygun işlem yok. Video menüsünü aç veya TikTok uygulamasını kullan."
+    "message": "Kaldırma düğmesi kesin olarak belirlenemedi."
   },
   "confirmChanges": {
     "message": "Değişiklikleri onayla"
   },
   "verifyResult": {
     "message": "Tekrarlamadan önce TikTok’ta kontrol et."
-  },
-  "visibleChange": {
-    "message": "Değişiklik görünüyor"
   },
   "partialQuestion": {
     "message": "Yalnızca şu ana kadar seçilen beğeniler kaldırılsın mı?"
@@ -354,22 +333,13 @@
     "message": "Tarama durduruldu"
   },
   "scanHint": {
-    "message": "Mevcut seçimi incelemek ve onaylamak için durdurun."
+    "message": "Liste okunuyor. Geçerli seçimi onaylamak için durdur."
   },
   "noChanges": {
     "message": "Değişiklik yapılmadı."
   },
   "shared": {
     "message": "Yeniden paylaşımlar"
-  },
-  "reviewLinks": {
-    "message": "İncelenecek videolar"
-  },
-  "unverified": {
-    "message": "Doğrulanmadı"
-  },
-  "linkHelp": {
-    "message": "Videoyu açıp sekmeleri tekrar tarayın. Yalnızca ilgili işlem görünürse seçim yapılabilir. Bağlantıları kontrol edin."
   },
   "activityTitle": {
     "message": "Etkinliğin"
@@ -388,5 +358,29 @@
   },
   "gridFinished": {
     "message": "Bulunan liste işlendi"
+  },
+  "openTab": {
+    "message": "TikTok'u aç ve uzantıyı o sekmeden başlat."
+  },
+  "tabUnavailable": {
+    "message": "TikTok sekmesi değişti veya yanıt vermiyor."
+  },
+  "tabNotice": {
+    "message": "Videolar bu sekmede açılacak. Paneli ve TikTok'u açık tut."
+  },
+  "reviewCollections": {
+    "message": "Koleksiyonları incele"
+  },
+  "collections": {
+    "message": "Koleksiyonlar"
+  },
+  "collectionsHint": {
+    "message": "Salt okunur. Profilindeki görünür koleksiyonlar listelenir. Hiçbir şey silinmedi."
+  },
+  "favoritesWarning": {
+    "message": "Favorilerden çıkarılan video koleksiyonlarından da kaldırılabilir."
+  },
+  "sectionMissing": {
+    "message": "Bu bölüm görünmüyor veya tanımlanamıyor."
   }
 }
