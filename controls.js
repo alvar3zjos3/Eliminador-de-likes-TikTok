@@ -29,6 +29,9 @@ const pairs = {
     ["remove repost", "repost video"],
     ["deshacer republicación", "republicar"],
     ["eliminar publicación compartida", "compartir de nuevo"],
+    ["eliminar compartido", "compartir de nuevo"],
+    ["quitar publicación compartida", "compartir de nuevo"],
+    ["eliminar republicación", "volver a compartir"],
     ["eliminar la publicación compartida", "volver a publicar"],
     ["dejar de compartir", "volver a publicar"],
     ["remove repost", "repost this video"],
@@ -95,7 +98,7 @@ export function videoPath(url) {
     )?.[1] ?? null
   );
 }
-// Se ejecuta en el mundo aislado. Nunca usa color, posición ni botones genéricos de compartir o borrar.
+// En el mundo aislado se verifica el documento, la acción y el elemento antes del clic.
 export async function inspectControl(path, patterns, nonce, kind, apply) {
   const labels = patterns.map((pair) =>
     pair.map((pattern) => new RegExp(pattern, "u")),
@@ -125,19 +128,65 @@ export async function inspectControl(path, patterns, nonce, kind, apply) {
       .replace(/^\/[a-z]{2}(?:-[a-z]{2})?\//i, "/")
       .replace(/\/$/, "") === path &&
     !document.querySelector(
-      '[id^="captcha-"],[data-e2e="captcha"],iframe[src*="captcha"]',
+      '[id^="captcha-"],[role="dialog"] img[alt="Captcha" i],[data-e2e="captcha"],iframe[src*="captcha"]',
     );
+  const available = (node) => {
+    if (
+      node.matches(":disabled") ||
+      node.closest('[aria-disabled="true"],[inert],[hidden],[aria-hidden=true]')
+    )
+      return false;
+    const rect = node.getBoundingClientRect();
+    const style = getComputedStyle(node);
+    if (
+      !rect.width ||
+      !rect.height ||
+      style.visibility !== "visible" ||
+      style.opacity === "0" ||
+      style.pointerEvents === "none"
+    )
+      return false;
+    const center = document.elementFromPoint(
+      rect.x + rect.width / 2,
+      rect.y + rect.height / 2,
+    );
+    if (!center || !node.contains(center)) return false;
+    const owner = node.closest("a[href],article");
+    if (owner) {
+      const ids = new Set(
+        Array.from(
+          owner.querySelectorAll("a[href*='/video/']"),
+          (a) => a.pathname,
+        ),
+      );
+      if (owner.matches("a")) ids.add(owner.pathname);
+      if (ids.size && (!ids.has(path) || ids.size !== 1)) return false;
+    }
+
+    return true;
+  };
   if (
     valid() &&
     kind === "reposts" &&
-    (apply === false || apply === "verify")
+    (apply === false || apply === "verify") &&
+    ![...document.querySelectorAll("[role=dialog]")].some(
+      (dialog) => dialog.getClientRects().length,
+    )
   ) {
-    const share = document.querySelectorAll(
-      '[data-e2e="share-icon"],[data-e2e="share-button"]',
-    );
-    if (share.length === 1) {
-      // Algunos menús se muestran al pasar el puntero. No pulsar Compartir.
-      share[0].dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
+    // Solo desplegar el menú del artículo visible. El siguiente vídeo ya puede estar en el DOM.
+    const share = [
+      ...document.querySelectorAll(
+        'article [role=button][data-e2e="share-icon"][data-key-interaction="action_share"][aria-expanded=false]',
+      ),
+    ].filter(available);
+    if (
+      share.length === 1 &&
+      share[0].__menuFor !== path &&
+      !share[0].closest("a[href],aside,nav,[data-e2e*=comment]")
+    ) {
+      share[0].__menuFor = path;
+      share[0].click();
+      return null;
     }
   }
   if (!valid()) return null;
@@ -148,6 +197,14 @@ export async function inspectControl(path, patterns, nonce, kind, apply) {
   const actionable = 'button,[role="button"],[role="menuitem"]';
   const matches = (index, afterClick = false) => {
     const candidates = new Set(document.querySelectorAll(actionable));
+    if (kind === "reposts") {
+      for (const entry of document.querySelectorAll(
+        '[role=dialog] [data-e2e="share-repost"]',
+      )) {
+        if (!entry.closest(actionable) && !entry.querySelector(actionable))
+          candidates.add(entry);
+      }
+    }
     if (kind !== "reposts") {
       for (const icon of document.querySelectorAll(selector)) {
         if (
@@ -160,39 +217,7 @@ export async function inspectControl(path, patterns, nonce, kind, apply) {
       }
     }
     return [...candidates].filter((node) => {
-      if (
-        node.matches(":disabled") ||
-        node.closest(
-          '[aria-disabled="true"],[inert],[hidden],[aria-hidden=true]',
-        )
-      )
-        return false;
-      const rect = node.getBoundingClientRect();
-      const style = getComputedStyle(node);
-      if (
-        !rect.width ||
-        !rect.height ||
-        style.visibility !== "visible" ||
-        style.opacity === "0" ||
-        style.pointerEvents === "none"
-      )
-        return false;
-      const center = document.elementFromPoint(
-        rect.x + rect.width / 2,
-        rect.y + rect.height / 2,
-      );
-      if (!center || !node.contains(center)) return false;
-      const owner = node.closest("a[href],article");
-      if (owner) {
-        const ids = new Set(
-          Array.from(
-            owner.querySelectorAll("a[href*='/video/']"),
-            (a) => a.pathname,
-          ),
-        );
-        if (owner.matches("a")) ids.add(owner.pathname);
-        if (ids.size && (!ids.has(path) || ids.size !== 1)) return false;
-      }
+      if (!available(node)) return false;
       const label = (
         node.getAttribute("aria-label") ||
         node.title ||
@@ -233,12 +258,43 @@ export async function inspectControl(path, patterns, nonce, kind, apply) {
             return false;
           if (explicit && pressed === "false") return false;
           if (
+            !(
+              kind === "likes" &&
+              marker?.matches(
+                '[data-e2e="like-icon"][data-key-interaction="action_like"]',
+              )
+            ) &&
             !afterClick &&
             initial !== null &&
             initial !== (pressed === "true")
           )
             return false;
           return (pressed === "true") === (index === 0);
+        }
+        // El reproductor puede anunciar «Add to Favorites» incluso para un vídeo
+        // guardado. Exigir el control propio del artículo y el estado del marcador.
+        if (
+          kind === "bookmarks" &&
+          node.matches(
+            'article [role=button][data-e2e="favorite-icon"][data-key-interaction="action_favorite"]',
+          ) &&
+          !explicit
+        ) {
+          const icon = node.querySelector("svg");
+          const counter = node.querySelector('[data-e2e="favorite-count"]');
+          if (!icon || !counter || !/\d/.test(counter.textContent))
+            return false;
+          const color = getComputedStyle(icon).color;
+          const saved = color === "rgb(250, 206, 21)";
+          const inactive = [
+            "rgba(255, 255, 255, 0.9)",
+            "rgb(255, 255, 255)",
+            "rgb(22, 24, 35)",
+            "rgba(22, 24, 35, 0.9)",
+          ].includes(color);
+          if (!saved && !inactive) return false;
+          if (!afterClick && initial === true && !saved) return false;
+          return saved === (index === 0);
         }
         if (!afterClick && initial !== null) {
           if (explicit && !initial) return false;
@@ -250,6 +306,12 @@ export async function inspectControl(path, patterns, nonce, kind, apply) {
           if (initial !== (index === 0)) return false;
         }
       }
+      if (
+        kind === "reposts" &&
+        node.closest("[role=dialog]") &&
+        !node.closest('[data-e2e="share-repost"]')
+      )
+        return false;
       const clean =
         kind === "likes"
           ? label.replace(/[.\s]+[\d.,]+[kmb]? (?:likes?|me gusta)$/, "")

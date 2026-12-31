@@ -145,16 +145,11 @@ test("Sin TikTok abierto se explica cómo iniciar y no se abren pestañas", asyn
 });
 // Se sustituye TODO el tráfico del sitio. El código de la extensión sí se ejecuta
 // en los mundos MAIN y aislado del navegador, incluida la lectura posterior.
-for (const [kind, label, remove, reverse, rollback] of [
-  ["likes", "Me gusta", "Quitar Me gusta", "Me gusta"],
-  ["likes", "Me gusta revertido al recargar", "", "", true],
-  ["reposts", "Compartidos", "Deshacer republicación", "Republicar"],
-  [
-    "bookmarks",
-    "Favoritos",
-    "Quitar de favoritos. 12 añadidos a favoritos",
-    "Añadir a favoritos",
-  ],
+for (const [kind, label, rollback] of [
+  ["likes", "Me gusta"],
+  ["likes", "Me gusta revertido al recargar", true],
+  ["reposts", "Compartidos"],
+  ["bookmarks", "Favoritos"],
 ])
   test(
     "Extensión instalada · automático de " + label,
@@ -176,8 +171,8 @@ for (const [kind, label, remove, reverse, rollback] of [
         if (url.pathname === "/@test")
           return html(`
     <button role="tab" aria-selected="true">Vídeos</button>
-    <button role="tab" aria-controls="items" onclick="this.previousElementSibling.setAttribute('aria-selected','false');this.setAttribute('aria-selected','true');items.hidden=false">${label}</button>
-    <div hidden id="items">
+    <p role="tab" aria-selected="false" tabindex="0" data-e2e="${kind === "bookmarks" ? "favorites-tab" : "repost-tab"}" onclick="this.previousElementSibling.setAttribute('aria-selected','false');this.setAttribute('aria-selected','true');items.hidden=false">${label}</p>
+    <div hidden id="items" data-e2e="${kind === "bookmarks" ? "favorites-item-list" : "user-repost-item-list"}">
     <a href="/@a/video/111">A</a><a href="/@a/video/111?x=1">A</a>
     <a hidden href="/@a/video/222">B</a><a href="https://invalid.test/@a/video/333">C</a>
     </div>`);
@@ -185,7 +180,14 @@ for (const [kind, label, remove, reverse, rollback] of [
           return route.fulfill({
             json: {
               status_code: 0,
-              itemList: [{ id: "111", author: { uniqueId: "a" } }],
+              itemList: [
+                {
+                  id: "555",
+                  author: { uniqueId: "a" },
+                  imagePost: { images: [{}] },
+                },
+                { id: "111", author: { uniqueId: "a" } },
+              ],
               hasMore: false,
             },
           });
@@ -199,8 +201,20 @@ for (const [kind, label, remove, reverse, rollback] of [
             return html(
               `<button aria-label="Like video. 12 likes" aria-pressed="${rollback || !writes.length}" data-e2e="browse-like-icon" onclick="fetch('/record?id=111');this.setAttribute('aria-pressed','false')">Like</button>`,
             );
-          return html(`<button onclick="fetch('/record?id=wrong')">Compartir</button>
-        <button onclick="fetch('/record?id=111'); this.textContent='${reverse}'">${writes.length ? reverse : remove}</button>`);
+          if (kind === "bookmarks")
+            return html(`<article>
+          <div role="button" aria-label="Add to Favorites. 15 added to Favorites" data-e2e="favorite-icon" data-key-interaction="action_favorite"
+            onclick="fetch('/record?id=111');this.querySelector('svg').style.color='rgba(255,255,255,0.9)'">
+              <svg width="20" height="20" style="color:${writes.length ? "rgba(255,255,255,0.9)" : "rgb(250,206,21)"}"></svg>
+              <strong data-e2e="favorite-count">15</strong>
+          </div></article>`);
+          return html(`
+          <article><div data-key-interaction="action_share" role="button" data-e2e="share-icon" aria-expanded="false" onclick="this.setAttribute('aria-expanded','true');menu.hidden=false">Share video</div></article>
+          <article style="position:absolute;top:200vh"><div data-key-interaction="action_share" role="button" data-e2e="share-icon" aria-expanded="false" onclick="fetch('/record?id=wrong')">Share video</div></article>
+          <div id="menu" role="dialog" hidden>
+          <button onclick="fetch('/record?id=wrong')">Share</button>
+          <div data-e2e="share-repost" onclick="fetch('/record?id=111');menu.hidden=true"><p>${writes.length ? "Repost" : "Remove repost"}</p></div>
+          </div>`);
         }
         return route.abort();
       });
@@ -279,7 +293,7 @@ test("Favoritos · Revisar colecciones es de solo lectura y distingue ambos cont
       <button aria-selected="true" onclick="fetch('/wrong')">Publicaciones 500</button>
       <button aria-selected="false" aria-controls="folders" onclick="this.previousElementSibling.setAttribute('aria-selected','false');this.setAttribute('aria-selected','true');folders.hidden=false">Colecciones <span>2</span></button>
       <a href="/@a/video/111">Test</a>
-      <div id="folders" hidden>
+      <div data-e2e="collection-item-list" id="folders" hidden>
       <a href="/@test/collection/musica-11">Música</a>
       <a href="/@test/collection/juegos-22">Juegos</a>
       <a href="/@another/collection/other-33">Otra cuenta</a>
@@ -310,4 +324,41 @@ test("Favoritos · Revisar colecciones es de solo lectura y distingue ambos cont
   assert.ok(await page.locator("#confirm").isHidden());
   assert.ok(await page.locator("#startAuto").isHidden());
   assert.deepEqual(seen, ["/@test"]);
+});
+test("Sin conexión a la lista, Manual lee únicamente los vídeos de la pestaña Me gusta", async (t) => {
+  const pattern = "https://www.tiktok.com/**";
+  const paths = [];
+  await context.route(pattern, (route) => {
+    const url = new URL(route.request().url());
+    paths.push(url.pathname);
+    if (url.pathname === "/api/favorite/item_list/")
+      return route.fulfill({ status: 503, body: "Unavailable" });
+    return route.fulfill({
+      contentType: "text/html; charset=utf-8",
+      body: `
+      <script>window.__$UNIVERSAL_DATA$__={__DEFAULT_SCOPE__:{"webapp.app-context":{user:{uniqueId:"test",secUid:"one"}}}}</script>
+      <p role="tab" data-e2e="liked-tab" aria-selected="false" onclick="this.setAttribute('aria-selected','true');liked.hidden=false">Liked</p>
+      <div data-e2e="user-post-item-list"><a href="/@a/video/444">Own</a></div>
+      <div data-e2e="user-liked-item-list" hidden id="liked"><a href="/@a/photo/555">Photo</a><a href="/@a/video/777">Video</a></div>
+    `,
+    });
+  });
+  t.after(() => context.unroute(pattern));
+  const original = await context.newPage();
+  await original.goto("https://www.tiktok.com/foryou");
+  await popup.bringToFront();
+  await popup.check("input[value=manual]");
+  const result = context.waitForEvent("page", {
+    predicate: (p) => p.url().startsWith(extension + "review"),
+  });
+  await popup.click("#review");
+  const page = await result;
+  await page.waitForSelector("#list a", { timeout: 20000 });
+  assert.deepEqual(
+    await page
+      .locator("#list a")
+      .evaluateAll((links) => links.map((a) => a.pathname)),
+    ["/@a/video/777"],
+  );
+  assert.deepEqual(paths, ["/foryou", "/api/favorite/item_list/", "/@test"]);
 });

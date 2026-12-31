@@ -127,7 +127,11 @@ export async function collect({
       matches.slice(offset),
     );
     if (!page.hasMore) return matches;
-    if (ids.size === previous) throw new Error("incomplete");
+    if (
+      ids.size === previous &&
+      !page.itemList.every((item) => item?.isPhoto === true)
+    )
+      throw new Error("incomplete");
     cursor = digits(page.cursor);
     await wait();
   }
@@ -227,5 +231,5 @@ export function pageItems(page) {
     throw new Error("invalidData");
   if (page.hasMore && (!page.itemList.length || digits(page.cursor) === "0"))
     throw new Error("incomplete");
-  return page.itemList.map(video);
+  return page.itemList.filter((item) => item?.isPhoto !== true).map(video);
 }

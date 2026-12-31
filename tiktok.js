@@ -75,6 +75,10 @@ export async function request({ secUid, cursor, identity }) {
     const itemList = Array.isArray(json.itemList)
       ? json.itemList.map((item) => ({
           id: item?.id,
+          isPhoto: Boolean(
+            item?.imagePost?.images?.length ||
+            item?.imagePostInfo?.images?.length,
+          ),
           desc: item?.desc,
           createTime: item?.createTime,
           author: { uniqueId: item?.author?.uniqueId },

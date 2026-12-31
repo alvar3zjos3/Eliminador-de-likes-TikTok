@@ -336,40 +336,58 @@ async function run({
       once: true,
     });
   });
+  let profileGrid = grid;
+  let receivedPage = false;
+  const options = {
+    kind,
+    scan,
+    api,
+    list: async (cursor) => {
+      await scan.ready();
+      return api.list(cursor);
+    },
+    terms,
+    accept: (item) => (!pending || pending.has(item.id)) && accept(item),
+    signal: scan.signal,
+    wait: () =>
+      delay(
+        Math.max(profileGrid ? 1200 : 0, config.pagePauseSeconds * 1000),
+        scan.signal,
+      ),
+    onPage: ({ pages, listed }, added) => {
+      receivedPage = true;
+      el("pages").textContent = pages;
+      el("total").textContent = listed;
+      for (const item of added) {
+        unseen.delete(item.id);
+        items.push(item);
+        if (selectNew) selected.add(item.id);
+      }
+      if (items.length) {
+        el("collection").hidden = false;
+        render();
+      }
+    },
+  };
+  async function readList() {
+    if (grid) return collectGrid(options);
+    try {
+      return await collect(options);
+    } catch (error) {
+      // Si falla la primera lectura sin filtros, usar solo la sección Me gusta del perfil.
+      if (
+        scan.signal.aborted ||
+        summary.length ||
+        receivedPage ||
+        !["network", "timeout"].includes(error.message)
+      )
+        throw error;
+      profileGrid = true;
+      return collectGrid(options);
+    }
+  }
   try {
-    await Promise.race([
-      interrupted,
-      (grid ? collectGrid : collect)({
-        kind,
-        scan,
-        api,
-        list: async (cursor) => {
-          await scan.ready();
-          return api.list(cursor);
-        },
-        terms,
-        accept: (item) => (!pending || pending.has(item.id)) && accept(item),
-        signal: scan.signal,
-        wait: () =>
-          delay(
-            Math.max(grid ? 1200 : 0, config.pagePauseSeconds * 1000),
-            scan.signal,
-          ),
-        onPage: ({ pages, listed }, added) => {
-          el("pages").textContent = pages;
-          el("total").textContent = listed;
-          for (const item of added) {
-            unseen.delete(item.id);
-            items.push(item);
-            if (selectNew) selected.add(item.id);
-          }
-          if (items.length) {
-            el("collection").hidden = false;
-            render();
-          }
-        },
-      }),
-    ]);
+    await Promise.race([interrupted, readList()]);
     await scan.ready();
   } catch (error) {
     if (!partial || error !== scan.signal.reason) throw error;
@@ -405,7 +423,7 @@ async function run({
         await api.fingerprint(),
         targets,
         resumeId,
-        partial || grid ? [...unseen] : [],
+        partial || profileGrid ? [...unseen] : [],
         kind,
       )
     : null;
@@ -444,7 +462,7 @@ async function run({
     },
     wait: () => delay(interval(config), signal),
   });
-  status(grid ? "gridFinished" : "finished", "reload");
+  status(profileGrid ? "gridFinished" : "finished", "reload");
 }
 
 async function start() {

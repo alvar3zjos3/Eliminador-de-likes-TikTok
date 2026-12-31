@@ -6,7 +6,7 @@ Gestiona **Me gusta, Compartidos y Favoritos** en la web de TikTok. Elige una ca
   <img src="docs/ventana.png" alt="Ventana de la extensión con el modo automático seleccionado" width="390">
 </p>
 
-## Versión 3.2.1
+## Versión 3.2.2
 
 1. Inicia sesión en [TikTok](https://www.tiktok.com/) y abre la extensión desde esa pestaña. Sirven el inicio, el perfil o un vídeo. Si hay varias pestañas de TikTok en la ventana, activa la que quieres usar. Guarda cualquier trabajo antes de empezar.
 2. Elige **Me gusta**, **Compartidos** (republicaciones propias) o **Favoritos** (vídeos guardados). Usa **Automático** para procesar la categoría tras una confirmación o **Manual** para elegir vídeos. Comprueba el usuario antes de confirmar.
@@ -15,9 +15,11 @@ Gestiona **Me gusta, Compartidos y Favoritos** en la web de TikTok. Elige una ca
 
 Para **Compartidos y Favoritos**, la extensión abre tu perfil, cambia a la sección elegida y desplaza la cuadrícula. TikTok puede ocultar vídeos o cargar solo una parte. El resultado se refiere a los vídeos detectados. Quedan fuera las fotos, los mensajes privados, los enlaces enviados a terceros y los controles exclusivos de la aplicación móvil.
 
-**Me gusta** corresponde a los corazones que tú diste en la sección **Perfil → Me gusta**. El contador al lado de tus seguidores indica los Me gusta recibidos y no cambia con esta acción. La extensión consulta tu lista por páginas. Solo esta categoría admite los filtros y excepciones.
+**Me gusta** corresponde a los corazones que tú diste en la sección **Perfil → Me gusta**. El contador al lado de tus seguidores indica los Me gusta recibidos y no cambia con esta acción. La extensión consulta tu lista por páginas. Si la primera consulta falla por conexión o tarda demasiado y no hay filtros, intenta leer la sección Me gusta del perfil. Solo esta categoría admite los filtros y excepciones.
 
 **Favoritos → Revisar colecciones** recorre la sección Colecciones en modo de solo lectura y muestra los nombres y enlaces que expone TikTok. Si hay un contador, puedes comparar el número detectado con el total anunciado. La acción **Quitar de Favoritos** recorre Publicaciones. Un vídeo que retires de Favoritos también puede desaparecer de las colecciones donde lo guardaste. La extensión no borra colecciones ni publicaciones originales.
+
+En **Compartidos**, el reproductor puede precargar el vídeo siguiente. La extensión abre el menú desplegable del vídeo visible y busca la opción explícita para deshacer la republicación. No elige destinatarios. Si la sección no aparece o TikTok pide una verificación, vuelve a comprobar el perfil antes de iniciar otro proceso.
 
 ## Instalación por navegador
 
@@ -42,7 +44,7 @@ Descarga el paquete de tu navegador desde la [última versión oficial](https://
 
 - **Escritorio**. Guarda el XPI sin descomprimirlo. En `about:addons`, abre el engranaje, elige **Instalar complemento desde archivo**, selecciona el XPI y comprueba el acceso a TikTok.
 - **Android**. En Firefox 142 o posterior, guarda el XPI. En **Ajustes → Acerca de Firefox** toca el logotipo cinco veces. Vuelve a Ajustes y elige **Instalar extensión desde archivo** si está disponible. Comprueba el resultado en el navegador.
-- **Prueba temporal de la 3.2.1 en escritorio**. En un perfil de prueba abre `about:debugging#/runtime/this-firefox`, pulsa **Cargar complemento temporal** y selecciona `tiktok-3.2.1-firefox.zip`. La carga temporal se pierde al reiniciar.
+- **Prueba temporal de la 3.2.2 en escritorio**. En un perfil de prueba abre `about:debugging#/runtime/this-firefox`, pulsa **Cargar complemento temporal** y selecciona `tiktok-3.2.2-firefox.zip`. La carga temporal se pierde al reiniciar.
 - **Actualizaciones**. La 3.0.0 necesita una primera actualización manual al nuevo XPI firmado. Desde la 3.2.0, Firefox podrá consultar [el catálogo de GitHub](firefox/updates.json) para las versiones firmadas posteriores. El ZIP de pruebas no sirve para una instalación permanente.
 
 Después de actualizar, recarga la pestaña de TikTok antes de empezar. En móviles, el sistema puede suspender pestañas en segundo plano y TikTok puede mostrar una versión distinta de la web. Las pruebas en ordenador no garantizan la ejecución en un teléfono.

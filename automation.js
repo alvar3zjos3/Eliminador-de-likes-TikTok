@@ -24,7 +24,7 @@ export function readGrid(kind, handle, identity, activate) {
     return { error: "sessionChanged" };
   if (
     document.querySelector(
-      '[id^="captcha-"],[data-e2e="captcha"],iframe[src*="captcha"]',
+      '[id^="captcha-"],[role="dialog"] img[alt="Captcha" i],[data-e2e="captcha"],iframe[src*="captcha"]',
     )
   )
     return { error: "verifyResult" };
@@ -35,12 +35,17 @@ export function readGrid(kind, handle, identity, activate) {
     ) &&
     getComputedStyle(el).visibility === "visible";
   const repost = kind === "reposts";
-  const names = repost
-    ? /^(compartidos|republicaciones|reposteos|reposts?|republicados|republications|republicações|erneut veröffentlicht|yeniden paylaşımlar|posting ulang|siaran semula)$/i
-    : /^(guardados|favoritos|favou?rites|favoris|favoriten|favoriler|favorit|kegemaran)$/i;
-  const marker = repost
-    ? /^user-tab-reposts?$/
-    : /^user-tab-(?:favorites?|saved)$/;
+  const liked = kind === "likes";
+  const names = liked
+    ? /^(me gusta|liked|likes|curtidos|gefällt mir|j’aime|beğenilenler|disukai)$/i
+    : repost
+      ? /^(compartidos|republicaciones|reposteos|reposts?|republicados|republications|republicações|erneut veröffentlicht|yeniden paylaşımlar|posting ulang|siaran semula)$/i
+      : /^(guardados|favoritos|favou?rites|favoris|favoriten|favoriler|favorit|kegemaran)$/i;
+  const marker = liked
+    ? /^(?:user-tab-liked|liked-tab)$/
+    : repost
+      ? /^(?:user-tab-reposts?|repost-tab)$/
+      : /^(?:user-tab-(?:favorites?|saved)|favorites-tab)$/;
   // TikTok a veces coloca el identificador dentro del elemento con rol de pestaña.
   const tabs = [
     ...new Set(
@@ -65,16 +70,29 @@ export function readGrid(kind, handle, identity, activate) {
   const siblings = tabs.filter(
     (el) => strip?.contains(el) && !el.closest("[role=tabpanel]"),
   );
-  const specific = repost ? "repost" : "favorite";
-  const panel = [
-    ...document.querySelectorAll(
-      '[data-e2e="user-' +
-        specific +
-        '-item-list"],[data-e2e="' +
-        specific +
-        '-list"]',
-    ),
+  const folders = kind === "collections";
+  const specific = liked ? "liked" : repost ? "repost" : "favorite";
+  const currentList = liked
+    ? "user-liked-item-list"
+    : repost
+      ? "user-repost-item-list"
+      : folders
+        ? "collection-item-list"
+        : "favorites-item-list";
+  const activeList = [
+    ...document.querySelectorAll('[data-e2e="' + currentList + '"]'),
   ].find(visible);
+  const panel =
+    activeList ||
+    [
+      ...document.querySelectorAll(
+        '[data-e2e="user-' +
+          specific +
+          '-item-list"],[data-e2e="' +
+          specific +
+          '-list"]',
+      ),
+    ].find(visible);
   const selected = (el) =>
     el.matches(
       "[aria-selected=true],[aria-current=true],[data-state=active],[data-active=true]",
@@ -84,25 +102,25 @@ export function readGrid(kind, handle, identity, activate) {
   const generic = [
     ...document.querySelectorAll('[data-e2e="user-post-item-list"]'),
   ].filter(visible);
-  const folders = kind === "collections";
   // Dentro de Favoritos se distinguen Publicaciones y Colecciones con sus contadores.
   // Solo se acciona el par de selectores exactos, nunca «Crear una nueva colección».
-  const sub = repost
-    ? []
-    : [
-        ...document.querySelectorAll(
-          'button,[role=tab],[role=button],[data-e2e^="user-tab-"],p,span,div',
-        ),
-      ].filter(
-        (node) =>
-          !node.closest("article,a[href],[data-e2e=user-post-item]") &&
-          node.childElementCount <= 3 &&
-          node.textContent.length < 65 &&
-          /^(?:publicaciones|posts|publications|beiträge|publicações|gönderiler|postingan|siaran|colecciones|collections|sammlungen|coleções|koleksiyonlar|koleksi)(?:\s*\(?[\d.,]+\)?)?$/i.test(
-            node.textContent.trim(),
-          ) &&
-          visible(node),
-      );
+  const sub =
+    liked || repost
+      ? []
+      : [
+          ...document.querySelectorAll(
+            'button,[role=tab],[role=button],[data-e2e^="user-tab-"],p,span,div',
+          ),
+        ].filter(
+          (node) =>
+            !node.closest("article,a[href],[data-e2e=user-post-item]") &&
+            node.childElementCount <= 3 &&
+            node.textContent.length < 65 &&
+            /^(?:publicaciones|posts|publications|beiträge|publicações|gönderiler|postingan|siaran|colecciones|collections|sammlungen|coleções|koleksiyonlar|koleksi)(?:\s*\(?[\d.,]+\)?)?$/i.test(
+              node.textContent.trim(),
+            ) &&
+            visible(node),
+        );
   const controls = [
     ...new Set(
       sub.map(
@@ -117,13 +135,27 @@ export function readGrid(kind, handle, identity, activate) {
     );
     return outer.length === 1 ? outer[0] : null;
   };
-  const collections = unique(
-    /^(?:colecciones|collections|sammlungen|coleções|koleksiyonlar|koleksi)/i,
-  );
-  const posts = unique(
-    /^(?:publicaciones|posts|publications|beiträge|publicações|gönderiler|postingan|siaran)/i,
-  );
+  const exactSub = (name) =>
+    [
+      ...document.querySelectorAll('button[data-e2e="sub-tab-' + name + '"]'),
+    ].filter(visible);
+  const foldersTab = exactSub("collections"),
+    postsTab = exactSub("posts");
+  const collections =
+    foldersTab.length === 1
+      ? foldersTab[0]
+      : unique(
+          /^(?:colecciones|collections|sammlungen|coleções|koleksiyonlar|koleksi)/i,
+        );
+  const posts =
+    postsTab.length === 1
+      ? postsTab[0]
+      : unique(
+          /^(?:publicaciones|posts|publications|beiträge|publicações|gönderiler|postingan|siaran)/i,
+        );
   const submenu =
+    !liked &&
+    !repost &&
     collections &&
     posts &&
     !collections.contains(posts) &&
@@ -166,11 +198,12 @@ export function readGrid(kind, handle, identity, activate) {
     )
   )
     return { waiting: true };
+  if (liked && !activeList) return { waiting: true };
   if (folders && !submenu) return { waiting: true };
   if (submenu) {
     const target = folders ? collections : posts;
     const prior = globalThis.__likesSubview;
-    if (!selected(target) && prior !== kind) {
+    if (!activeList && !selected(target) && prior !== kind) {
       if (
         target.matches("[disabled],[aria-disabled=true]") ||
         target.closest("a[href]")
@@ -214,7 +247,7 @@ export function readGrid(kind, handle, identity, activate) {
   if (folders) {
     const digits = collections.textContent.match(/[\d.,]+/);
     expected = digits && /^\d+$/.test(digits[0]) ? Number(digits[0]) : null;
-    const area = tab.closest("main") || document.body;
+    const area = activeList || tab.closest("main") || document.body;
     const cards = [
       ...area.querySelectorAll(
         'a[href*="/collection/"],[data-e2e="collection-item"],[data-e2e="user-collection-item"]',
@@ -247,12 +280,20 @@ export function readGrid(kind, handle, identity, activate) {
           url: link ? location.origin + link.pathname : "",
         });
     }
-    if (!entries.length && expected === null) return { waiting: true };
+    if (!entries.length && expected !== 0) return { waiting: true };
   } else if (!grid || !visible(grid)) return { waiting: true };
+  if (tab.matches("[aria-selected=false]")) return { waiting: true };
   const links = folders
     ? []
     : [...grid.querySelectorAll('a[href*="/video/"]')].filter(visible);
   const urls = links.map((el) => el.href);
+  if (
+    !folders &&
+    !links.length &&
+    !grid.querySelector('a[href*="/photo/"]') &&
+    tab.dataset.e2e?.endsWith("-tab")
+  )
+    return { waiting: true };
   let container = grid || document.scrollingElement;
   while (
     container &&
@@ -298,6 +339,8 @@ export async function collectGrid({ api, kind, scan, onPage, accept, wait }) {
     scan.signal.throwIfAborted();
     if (result?.error) throw new Error(result.error);
     if (result?.activated || result?.waiting) {
+      // La primera renderización del perfil puede restaurar la pestaña Vídeos.
+      if (!pages && waiting === 6 && result.waiting) activate = true;
       if (result.activated) activate = false;
       if (pages || ++waiting > 24) throw new Error("sectionMissing");
       await delay(500, scan.signal);
@@ -339,7 +382,13 @@ export async function collectGrid({ api, kind, scan, onPage, accept, wait }) {
       { pages: ++pages, listed: seen.size, expected: result.expected },
       added,
     );
-    if (result.bottom && !result.loading && idle >= 3) return;
+    if (result.bottom && !result.loading && idle >= 3) {
+      if (kind === "collections" && result.expected > seen.size && idle < 7) {
+        await wait();
+        continue;
+      }
+      return;
+    }
     if (idle >= 10 || pages >= 10000) throw new Error("incomplete");
     await wait();
   }
