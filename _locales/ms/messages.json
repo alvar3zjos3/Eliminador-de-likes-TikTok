@@ -333,7 +333,7 @@
     "message": "Semak tab"
   },
   "openHelp": {
-    "message": "Buka setiap video dalam tab tetingkap ini. Hanya tindakan yang kelihatan tersedia. Video, mesej dan koleksi penuh tidak dipadam."
+    "message": "Buka siaran semula, kegemaran atau koleksi dalam profil TikTok anda. Tatal, pilih bahagian yang sama dan semak tab."
   },
   "noControls": {
     "message": "Tiada kawalan serasi. Buka menu video atau gunakan aplikasi TikTok."
@@ -346,5 +346,29 @@
   },
   "visibleChange": {
     "message": "Perubahan kelihatan"
+  },
+  "partialQuestion": {
+    "message": "Alih keluar tanda suka yang dipilih setakat ini sahaja?"
+  },
+  "partial": {
+    "message": "Semakan dihentikan"
+  },
+  "scanHint": {
+    "message": "Berhenti untuk menyemak dan mengesahkan pilihan semasa sahaja."
+  },
+  "noChanges": {
+    "message": "Tiada perubahan."
+  },
+  "shared": {
+    "message": "Siaran semula"
+  },
+  "reviewLinks": {
+    "message": "Video untuk disemak"
+  },
+  "unverified": {
+    "message": "Belum disahkan"
+  },
+  "linkHelp": {
+    "message": "Buka video dan semak tab semula. Pilihan hanya tersedia jika tindakan yang tepat kelihatan. Semak pautan."
   }
 }

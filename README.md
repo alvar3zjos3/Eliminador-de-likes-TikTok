@@ -6,14 +6,19 @@ Extensión para navegadores de escritorio que permite **quitar automáticamente 
   <img src="docs/ventana.png" alt="Ventana de la extensión con el modo automático seleccionado" width="390">
 </p>
 
-## Guardados, republicaciones y colecciones
+## Novedades de la versión 3.1.0
 
-En **Más acciones** puedes revisar varios vídeos abiertos en la misma ventana. Es una función experimental que depende de los controles visibles en la web de TikTok. La validación en una cuenta real está pendiente.
+- **Detener durante la lectura** permite confirmar solo los Me gusta ya seleccionados, tanto en Manual como en Automático.
+- **Más acciones → Compartidos** identifica las republicaciones de la pestaña con dos flechas del perfil.
+- El XPI firmado 3.0.0 mantiene las funciones anteriores. Para probar estos cambios usa los paquetes de la compilación 3.1.0.
 
-1. Abre en pestañas independientes los vídeos que quieres revisar. Deben tener una dirección de vídeo individual. Si la acción está en un menú, ábrelo.
-2. En la extensión elige **Más acciones** y, después, **Quitar de Favoritos**, **Deshacer republicación** o **Quitar de la colección**.
-3. Pulsa **Revisar pestañas**. Marca solo los vídeos deseados. Comprueba los identificadores y la cuenta antes de confirmar. La extensión procesa la selección en orden y se detiene si no puede comprobar el cambio de control. Una revisión caduca a los cinco minutos. El gestor exige que el control inverso permanezca visible al menos seis segundos. «Cambio visible» describe lo observado en pantalla. Comprueba en el perfil que TikTok haya conservado la acción.
-4. Si TikTok pide otra confirmación, comprueba el estado en la pestaña correspondiente. Recarga el vídeo para comprobar que se guardó el cambio. Si la opción no aparece en la web, gestiona esa acción en la aplicación de TikTok.
+## Compartidos, Favoritos y colecciones
+
+1. Abre tu perfil en la **web de TikTok**. Entra en Compartidos (dos flechas), Favoritos o una colección. Desplázate para cargar los vídeos que quieres revisar y deja la pestaña abierta.
+2. En la misma ventana, abre **Más acciones**, elige la sección correspondiente y pulsa **Revisar pestañas**. Los vídeos que TikTok todavía no ha cargado o que solo aparecen en la aplicación móvil pueden faltar.
+3. En **Vídeos para revisar**, abre el enlace de cada vídeo que te interese. «Sin verificar» indica que no se pudo identificar la sección o la acción. Comprueba el vídeo, abre su menú si hace falta y vuelve a pulsar **Revisar pestañas**. Cada revisión borra la selección anterior.
+4. Solo aparecen casillas para vídeos individuales con un control de retirada explícito, visible y sin ambigüedad. En **Compartidos**, la operación es **Deshacer republicación**. Nunca se pulsa el botón genérico de compartir. Comprueba la cuenta y los identificadores antes de confirmar.
+5. La revisión caduca a los cinco minutos. Tras cada acción, el gestor comprueba que el control inverso permanezca visible seis segundos. Si no puede comprobarlo, detiene la cola. Recarga el perfil para verificar el resultado antes de repetir. La compatibilidad con el sitio real depende de la interfaz de TikTok.
 
 | Acción          | Alcance                                                                                                                     |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------- |
@@ -22,16 +27,16 @@ En **Más acciones** puedes revisar varios vídeos abiertos en la misma ventana.
 | Republicaciones | Deshacer una republicación propia. No se retiran mensajes, enlaces compartidos fuera de TikTok ni publicaciones originales. |
 | Colecciones     | Quitar vídeos de una colección si aparece esa acción concreta. No se borran colecciones completas.                          |
 
-Los filtros y el historial de Me gusta no se aplican a **Más acciones**. Este panel solo revisa los vídeos abiertos, sin importar listas privadas completas.
+Los filtros y el historial de Me gusta no se aplican a **Más acciones**. El gestor lee enlaces de la cuadrícula cargada y controles en vídeos abiertos. No consulta conversaciones.
 
 ## Instalación por navegador
 
-Descarga el ZIP de tu navegador desde la [última versión oficial](https://github.com/alvar3zjos3/Eliminador-de-likes-TikTok/releases/latest). Compara su SHA-256 con `SHA256SUMS.txt`. Los archivos «Source code» son copias del repositorio.
+Descarga el ZIP de tu navegador desde la [última versión oficial](https://github.com/alvar3zjos3/Eliminador-de-likes-TikTok/releases/latest). Compara el SHA-256 del ZIP con `SHA256SUMS.txt`. Los archivos «Source code» son copias del repositorio.
 
 | Navegador                                                                 | Paquete y compatibilidad                                                                                                      |
 | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | Chrome, Edge, Brave, Opera y Vivaldi de escritorio                        | `chromium.zip`. Requiere Chromium 106 o posterior y compatibilidad con Manifest V3. Pruebas automatizadas en Chromium.        |
-| Firefox de escritorio                                                     | `firefox.zip`. Firefox 140 o posterior. Instalación temporal para pruebas.                                                    |
+| Firefox de escritorio                                                     | `firefox.zip`. Firefox 140 o posterior. ZIP temporal o XPI firmado para instalación permanente.                               |
 | Firefox para Android                                                      | Manifiesto preparado desde Firefox 142. La distribución normal requiere un complemento firmado y compatible con Android.      |
 | Safari en Mac, iPhone y iPad                                              | `Safari-Xcode`. Proyecto para compilar y firmar en un Mac con Xcode. Se recomienda Safari 18.4 o posterior.                   |
 | Chrome para Android y navegadores móviles sin extensiones web compatibles | No se puede cargar el ZIP en estas aplicaciones. La extensión actúa sobre la web de TikTok y no controla su aplicación móvil. |
@@ -44,9 +49,12 @@ Descarga el ZIP de tu navegador desde la [última versión oficial](https://gith
 
 ### Firefox
 
-1. Abre `about:debugging#/runtime/this-firefox` y pulsa **Cargar complemento temporal**.
-2. Elige el ZIP de Firefox o su `manifest.json` descomprimido. Comprueba los permisos del sitio en `about:addons`.
-3. El complemento temporal se retira al reiniciar Firefox. La instalación permanente en Firefox estándar requiere la firma de Mozilla.
+**Versión firmada** · [Descargar Firefox 3.0.0](firefox/tiktok-3.0.0-firefox.xpi?raw=true) · [SHA-256 del XPI](firefox/SHA256SUMS.txt)
+
+- **Escritorio**. Guarda el XPI sin descomprimirlo. En `about:addons`, abre el engranaje, elige **Instalar complemento desde archivo**, selecciona el XPI y comprueba el acceso a TikTok.
+- **Android**. En Firefox 142 o posterior, guarda el XPI. En **Ajustes → Acerca de Firefox** toca el logotipo cinco veces. Vuelve a Ajustes y elige **Instalar extensión desde archivo** si está disponible. Comprueba el resultado en el navegador.
+- **Prueba temporal de la 3.1.0 en escritorio**. En un perfil de prueba abre `about:debugging#/runtime/this-firefox`, pulsa **Cargar complemento temporal** y selecciona `tiktok-3.1.0-firefox.zip`. La carga temporal se pierde al reiniciar.
+- **Actualizaciones**. La 3.0.0 necesita una primera actualización manual al nuevo XPI firmado. Desde la 3.1.0, Firefox podrá consultar [el catálogo de GitHub](firefox/updates.json) para las versiones firmadas posteriores. El ZIP de pruebas no sirve para una instalación permanente.
 
 ### Safari
 
@@ -76,7 +84,13 @@ Filtra por fecha de **publicación del vídeo** (ambos días incluidos, UTC), cr
 
 ### Pausa, detención y resultados
 
-**Pausar** espera antes de la siguiente operación. **Detener** cancela las siguientes y conserva el informe parcial. Una solicitud que TikTok ya haya recibido puede completarse. Si cierras o recargas el panel se pierde el informe y la extensión no reanuda el trabajo por sí sola.
+**Pausar** espera antes de la siguiente operación.
+
+**Detener durante la lectura** congela las páginas ya recibidas. Se excluyen duplicados, vídeos protegidos, elementos que no pasan los filtros y respuestas tardías. En Manual puedes desmarcar vídeos mientras se cargan. Si desactivas Seleccionar todo, los siguientes también llegarán desmarcados. En Automático las coincidencias se marcan solas.
+
+- Comprueba la cuenta y la cantidad en el diálogo. **Quitar Me gusta** procesa únicamente esa selección. **Volver a la lista** permite corregirla y **Cancelar** termina sin cambios. Si la selección está vacía, el proceso termina directamente.
+- Si no detienes el modo Automático, sigue vigente la confirmación inicial y los Me gusta se quitan al terminar la lectura completa.
+- **Detener durante la retirada** cancela las operaciones siguientes y conserva el informe parcial. Una solicitud que TikTok ya haya recibido puede completarse. Si cierras o recargas el panel se pierde el informe y la extensión no reanuda el trabajo por sí sola.
 
 **Descargar informe** aparece al procesar el primer vídeo. El JSON contiene `removed` y `failed`. El CSV incluye `id`, `authorName`, `desc`, `url` y `status`. El estado `failed` indica que la operación quedó sin confirmar. Comprueba ese vídeo en TikTok antes de repetir. Para conservar los identificadores largos en una hoja de cálculo importa la columna `id` como texto.
 
@@ -133,8 +147,8 @@ La integración continua no inicia sesión ni realiza retiradas. Antes de public
 
 ## Tiendas de extensiones
 
-[Paquetes y fichas de revisión para Chrome, Firefox y Edge](docs/tiendas.md). La distribución disponible se encuentra en GitHub Releases. Las tiendas requieren revisión independiente.
+[Paquetes y fichas de revisión para Chrome, Firefox y Edge](docs/tiendas.md). Se distribuye desde GitHub. El ZIP de Firefox se envía para firma de distribución propia, sin publicar en la tienda. Conserva el ID y la dirección de actualización. Una vez firmado, añade el XPI intacto a `firefox/`, calcula su SHA-256 y actualiza `firefox/SHA256SUMS.txt` y `firefox/updates.json` con su versión y enlace HTTPS. Comprueba el XPI antes de anunciarlo.
 
 ## Licencia
 
-[Licencia de uso](LICENSE) de Jose Alvarez para las aportaciones nuevas desde la v2.1.1. Puedes instalar y usar los ZIP oficiales. El código publicado previamente bajo [MIT](LICENSE-MIT) mantiene sus permisos.
+[Licencia de uso](LICENSE) de Jose Alvarez para las aportaciones nuevas desde la v2.1.1. Consulta los permisos de uso de los paquetes oficiales en la licencia. El código publicado previamente bajo [MIT](LICENSE-MIT) mantiene sus permisos.

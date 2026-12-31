@@ -1,0 +1,14 @@
+{
+  "addons": {
+    "likes-tiktok@alvarezjose.me": {
+      "updates": [
+        {
+          "version": "3.0.0",
+          "update_link": "https://raw.githubusercontent.com/alvar3zjos3/Eliminador-de-likes-TikTok/main/firefox/tiktok-3.0.0-firefox.xpi",
+          "update_hash": "sha256:eb739cc1983a6bb478f185d77afb972eabe6c6bff79274652b355ebaeaeccf80",
+          "applications": { "gecko": { "strict_min_version": "140.0" } }
+        }
+      ]
+    }
+  }
+}

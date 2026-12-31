@@ -40,6 +40,10 @@ test(
       await readFile("dist/firefox/manifest.json", "utf8"),
     );
     const id = manifest.browser_specific_settings.gecko.id;
+    assert.equal(
+      manifest.browser_specific_settings.gecko.update_url,
+      "https://raw.githubusercontent.com/alvar3zjos3/Eliminador-de-likes-TikTok/main/firefox/updates.json",
+    );
 
     const uuid = crypto.randomUUID();
     const { sessionId } = await send("/session", {
@@ -72,6 +76,12 @@ test(
       );
     }
     try {
+      const signed = resolve("firefox/tiktok-3.0.0-firefox.xpi");
+      assert.equal(
+        await session("/moz/addon/install", { path: signed, temporary: false }),
+        id,
+      );
+      await session("/moz/addon/uninstall", { id });
       const path = resolve("dist/tiktok-" + manifest.version + "-firefox.zip");
       assert.equal(
         await session("/moz/addon/install", { path, temporary: true }),

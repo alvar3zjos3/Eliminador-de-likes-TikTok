@@ -333,7 +333,7 @@
     "message": "Sekmeleri incele"
   },
   "openHelp": {
-    "message": "Videoları bu pencerede ayrı sekmelerde aç. Yalnızca görünür işlemler sunulur. Video, mesaj ve koleksiyonlar silinmez."
+    "message": "TikTok profilinizde yeniden paylaşımları, favorileri veya bir koleksiyonu açın. Kaydırın, aynı bölümü seçin ve sekmeleri tarayın."
   },
   "noControls": {
     "message": "Uygun işlem yok. Video menüsünü aç veya TikTok uygulamasını kullan."
@@ -346,5 +346,29 @@
   },
   "visibleChange": {
     "message": "Değişiklik görünüyor"
+  },
+  "partialQuestion": {
+    "message": "Yalnızca şu ana kadar seçilen beğeniler kaldırılsın mı?"
+  },
+  "partial": {
+    "message": "Tarama durduruldu"
+  },
+  "scanHint": {
+    "message": "Mevcut seçimi incelemek ve onaylamak için durdurun."
+  },
+  "noChanges": {
+    "message": "Değişiklik yapılmadı."
+  },
+  "shared": {
+    "message": "Yeniden paylaşımlar"
+  },
+  "reviewLinks": {
+    "message": "İncelenecek videolar"
+  },
+  "unverified": {
+    "message": "Doğrulanmadı"
+  },
+  "linkHelp": {
+    "message": "Videoyu açıp sekmeleri tekrar tarayın. Yalnızca ilgili işlem görünürse seçim yapılabilir. Bağlantıları kontrol edin."
   }
 }

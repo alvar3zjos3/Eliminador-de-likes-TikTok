@@ -333,7 +333,7 @@
     "message": "Vérifier les onglets"
   },
   "openHelp": {
-    "message": "Ouvrez chaque vidéo dans un onglet de cette fenêtre. Seules les actions visibles sont proposées. Les vidéos, messages et collections entières sont conservés."
+    "message": "Ouvrez les republications, les favoris ou une collection sur votre profil TikTok. Faites défiler, choisissez la même rubrique et analysez les onglets."
   },
   "noControls": {
     "message": "Aucune commande compatible. Ouvrez la vidéo et son menu ou utilisez l’application TikTok."
@@ -346,5 +346,29 @@
   },
   "visibleChange": {
     "message": "Changement visible"
+  },
+  "partialQuestion": {
+    "message": "Retirer uniquement les mentions J’aime déjà sélectionnées ?"
+  },
+  "partial": {
+    "message": "Analyse arrêtée"
+  },
+  "scanHint": {
+    "message": "Arrêtez pour vérifier et confirmer la sélection actuelle."
+  },
+  "noChanges": {
+    "message": "Aucune modification."
+  },
+  "shared": {
+    "message": "Republications"
+  },
+  "reviewLinks": {
+    "message": "Vidéos à vérifier"
+  },
+  "unverified": {
+    "message": "Non vérifié"
+  },
+  "linkHelp": {
+    "message": "Ouvrez la vidéo et relancez l’analyse des onglets. Seule une action explicite permet la sélection. Vérifiez les liens."
   }
 }

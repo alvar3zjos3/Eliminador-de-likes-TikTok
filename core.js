@@ -112,6 +112,7 @@ export async function collect({
     const page = await list(cursor);
     signal.throwIfAborted();
     const previous = ids.size;
+    const offset = matches.length;
     for (const item of pageItems(page)) {
       if (ids.has(item.id)) continue;
       ids.add(item.id);
@@ -121,7 +122,10 @@ export async function collect({
       )
         if (accept(item)) matches.push(item);
     }
-    onPage({ pages: cursors.size, listed: ids.size, matches: matches.length });
+    onPage(
+      { pages: cursors.size, listed: ids.size, matches: matches.length },
+      matches.slice(offset),
+    );
     if (!page.hasMore) return matches;
     if (ids.size === previous) throw new Error("incomplete");
     cursor = digits(page.cursor);

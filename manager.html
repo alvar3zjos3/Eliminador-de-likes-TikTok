@@ -30,11 +30,32 @@
         <section>
           <div class="modes" id="modes">
             <button data-i18n="bookmarks" aria-pressed="true"></button>
-            <button data-i18n="reposts" aria-pressed="false"></button>
+            <button aria-pressed="false" data-kind="reposts">
+              <svg
+                aria-hidden="true"
+                width="21"
+                height="21"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M2 8l4-5 4 5M6 3v12a4 4 0 0 0 4 4h2M22 16l-4 5-4-5M18 21V9a4 4 0 0 0-4-4h-2"
+                /></svg
+              ><span data-i18n="shared"></span>
+            </button>
             <button data-i18n="collections" aria-pressed="false"></button>
           </div>
           <p role="status" id="feedback"></p>
           <ol id="videos"></ol>
+          <section id="links" hidden>
+            <h2 data-i18n="reviewLinks"></h2>
+            <p data-i18n="linkHelp"></p>
+            <ol id="candidates"></ol>
+          </section>
         </section>
         <aside>
           <span class="caption" data-i18n="selected"></span

@@ -333,7 +333,7 @@
     "message": "Tabs prüfen"
   },
   "openHelp": {
-    "message": "Öffne jedes Video in einem eigenen Tab dieses Fensters. Nur sichtbare Aktionen sind möglich. Keine Videos, Nachrichten oder ganzen Sammlungen werden gelöscht."
+    "message": "Öffne Reposts, Favoriten oder eine Sammlung im TikTok-Profil. Scrolle, wähle hier denselben Bereich und prüfe die Tabs."
   },
   "noControls": {
     "message": "Keine passenden Steuerelemente. Video und Menü öffnen oder die TikTok-App nutzen."
@@ -346,5 +346,29 @@
   },
   "visibleChange": {
     "message": "Änderung sichtbar"
+  },
+  "partialQuestion": {
+    "message": "Nur bisher ausgewählte Likes entfernen?"
+  },
+  "partial": {
+    "message": "Suche angehalten"
+  },
+  "scanHint": {
+    "message": "Zum Prüfen und Bestätigen der bisherigen Auswahl auf Stopp klicken."
+  },
+  "noChanges": {
+    "message": "Keine Änderungen."
+  },
+  "shared": {
+    "message": "Reposts"
+  },
+  "reviewLinks": {
+    "message": "Videos prüfen"
+  },
+  "unverified": {
+    "message": "Ungeprüft"
+  },
+  "linkHelp": {
+    "message": "Video öffnen und Tabs erneut prüfen. Nur bei eindeutiger Aktion ist die Auswahl möglich. Links prüfen."
   }
 }

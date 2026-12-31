@@ -310,3 +310,37 @@ test("Un contador de Favoritos nunca convierte el botón de guardar en una retir
     }
   }
 });
+
+import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
+test("Firefox solo anuncia XPI firmados con versión, ID y huella coincidentes", async () => {
+  const id = "likes-tiktok@alvarezjose.me";
+  const { addons } = await readJSON("firefox/updates.json");
+  for (const update of addons[id].updates) {
+    assert.match(update.version, /^\d+\.\d+\.\d+$/);
+    const name = "tiktok-" + update.version + "-firefox.xpi";
+    const path = "firefox/" + name;
+    assert.equal(
+      update.update_link,
+      "https://raw.githubusercontent.com/alvar3zjos3/Eliminador-de-likes-TikTok/main/" +
+        path,
+    );
+    const hash = createHash("sha256")
+      .update(await readFile(path))
+      .digest("hex");
+    assert.equal(update.update_hash, "sha256:" + hash);
+    assert.ok(
+      (await readFile("firefox/SHA256SUMS.txt", "utf8"))
+        .split("\n")
+        .includes(hash + "  " + name),
+    );
+    const manifest = JSON.parse(
+      execFileSync("unzip", ["-p", path, "manifest.json"]),
+    );
+    assert.equal(manifest.version, update.version);
+    assert.equal(manifest.browser_specific_settings.gecko.id, id);
+    assert.ok(
+      execFileSync("unzip", ["-p", path, "META-INF/mozilla.rsa"]).length > 0,
+    );
+  }
+});

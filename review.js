@@ -22,6 +22,7 @@ const pageSize = 10;
 let page = 0;
 let items = [];
 let editable = false;
+let selectNew = true;
 const outcomes = new Map();
 
 function status(key, hint = "") {
@@ -92,7 +93,8 @@ function render() {
 
 el("toggle").onchange = () => {
   selected.clear();
-  if (el("toggle").checked) for (const item of items) selected.add(item.id);
+  selectNew = el("toggle").checked;
+  if (selectNew) for (const item of items) selected.add(item.id);
   render();
 };
 el("prev").onclick = () => {
@@ -104,11 +106,12 @@ el("next").onclick = () => {
   render();
 };
 
-function confirmSelection(handle) {
+function confirmSelection(handle, partial) {
   editable = true;
   el("confirm").hidden = false;
   el("collection").hidden = false;
   el("stop").textContent = t("cancel");
+  el("question").textContent = t(partial ? "partialQuestion" : "question");
   el("quantity").textContent = "";
   el("confirm").onclick = () => {
     if (!selected.size || !editable) return;
@@ -123,7 +126,12 @@ function confirmSelection(handle) {
       reject(signal.reason);
     }
     signal.addEventListener("abort", cancelled, { once: true });
+    if (partial && selected.size) el("confirm").click();
     el("dialog").onclose = () => {
+      if (el("dialog").returnValue === "discard") {
+        queue.stop();
+        return;
+      }
       if (el("dialog").returnValue !== "remove" || !editable || !selected.size)
         return;
       signal.removeEventListener("abort", cancelled);
@@ -180,12 +188,13 @@ function download(format) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1500);
 }
 
-el("stop").onclick = () => {
+function stop() {
   el("stop").disabled = true;
   el("pause").disabled = true;
   status("stopping", "pending");
   queue.stop();
-};
+}
+el("stop").onclick = stop;
 window.addEventListener("pagehide", () => queue.stop(), { once: true });
 
 async function run({ config, mode, words, strategy, resumeId, advanced = {} }) {
@@ -224,46 +233,82 @@ async function run({ config, mode, words, strategy, resumeId, advanced = {} }) {
     el("scope").textContent = t("recover");
   }
   if (automatic) await confirmAutomatic(summary);
-  function allowPause(phase, detail) {
+  function allowPause(phase, detail, task = queue) {
     el("pause").hidden = false;
+    el("pause").textContent = t("pause");
     el("pause").onclick = () => {
-      if (queue.paused) queue.resume();
-      else queue.pause();
-      status(
-        queue.paused ? "paused" : phase,
-        queue.paused ? "pending" : detail,
-      );
-      el("pause").textContent = t(queue.paused ? "resume" : "pause");
+      if (task.paused) task.resume();
+      else task.pause();
+      status(task.paused ? "paused" : phase, task.paused ? "pending" : detail);
+      el("pause").textContent = t(task.paused ? "resume" : "pause");
     };
   }
-  const hint = automatic ? "keep" : "safe";
-  status("listing", hint);
-  allowPause("listing", hint);
-  items = await collect({
-    list: async (cursor) => {
-      await queue.ready();
-      return api.list(cursor);
-    },
-    terms,
-    accept,
-    signal,
-    wait: () => delay(config.pagePauseSeconds * 1000, signal),
-    onPage: ({ pages, listed, matches }) => {
-      el("pages").textContent = pages;
-      el("total").textContent = listed;
-      el("count").textContent = matches;
-    },
+  // Terminar la lectura no autoriza escrituras. La cola de retirada tiene
+  // su propia señal y solo se usa tras confirmar el alcance parcial.
+  const scan = new Queue();
+  const cancelScan = () => scan.stop();
+  signal.throwIfAborted();
+  signal.addEventListener("abort", cancelScan, { once: true });
+  const unseen = new Set(pending);
+  let partial = false;
+  editable = !automatic;
+  status("listing", "scanHint");
+  allowPause("listing", "scanHint", scan);
+  el("stop").onclick = () => {
+    partial = true;
+    scan.stop();
+  };
+  const interrupted = new Promise((_, reject) => {
+    scan.signal.addEventListener("abort", () => reject(scan.signal.reason), {
+      once: true,
+    });
   });
-  await queue.ready();
-  el("pause").hidden = true;
-  if (pending) items = items.filter((v) => pending.has(v.id));
-  if (!items.length) return status("none", "safe");
-  for (const item of items) selected.add(item.id);
-  let targets = items;
-  if (!automatic) {
-    status("selection", "selectHint");
-    targets = await confirmSelection(api.handle);
+  try {
+    await Promise.race([
+      interrupted,
+      collect({
+        list: async (cursor) => {
+          await scan.ready();
+          return api.list(cursor);
+        },
+        terms,
+        accept: (item) => (!pending || pending.has(item.id)) && accept(item),
+        signal: scan.signal,
+        wait: () => delay(config.pagePauseSeconds * 1000, scan.signal),
+        onPage: ({ pages, listed }, added) => {
+          el("pages").textContent = pages;
+          el("total").textContent = listed;
+          for (const item of added) {
+            unseen.delete(item.id);
+            items.push(item);
+            if (selectNew) selected.add(item.id);
+          }
+          if (items.length) {
+            el("collection").hidden = false;
+            render();
+          }
+        },
+      }),
+    ]);
+    await scan.ready();
+  } catch (error) {
+    if (!partial || error !== scan.signal.reason) throw error;
+  } finally {
+    signal.removeEventListener("abort", cancelScan);
+    el("stop").onclick = stop;
+    el("pause").hidden = true;
   }
+  signal.throwIfAborted();
+  if (!items.length || (partial && !selected.size)) {
+    return status(partial ? "stopped" : "none", "noChanges");
+  }
+  let targets = items;
+  if (!automatic || partial) {
+    if (automatic) el("keepManual").checked = el("keepAuto").checked;
+    status(partial ? "partial" : "selection", "selectHint");
+    targets = await confirmSelection(api.handle, partial);
+  }
+  signal.throwIfAborted();
   el("collection").hidden = false;
   el("choose").hidden = true;
   el("processing").hidden = false;
@@ -272,9 +317,16 @@ async function run({ config, mode, words, strategy, resumeId, advanced = {} }) {
   el("progress").hidden = false;
   el("progress").max = targets.length;
   el("stop").textContent = t("stop");
-  const remember = el(automatic ? "keepAuto" : "keepManual").checked;
+  const remember = el(
+    automatic && !partial ? "keepAuto" : "keepManual",
+  ).checked;
   const journal = remember
-    ? await begin(await api.fingerprint(), targets, resumeId)
+    ? await begin(
+        await api.fingerprint(),
+        targets,
+        resumeId,
+        partial ? [...unseen] : [],
+      )
     : null;
   const times =
     config.requestIntervalMode === "range"

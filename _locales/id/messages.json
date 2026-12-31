@@ -333,7 +333,7 @@
     "message": "Periksa tab"
   },
   "openHelp": {
-    "message": "Buka tiap video di tab tersendiri pada jendela ini. Hanya tindakan yang terlihat tersedia. Video, pesan dan koleksi utuh tidak dihapus."
+    "message": "Buka posting ulang, favorit, atau koleksi di profil TikTok Anda. Gulir, pilih bagian yang sama lalu periksa tab."
   },
   "noControls": {
     "message": "Tidak ada kontrol cocok. Buka menu video atau gunakan aplikasi TikTok."
@@ -346,5 +346,29 @@
   },
   "visibleChange": {
     "message": "Perubahan terlihat"
+  },
+  "partialQuestion": {
+    "message": "Hapus hanya suka yang sudah dipilih?"
+  },
+  "partial": {
+    "message": "Peninjauan dihentikan"
+  },
+  "scanHint": {
+    "message": "Berhenti untuk meninjau dan mengonfirmasi pilihan saat ini."
+  },
+  "noChanges": {
+    "message": "Tidak ada perubahan."
+  },
+  "shared": {
+    "message": "Posting ulang"
+  },
+  "reviewLinks": {
+    "message": "Video untuk ditinjau"
+  },
+  "unverified": {
+    "message": "Belum diverifikasi"
+  },
+  "linkHelp": {
+    "message": "Buka video dan periksa lagi tab. Pilihan hanya tersedia jika tindakan yang tepat terlihat. Periksa tautan."
   }
 }
