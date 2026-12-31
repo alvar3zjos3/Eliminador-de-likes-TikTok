@@ -39,7 +39,7 @@ async function setup(t, strategy, options = {}) {
   await page.addInitScript(
     ({ key, messages, job, options }) => {
       const session = { [key]: { ...job, created: Date.now() } };
-      const saved = (window.saved = {});
+      const saved = (window.saved = options.saved || {});
       window.writes = [];
       window.reads = [];
       window.browser = {
@@ -97,6 +97,7 @@ async function setup(t, strategy, options = {}) {
       messages,
       job: {
         strategy,
+        resumeId: options.saved?.batch.id,
         mode: "all",
         words: "",
         advanced: { exclude: "33" },
@@ -286,4 +287,58 @@ test("Compartidos muestra enlaces por revisar y separa los controles comprobados
       new RegExp(label).test("quitar republicación"),
     ),
   );
+});
+
+test("Bloque manual pendiente, protege la parte sin leer al retomar", async (t) => {
+  const account = Buffer.from(
+    await crypto.subtle.digest("SHA-256", new TextEncoder().encode("one")),
+  ).toString("hex");
+  let page = await setup(t, "manual", {
+    saved: {
+      batch: { id: "example", account, next: 1 },
+      ids: ["11", "22", "44"],
+    },
+  });
+  await page.waitForSelector("#list input");
+  await page.click("#stop");
+  await page.waitForSelector("dialog[open]");
+  assert.equal(await page.textContent("#quantity"), "@test · 1 Me gusta");
+  await page.click('[value="remove"]');
+  await status(page, "finished");
+  assert.deepEqual(
+    await page.evaluate(() => [writes, saved.ids.slice(saved.batch.next)]),
+    [["22"], ["44"]],
+  );
+});
+test("Deseleccionar todos se respeta en las siguientes páginas", async (t) => {
+  let page = await setup(t, "manual", { slow: true });
+  await page.waitForFunction(() => window.releasePage);
+  await page.uncheck("#toggle");
+  await page.locator("#list input").last().check();
+  await page.evaluate(() => releasePage());
+  await status(page, "selection");
+  assert.equal(await page.textContent("#count"), "1");
+  assert.equal(await page.locator("#list input").count(), 3);
+  assert.ok(!(await page.locator("#list input").last().isChecked()));
+  await page.click("#confirm");
+  await page.click('[value="discard"]');
+  await status(page, "stopped");
+  assert.deepEqual(await page.evaluate(() => writes), []);
+});
+test("Revisión a 320, 375 y 430 px", async (t) => {
+  let page = await setup(t, "manual");
+  await page.waitForSelector("#list input");
+  await page.click("#stop");
+  await page.waitForSelector("#dialog[open]");
+  for (let width of [320, 375, 430]) {
+    await page.setViewportSize({ width, height: 720 });
+    assert.ok(
+      await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth <= innerWidth &&
+          document.querySelector("dialog").scrollWidth <=
+            document.querySelector("dialog").clientWidth,
+      ),
+    );
+  }
 });

@@ -7,101 +7,114 @@ import { readFile } from "node:fs/promises";
 import { setTimeout as wait } from "node:timers/promises";
 import { firefox } from "playwright";
 
-test(
-  "Firefox instala la extensión y valida los controles locales",
-  { timeout: 60000 },
-  async (t) => {
-    const driver = spawn("geckodriver", [
-      "--allow-system-access",
-      "--port",
-      "0",
-      "--host",
-      "127.0.0.1",
-    ]);
-    t.after(() => {
-      driver.kill();
-    });
-    const [line] = await once(driver.stdout, "data");
-    const endpoint = line.toString().match(/127\.0\.0\.1:\d+/)[0];
-    driver.stdout.resume();
-    driver.stderr.resume();
-    async function send(path, body, method = body ? "POST" : "GET") {
-      const response = await fetch("http://" + endpoint + path, {
-        method,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-        signal: AbortSignal.timeout(20000),
+for (const temporary of [true, false])
+  test(
+    temporary
+      ? "Firefox instala el ZIP temporal 3.1.0 y valida los controles"
+      : "Firefox instala el XPI firmado 3.0.0 en un perfil independiente",
+    { timeout: 60000 },
+    async (t) => {
+      const driver = spawn("geckodriver", [
+        "--allow-system-access",
+        "--port",
+        "0",
+        "--host",
+        "127.0.0.1",
+      ]);
+      t.after(() => {
+        driver.stdin.end();
+        driver.stdout.destroy();
+        driver.stderr.destroy();
+        driver.kill();
       });
-      const { value } = await response.json();
-      if (!response.ok) throw new Error(value.message);
-      return value;
-    }
-    const manifest = JSON.parse(
-      await readFile("dist/firefox/manifest.json", "utf8"),
-    );
-    const id = manifest.browser_specific_settings.gecko.id;
-    assert.equal(
-      manifest.browser_specific_settings.gecko.update_url,
-      "https://raw.githubusercontent.com/alvar3zjos3/Eliminador-de-likes-TikTok/main/firefox/updates.json",
-    );
+      const [line] = await once(driver.stdout, "data");
+      const endpoint = line.toString().match(/127\.0\.0\.1:\d+/)[0];
+      driver.stdout.resume();
+      driver.stderr.resume();
+      async function send(path, body, method = body ? "POST" : "GET") {
+        const response = await fetch("http://" + endpoint + path, {
+          method,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+          signal: AbortSignal.timeout(20000),
+        });
+        const { value } = await response.json();
+        if (!response.ok) throw new Error(path + " · " + value.message);
+        return value;
+      }
+      const manifest = JSON.parse(
+        await readFile("dist/firefox/manifest.json", "utf8"),
+      );
+      const id = manifest.browser_specific_settings.gecko.id;
+      assert.equal(
+        manifest.browser_specific_settings.gecko.update_url,
+        "https://raw.githubusercontent.com/alvar3zjos3/Eliminador-de-likes-TikTok/main/firefox/updates.json",
+      );
 
-    const uuid = crypto.randomUUID();
-    const { sessionId } = await send("/session", {
-      capabilities: {
-        alwaysMatch: {
-          browserName: "firefox",
-          "moz:firefoxOptions": {
-            binary: process.env.FIREFOX_BINARY ?? firefox.executablePath(),
-            args: ["-headless"],
-            prefs: {
-              "extensions.webextensions.uuids": JSON.stringify({ [id]: uuid }),
-              "browser.shell.checkDefaultBrowser": false,
+      const uuid = crypto.randomUUID();
+      const { sessionId } = await send("/session", {
+        capabilities: {
+          alwaysMatch: {
+            browserName: "firefox",
+            "moz:firefoxOptions": {
+              binary: process.env.FIREFOX_BINARY ?? firefox.executablePath(),
+              args: ["-headless"],
+              prefs: {
+                "extensions.webextensions.uuids": JSON.stringify({
+                  [id]: uuid,
+                }),
+                "browser.shell.checkDefaultBrowser": false,
+              },
             },
           },
         },
-      },
-    });
-    const session = (path, body, method) =>
-      send("/session/" + sessionId + path, body, method);
-    const evaluate = (script) => session("/execute/sync", { script, args: [] });
-    async function until(fn) {
-      for (let i = 0; i < 80; i++) {
-        const result = await fn();
-        if (result) return result;
-        await wait(150);
+      });
+      const session = (path, body, method) =>
+        send("/session/" + sessionId + path, body, method);
+      const evaluate = (script) =>
+        session("/execute/sync", { script, args: [] });
+      async function until(fn) {
+        for (let i = 0; i < 80; i++) {
+          const result = await fn();
+          if (result) return result;
+          await wait(150);
+        }
+        throw new Error(
+          "Tiempo de espera agotado. " +
+            (await evaluate("return document.body.innerText.slice(0,320)")),
+        );
       }
-      throw new Error(
-        "Tiempo de espera agotado. " +
-          (await evaluate("return document.body.innerText.slice(0,320)")),
-      );
-    }
-    try {
-      const signed = resolve("firefox/tiktok-3.0.0-firefox.xpi");
-      assert.equal(
-        await session("/moz/addon/install", { path: signed, temporary: false }),
-        id,
-      );
-      await session("/moz/addon/uninstall", { id });
-      const path = resolve("dist/tiktok-" + manifest.version + "-firefox.zip");
-      assert.equal(
-        await session("/moz/addon/install", { path, temporary: true }),
-        id,
-      );
-      await session("/url", { url: "moz-extension://" + uuid + "/popup.html" });
-      await until(() =>
-        evaluate("return document.querySelector('#review:enabled') !== null"),
-      );
-      assert.ok(
-        await evaluate(`
+      try {
+        const path = temporary
+          ? resolve("dist/tiktok-" + manifest.version + "-firefox.zip")
+          : resolve("firefox/tiktok-3.0.0-firefox.xpi");
+        assert.equal(
+          await session("/moz/addon/install", { path, temporary }),
+          id,
+        );
+        await session("/url", {
+          url: "moz-extension://" + uuid + "/popup.html",
+        });
+        await until(() =>
+          evaluate("return document.querySelector('#review:enabled') !== null"),
+        );
+        assert.equal(
+          await evaluate(
+            "return document.querySelector('#version').textContent",
+          ),
+          "v" + (temporary ? manifest.version : "3.0.0"),
+        );
+        assert.ok(
+          await evaluate(`
  document.querySelector('input[value=manual]').click();
  document.querySelector('#filter').click();
  document.querySelector('#review').click();
  return !document.querySelector('#error').hidden && document.querySelector('#inspect').textContent.length > 0;
  `),
-      );
-      assert.equal((await session("/window/handles")).length, 1);
-    } finally {
-      await session("", undefined, "DELETE");
-    }
-  },
-);
+        );
+        assert.equal((await session("/window/handles")).length, 1);
+      } finally {
+        await session("", undefined, "DELETE");
+      }
+    },
+  );
