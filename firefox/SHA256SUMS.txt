@@ -1,1 +1,2 @@
+79a6f1ced69c6d86807b3b6c2b4c13180b1025c2b1403cf3f4a6415dcb53e91d  tiktok-3.2.0-firefox.xpi
 eb739cc1983a6bb478f185d77afb972eabe6c6bff79274652b355ebaeaeccf80  tiktok-3.0.0-firefox.xpi
