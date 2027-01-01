@@ -440,3 +440,79 @@ test("Sin aria-pressed, el estado del corazón debe corresponder al ID del víde
   assert.equal(await check("111", false, "verify"), true);
   assert.equal(await check("111", true, "verify"), false);
 });
+
+test("El reproductor principal de TikTok también se llama recommend-list-item-container", async (t) => {
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  await page.route("**/*", (route) =>
+    route.fulfill({
+      contentType: "text/html; charset=utf-8",
+      body: `<button onclick="window.wrong=true">Me gusta</button>
+    <article data-e2e="recommend-list-item-container">
+      <section><aside><div id="heart" data-e2e="like-icon" data-key-interaction="action_like" aria-label="Dar me gusta a un vídeo\n79.1K me gusta" aria-pressed="true" role="button" tabindex="0">
+      <strong data-e2e="like-count">79.1K</strong></div></aside></section>
+    </article>
+    <article data-e2e="recommend-list-item-container" style="position:absolute;top:200vh">
+      <div role="button" data-key-interaction="action_like" data-e2e="like-icon" aria-pressed="true" onclick="window.wrong=true">Otra publicación</div>
+    </article>`,
+    }),
+  );
+  await page.goto("https://www.tiktok.com/@a/video/111");
+  await page.addScriptTag({
+    content: "window.inspectControl=" + inspectControl.toString(),
+  });
+  const probe = (apply = false) =>
+    page.evaluate(
+      ([patterns, apply]) =>
+        inspectControl(
+          location.pathname,
+          patterns,
+          "nonce",
+          "likes",
+          apply,
+          true,
+        ),
+      [actionPatterns("likes"), apply],
+    );
+  assert.deepEqual(await probe(), { player: true });
+  await page.evaluate(() =>
+    document.querySelector("#heart").setAttribute("aria-pressed", "false"),
+  );
+  assert.deepEqual(await probe(), { reason: "inactive" });
+  assert.equal(await probe("verify"), true);
+  await page.evaluate(
+    () => (document.querySelector("#heart").style.pointerEvents = "none"),
+  );
+  assert.deepEqual(await probe(), { reason: "covered" });
+  await page.evaluate(() =>
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      '<div role="dialog" data-e2e="login-modal">Login</div>',
+    ),
+  );
+  assert.deepEqual(await probe(), { error: "loginRequired" });
+  await page.evaluate(() =>
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      '<div id="captcha-test"></div>',
+    ),
+  );
+  assert.deepEqual(await probe(), { error: "challenge" });
+  await page.evaluate(() => {
+    document.querySelector("#captcha-test").remove();
+    document.querySelector("[role=dialog]").remove();
+    document.querySelector("article").hidden = true;
+    document.querySelectorAll("article")[1].style.top = "20px";
+  });
+  assert.deepEqual(await probe(), { reason: "missing" });
+  assert.equal(await page.evaluate(() => !!window.wrong), false);
+});
+
+test("Comprobar el corazón solo lee el primer vídeo, sin aplicar la retirada", async (t) => {
+  const page = await setup(t, "inspect");
+  await status(page, "connected");
+  await page.click("#checkHeart");
+  await status(page, "heartActive");
+  assert.deepEqual(await page.evaluate(() => [reads, writes]), [["0"], []]);
+  assert.equal(await page.locator("#startAuto").isVisible(), false);
+});

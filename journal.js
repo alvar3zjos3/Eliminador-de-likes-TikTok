@@ -63,13 +63,20 @@ export async function begin(
   };
   const history = [entry, ...timeline].slice(0, 30);
   const storage = webext.storage.local;
+  const ids = [...targets.map((v) => v.id), ...deferred];
   await storage.set({
     batch: current,
     pendingLists,
-    ids: [...targets.map((v) => v.id), ...deferred],
+    ids,
     timeline: history,
   });
   return {
+    async skip() {
+      // Mantenerlo pendiente para revisión manual, sin reintentarlo en esta ejecución.
+      ids.push(ids[current.next]);
+      current.next++;
+      await storage.set({ batch: current, ids });
+    },
     async reserve() {
       current.next++;
       entry.uncertain = 1;

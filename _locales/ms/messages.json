@@ -318,7 +318,7 @@
     "message": "Buang siaran semula"
   },
   "noControls": {
-    "message": "Butang pengalihan keluar tidak dapat dikenal pasti."
+    "message": "Butang tidak dapat disahkan untuk tiga video berturut-turut."
   },
   "confirmChanges": {
     "message": "Sahkan perubahan"
@@ -382,5 +382,23 @@
   },
   "sectionMissing": {
     "message": "Bahagian ini tidak dipaparkan atau tidak dapat dikenal pasti."
+  },
+  "skipped": {
+    "message": "Dilangkau"
+  },
+  "skippedHint": {
+    "message": "Butang alih keluar tidak ditekan pada video yang dilangkau. Muat turun laporan untuk melihat sebabnya."
+  },
+  "challenge": {
+    "message": "TikTok meminta pengesahan. Semak tab TikTok."
+  },
+  "checkHeart": {
+    "message": "Semak hati video pertama tanpa mengalih keluarnya"
+  },
+  "heartActive": {
+    "message": "Hati aktif dikesan"
+  },
+  "heartUnavailable": {
+    "message": "Hati aktif tidak dapat disahkan"
   }
 }

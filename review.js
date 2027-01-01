@@ -10,14 +10,15 @@ import {
   Queue,
   report,
 } from "./core.js";
-import { collectGrid, removeItem } from "./automation.js";
+import { checkHeart, collectGrid, removeItem } from "./automation.js";
 import { connect } from "./tiktok.js";
 
 import { begin, saved, remaining, eta } from "./journal.js";
 import { rules } from "./rules.js";
 const queue = new Queue();
 const { signal } = queue;
-const results = { removed: [], failed: [] };
+const results = { removed: [], failed: [], skipped: [] };
+const processed = () => results.removed.length + results.skipped.length;
 const selected = new Set();
 const pageSize = 10;
 let page = 0;
@@ -177,13 +178,21 @@ function confirmAutomatic(terms) {
 }
 
 function updateResults(item) {
-  outcomes.set(item.id, results.failed.includes(item) ? "failed" : "confirmed");
+  outcomes.set(
+    item.id,
+    results.failed.includes(item)
+      ? "failed"
+      : results.skipped.includes(item)
+        ? "skipped"
+        : "confirmed",
+  );
   if (items.slice(page * pageSize, (page + 1) * pageSize).includes(item))
     render();
   el("done").textContent = results.removed.length;
   el("failed").textContent = results.failed.length;
-  el("progress").value = results.removed.length;
-  el("download").hidden = !results.removed.length && !results.failed.length;
+  el("skipped").textContent = results.skipped.length;
+  el("progress").value = processed();
+  el("download").hidden = !processed() && !results.failed.length;
 }
 
 function download(format) {
@@ -273,11 +282,26 @@ async function run({
   if (strategy === "inspect") {
     const api = await connect(signal, sourceId);
     el("handle").textContent = api.handle;
-    pageItems(await api.list("0"));
+    const first = pageItems(await api.list("0")).find((item) => item.url);
     signal.throwIfAborted();
     el("workspace").hidden = true;
     document.querySelector("[data-login]").hidden = true;
-    return status("connected", "readOnlyHint");
+    status("connected", "readOnlyHint");
+    if (!first) return;
+    const button = el("checkHeart");
+    button.hidden = false;
+    await new Promise((resolve) => {
+      button.onclick = resolve;
+    });
+    button.hidden = true;
+    status("opening", "keep");
+    const result = await checkHeart(api, first, queue);
+    status(
+      result === "active" ? "heartActive" : "heartUnavailable",
+      "noChanges",
+    );
+    if (result !== "active") el("detail").textContent += " · " + result;
+    return;
   }
   if (!["manual", "auto"].includes(strategy)) throw new Error("expired");
   const automatic = strategy === "auto";
@@ -433,7 +457,7 @@ async function run({
       : config.requestIntervalSet;
   const seconds = times.reduce((a, b) => a + b) / times.length + 5;
   const estimate = () => {
-    const left = targets.length - results.removed.length;
+    const left = targets.length - processed();
     el("eta").hidden = left < 2;
     el("eta").textContent = t("estimate") + " · " + eta((left - 1) * seconds);
   };
@@ -446,23 +470,43 @@ async function run({
       updateResults(item);
       estimate();
       if (results.removed.at(-1) === item) await journal?.confirm();
+      if (results.skipped.at(-1) === item) await journal?.skip();
     },
     remove: async (id) => {
       el("detail").textContent =
         label() +
         " · " +
-        (results.removed.length + 1) +
+        (processed() + 1) +
         " / " +
         targets.length +
         " · " +
         id;
-      return removeItem(api, kind, index.get(id), queue, () =>
-        journal?.reserve(),
-      );
+      const item = index.get(id);
+      try {
+        return await removeItem(api, kind, item, queue, () =>
+          journal?.reserve(),
+        );
+      } catch (error) {
+        item.reason = [
+          "challenge",
+          "loginRequired",
+          "sessionChanged",
+          "verifyResult",
+          "tabUnavailable",
+          "timeout",
+          "invalidData",
+        ].includes(error.message)
+          ? error.message
+          : "interrupted";
+        throw error;
+      }
     },
     wait: () => delay(interval(config), signal),
   });
-  status(profileGrid ? "gridFinished" : "finished", "reload");
+  status(
+    profileGrid ? "gridFinished" : "finished",
+    results.skipped.length ? "skippedHint" : "reload",
+  );
 }
 
 async function start() {
@@ -497,6 +541,7 @@ try {
     "tabUnavailable",
     "verifyResult",
     "noControls",
+    "challenge",
     "sectionMissing",
     "rateLimited",
     "sessionChanged",
@@ -516,11 +561,13 @@ try {
     document.querySelector("[data-login]").hidden = false;
   status(
     known.includes(code) ? code : "unavailable",
-    results.failed.length
-      ? "check"
-      : code === "openTab" || code === "tabUnavailable"
-        ? "keep"
-        : "restart",
+    code === "noControls"
+      ? "skippedHint"
+      : results.failed.length
+        ? "check"
+        : code === "openTab" || code === "tabUnavailable"
+          ? "keep"
+          : "restart",
   );
 } finally {
   editable = false;

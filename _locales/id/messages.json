@@ -318,7 +318,7 @@
     "message": "Batalkan posting ulang"
   },
   "noControls": {
-    "message": "Tombol penghapusan tidak dapat dikenali dengan pasti."
+    "message": "Tombol tidak dapat dipastikan untuk tiga video berturut-turut."
   },
   "confirmChanges": {
     "message": "Konfirmasi perubahan"
@@ -382,5 +382,23 @@
   },
   "sectionMissing": {
     "message": "Bagian ini tidak muncul atau tidak dapat dikenali."
+  },
+  "skipped": {
+    "message": "Dilewati"
+  },
+  "skippedHint": {
+    "message": "Tombol hapus tidak ditekan pada video yang dilewati. Unduh laporan untuk melihat alasannya."
+  },
+  "challenge": {
+    "message": "TikTok meminta verifikasi. Periksa tab TikTok."
+  },
+  "checkHeart": {
+    "message": "Periksa hati video pertama tanpa menghapusnya"
+  },
+  "heartActive": {
+    "message": "Hati aktif terdeteksi"
+  },
+  "heartUnavailable": {
+    "message": "Hati aktif tidak dapat dikonfirmasi"
   }
 }

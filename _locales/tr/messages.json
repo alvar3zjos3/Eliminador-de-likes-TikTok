@@ -318,7 +318,7 @@
     "message": "Yeniden paylaşımı kaldır"
   },
   "noControls": {
-    "message": "Kaldırma düğmesi kesin olarak belirlenemedi."
+    "message": "Art arda üç videoda düğme doğrulanamadı."
   },
   "confirmChanges": {
     "message": "Değişiklikleri onayla"
@@ -382,5 +382,23 @@
   },
   "sectionMissing": {
     "message": "Bu bölüm görünmüyor veya tanımlanamıyor."
+  },
+  "skipped": {
+    "message": "Atlanan"
+  },
+  "skippedHint": {
+    "message": "Atlanan videolarda kaldırma düğmesine basılmadı. Nedeni öğrenmek için raporu indirin."
+  },
+  "challenge": {
+    "message": "TikTok doğrulama istiyor. TikTok sekmesini kontrol edin."
+  },
+  "checkHeart": {
+    "message": "İlk videonun kalbini kaldırmadan kontrol et"
+  },
+  "heartActive": {
+    "message": "Etkin kalp algılandı"
+  },
+  "heartUnavailable": {
+    "message": "Etkin kalp doğrulanamadı"
   }
 }

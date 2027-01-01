@@ -10,7 +10,7 @@ Esta extensión está diseñada para navegadores con extensiones web. Al iniciar
 
 ## Procesamiento por categoría
 
-La extensión localiza la pestaña activa de TikTok o la única de TikTok abierta en la ventana. En Compartidos y Favoritos, visita el perfil propio en esa pestaña y desplaza la sección elegida para leer enlaces. Al revisar colecciones, muestra en memoria sus nombres y enlaces visibles sin modificar tu cuenta. En Me gusta, consulta la lista paginada. Tras tu confirmación, abre los vídeos en esa misma pestaña, usa el control correspondiente de TikTok y recarga para comprobar cada cambio. Estas visitas pueden quedar en el historial del navegador o de TikTok y afectar a las recomendaciones. No se leen conversaciones.
+La extensión localiza la pestaña activa de TikTok o la única de TikTok abierta en la ventana. En Compartidos y Favoritos, visita el perfil propio en esa pestaña y desplaza la sección elegida para leer enlaces. Al revisar colecciones, muestra en memoria sus nombres y enlaces visibles sin modificar tu cuenta. En Me gusta, consulta la lista paginada. La prueba opcional del corazón abre el primer vídeo con enlace en esa misma pestaña para comprobar el estado del botón sin pulsarlo. Tras tu confirmación, abre los vídeos en esa misma pestaña, usa el control correspondiente de TikTok y recarga para comprobar cada cambio. Estas visitas pueden quedar en el historial del navegador o de TikTok y afectar a las recomendaciones. No se leen conversaciones.
 
 ## Conservación y control
 

@@ -395,7 +395,7 @@ export async function collectGrid({ api, kind, scan, onPage, accept, wait }) {
 }
 
 // Un solo documento de vídeo a la vez. Ninguna solicitud interna modifica la cuenta.
-export async function removeItem(api, kind, item, queue, reserve) {
+async function findControl(api, kind, item, queue) {
   if (!["likes", "reposts", "bookmarks"].includes(kind))
     throw new Error("invalidData");
   const path = videoPath(item.url);
@@ -403,15 +403,27 @@ export async function removeItem(api, kind, item, queue, reserve) {
   const current = await api.navigate(path, queue);
   const account = await api.verifyAccount();
   let record;
-  for (let i = 0; i < 16; i++) {
+  for (let i = 0; i < 48; i++) {
     await queue.ready();
     record = await inspect(current, kind, account);
-    if (record) break;
+    if (record?.apply) break;
     await delay(500, queue.signal);
   }
-  if (!record) throw new Error("noControls");
   await queue.ready();
   await api.ensure();
+  return record;
+}
+
+// La comprobación de conexión nunca expone ni ejecuta la función de retirada.
+export async function checkHeart(api, item, queue) {
+  const record = await findControl(api, "likes", item, queue);
+  return record?.apply ? "active" : (record?.reason ?? "missing");
+}
+
+export async function removeItem(api, kind, item, queue, reserve) {
+  const record = await findControl(api, kind, item, queue);
+  if (!record?.apply) return { skipped: record?.reason ?? "missing" };
+  const path = record.path;
   await queue.ready();
   await record.apply(queue.signal, async () => {
     await queue.ready();
@@ -422,7 +434,7 @@ export async function removeItem(api, kind, item, queue, reserve) {
   // Exigir evidencia persistente en otro documento sin repetir el clic.
   await api.navigate(path, queue, true);
   let stable = 0;
-  for (let i = 0; i < 16; i++) {
+  for (let i = 0; i < 48; i++) {
     await queue.ready();
     const { result } = await execute(api.target, inspectControl, [
       path,
@@ -430,7 +442,10 @@ export async function removeItem(api, kind, item, queue, reserve) {
       null,
       kind,
       "verify",
+      true,
+      record.player,
     ]);
+    if (result?.error) throw new Error(result.error);
     stable = result === true ? stable + 1 : 0;
     if (stable >= 3) {
       await api.ensure();

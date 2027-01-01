@@ -199,10 +199,12 @@ for (const [kind, label, rollback] of [
           views.push("111");
           if (kind === "likes")
             return html(
-              `<button aria-label="Like video. 12 likes" aria-pressed="${rollback || !writes.length}" data-e2e="browse-like-icon" onclick="fetch('/record?id=111');this.setAttribute('aria-pressed','false')">Like</button>`,
+              `<button>Me gusta</button>
+              <article data-e2e="recommend-list-item-container"><div role="button" aria-label="Dar me gusta a un vídeo\n12 me gusta" aria-pressed="${rollback || !writes.length}" data-e2e="like-icon" data-key-interaction="action_like" onclick="fetch('/record?id=111');this.setAttribute('aria-pressed','false')"><strong data-e2e="like-count">12</strong></div></article>
+              <article data-e2e="recommend-list-item-container" style="position:absolute;top:150vh"><div role="button" data-e2e="like-icon" data-key-interaction="action_like" aria-pressed="true" onclick="fetch('/record?id=wrong')">More</div></article>`,
             );
           if (kind === "bookmarks")
-            return html(`<article>
+            return html(`<article data-e2e="recommend-list-item-container">
           <div role="button" aria-label="Add to Favorites. 15 added to Favorites" data-e2e="favorite-icon" data-key-interaction="action_favorite"
             onclick="fetch('/record?id=111');this.querySelector('svg').style.color='rgba(255,255,255,0.9)'">
               <svg width="20" height="20" style="color:${writes.length ? "rgba(255,255,255,0.9)" : "rgb(250,206,21)"}"></svg>

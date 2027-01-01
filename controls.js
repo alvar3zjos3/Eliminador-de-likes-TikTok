@@ -99,7 +99,15 @@ export function videoPath(url) {
   );
 }
 // En el mundo aislado se verifica el documento, la acción y el elemento antes del clic.
-export async function inspectControl(path, patterns, nonce, kind, apply) {
+export async function inspectControl(
+  path,
+  patterns,
+  nonce,
+  kind,
+  apply,
+  diagnose = false,
+  requirePlayer = false,
+) {
   const labels = patterns.map((pair) =>
     pair.map((pattern) => new RegExp(pattern, "u")),
   );
@@ -122,14 +130,61 @@ export async function inspectControl(path, patterns, nonce, kind, apply) {
   } catch {
     /* La interfaz puede proporcionar el estado accesible. */
   }
-  const valid = () =>
-    location.origin === "https://www.tiktok.com" &&
-    location.pathname
-      .replace(/^\/[a-z]{2}(?:-[a-z]{2})?\//i, "/")
-      .replace(/\/$/, "") === path &&
-    !document.querySelector(
+  const normalize = (value) =>
+    value.replace(/^\/[a-z]{2}(?:-[a-z]{2})?\//i, "/").replace(/\/$/, "");
+  const challenge = () =>
+    document.querySelector(
       '[id^="captcha-"],[role="dialog"] img[alt="Captcha" i],[data-e2e="captcha"],iframe[src*="captcha"]',
     );
+  const login = () =>
+    [...document.querySelectorAll('[data-e2e="login-modal"]')].some(
+      (el) =>
+        el.getClientRects().length &&
+        getComputedStyle(el).visibility === "visible",
+    );
+  const valid = () =>
+    location.origin === "https://www.tiktok.com" &&
+    normalize(location.pathname) === path &&
+    !challenge() &&
+    !login();
+  if (!valid())
+    return diagnose
+      ? {
+          error: challenge()
+            ? "challenge"
+            : login()
+              ? "loginRequired"
+              : "tabUnavailable",
+        }
+      : null;
+
+  // TikTok usa el mismo nombre para el reproductor actual y los vídeos precargados.
+  // Al abrir un enlace directo el actual es el primer artículo. No aceptar el siguiente.
+  const player = 'article[data-e2e="recommend-list-item-container"]';
+  const currentPlayer = document.querySelector(player);
+  const controlSelector =
+    kind === "likes"
+      ? '[data-e2e="like-icon"][data-key-interaction="action_like"]'
+      : kind === "bookmarks"
+        ? '[data-e2e="favorite-icon"][data-key-interaction="action_favorite"]'
+        : '[data-e2e="share-icon"][data-key-interaction="action_share"]';
+  const inPlayer = (node) => {
+    const article = node.closest("article");
+    if (
+      !article ||
+      !node.matches(controlSelector) ||
+      !node.matches('button,[role="button"]')
+    )
+      return false;
+    if (currentPlayer && article !== currentPlayer) return false;
+    const rect = article.getBoundingClientRect();
+    return (
+      rect.width > 0 &&
+      rect.height > 0 &&
+      rect.top < innerHeight &&
+      rect.bottom > 0
+    );
+  };
   const available = (node) => {
     if (
       node.matches(":disabled") ||
@@ -152,14 +207,15 @@ export async function inspectControl(path, patterns, nonce, kind, apply) {
     );
     if (!center || !node.contains(center)) return false;
     const owner = node.closest("a[href],article");
+    if (node.closest(player) && node.closest(player) !== currentPlayer)
+      return false;
     if (owner) {
       const ids = new Set(
-        Array.from(
-          owner.querySelectorAll("a[href*='/video/']"),
-          (a) => a.pathname,
+        Array.from(owner.querySelectorAll("a[href*='/video/']"), (a) =>
+          normalize(a.pathname),
         ),
       );
-      if (owner.matches("a")) ids.add(owner.pathname);
+      if (owner.matches("a")) ids.add(normalize(owner.pathname));
       if (ids.size && (!ids.has(path) || ids.size !== 1)) return false;
     }
 
@@ -195,8 +251,22 @@ export async function inspectControl(path, patterns, nonce, kind, apply) {
       ? '[data-e2e="browse-like-icon"],[data-e2e="like-icon"],[data-e2e="like-button"],[data-e2e="browse-like"]'
       : '[data-e2e="favorite-button"],[data-e2e="favorite-icon"],[data-e2e="browse-favorite"],[data-e2e="browse-favorite-icon"]';
   const actionable = 'button,[role="button"],[role="menuitem"]';
+  // Dar prioridad al control propio del reproductor frente a pestañas y botones
+  // de texto genérico. Un control tapado o inactivo no admite un segundo candidato.
+  const specific = () =>
+    [...document.querySelectorAll(controlSelector)].filter(
+      (node) =>
+        node.closest("article") &&
+        node.matches(actionable) &&
+        !node.closest('[data-e2e*="comment" i],nav,footer'),
+    );
   const matches = (index, afterClick = false) => {
-    const candidates = new Set(document.querySelectorAll(actionable));
+    const primary = kind === "reposts" ? [] : specific();
+    const candidates = new Set(
+      primary.length
+        ? primary.filter(inPlayer)
+        : document.querySelectorAll(actionable),
+    );
     if (kind === "reposts") {
       for (const entry of document.querySelectorAll(
         '[role=dialog] [data-e2e="share-repost"]',
@@ -205,7 +275,7 @@ export async function inspectControl(path, patterns, nonce, kind, apply) {
           candidates.add(entry);
       }
     }
-    if (kind !== "reposts") {
+    if (kind !== "reposts" && !primary.length) {
       for (const icon of document.querySelectorAll(selector)) {
         if (
           icon instanceof HTMLElement &&
@@ -227,12 +297,14 @@ export async function inspectControl(path, patterns, nonce, kind, apply) {
         .trim()
         .toLowerCase();
       if (kind === "likes" || kind === "bookmarks") {
+        if (node.closest('[data-e2e*="comment" i],nav,footer')) return false;
+        const recommendation = node.closest('[data-e2e*="recommend" i]');
         if (
-          node.closest(
-            '[data-e2e*="comment" i],[data-e2e*="recommend" i],aside,nav,footer',
-          )
+          recommendation &&
+          (recommendation !== currentPlayer || !inPlayer(node))
         )
           return false;
+        if (node.closest("aside") && !inPlayer(node)) return false;
         const marker = node.matches(selector)
           ? node
           : node.querySelector(selector);
@@ -319,13 +391,35 @@ export async function inspectControl(path, patterns, nonce, kind, apply) {
       return labels.some((pair) => pair[index].test(clean));
     });
   };
-  if (apply === "verify") return matches(1).length === 1 && !matches(0).length;
+  if (apply === "verify") {
+    const inverse = matches(1);
+    return (
+      inverse.length === 1 &&
+      (!requirePlayer || inPlayer(inverse[0])) &&
+      !matches(0).length
+    );
+  }
   const buttons = matches(0);
-  if (buttons.length !== 1 || matches(1).length) return null;
+  const inverse = matches(1);
+  if (buttons.length !== 1 || inverse.length) {
+    if (!diagnose) return null;
+    const controls = specific().filter(inPlayer);
+    const reason =
+      buttons.length + inverse.length > 1
+        ? "ambiguous"
+        : inverse.length
+          ? "inactive"
+          : controls.length && !controls.some(available)
+            ? "covered"
+            : controls.length
+              ? "unknownState"
+              : "missing";
+    return { reason };
+  }
   const button = buttons[0];
   if (!apply) {
     button.__activityNonce = nonce;
-    return true;
+    return diagnose && inPlayer(button) ? { player: true } : true;
   }
   if (button.__activityNonce !== nonce || !valid()) return null;
   delete button.__activityNonce;
@@ -363,7 +457,7 @@ export async function inspect(tab, kind, expected) {
     !/^[a-z0-9._]{1,64}$/i.test(account.uniqueId) ||
     !account.secUid
   )
-    return null;
+    throw new Error("loginRequired");
   if (
     expected &&
     (expected.secUid !== account.secUid ||
@@ -373,10 +467,17 @@ export async function inspect(tab, kind, expected) {
 
   const expires = Date.now() + 5 * 60_000;
   const args = [path, actionPatterns(kind), crypto.randomUUID(), kind];
-  if ((await execute(target, inspectControl, [...args, false])).result !== true)
-    return null;
+  const { result: probe } = await execute(target, inspectControl, [
+    ...args,
+    false,
+    true,
+  ]);
+  if (probe?.error) throw new Error(probe.error);
+  if (probe !== true && !probe?.player)
+    return { reason: probe?.reason ?? "missing" };
   return {
     path,
+    player: Boolean(probe?.player),
     handle: "@" + account.uniqueId,
     async apply(signal, beforeClick) {
       if (Date.now() > expires) throw new Error("sessionChanged");

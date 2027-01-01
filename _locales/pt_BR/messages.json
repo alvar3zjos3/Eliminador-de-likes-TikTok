@@ -318,7 +318,7 @@
     "message": "Remover republicação"
   },
   "noControls": {
-    "message": "Nenhum botão de remoção identificado com segurança."
+    "message": "Não foi possível confirmar o botão em três vídeos seguidos."
   },
   "confirmChanges": {
     "message": "Confirmar alterações"
@@ -382,5 +382,23 @@
   },
   "sectionMissing": {
     "message": "Esta seção está oculta ou não pôde ser identificada."
+  },
+  "skipped": {
+    "message": "Ignorados"
+  },
+  "skippedHint": {
+    "message": "O botão de remoção não foi acionado nos vídeos ignorados. Baixe o relatório para ver o motivo."
+  },
+  "challenge": {
+    "message": "O TikTok pede verificação. Confira a aba do TikTok."
+  },
+  "checkHeart": {
+    "message": "Verificar o coração do primeiro vídeo sem removê-lo"
+  },
+  "heartActive": {
+    "message": "Coração ativo detectado"
+  },
+  "heartUnavailable": {
+    "message": "Não foi possível confirmar o coração ativo"
   }
 }

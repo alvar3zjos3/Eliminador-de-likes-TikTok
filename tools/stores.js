@@ -31,7 +31,6 @@ for (const [store, family] of [
   assert.equal(!!manifest.browser_specific_settings, store === "amo");
   for (const file of [
     "LICENSE",
-    "LICENSE-MIT",
     "PRIVACY.md",
     manifest.action.default_popup,
     ...Object.values(manifest.icons),

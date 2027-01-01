@@ -370,3 +370,30 @@ test("Historial anterior y categorías nuevas quedan separados", () => {
   );
   assert.match(activityReport(stats, "csv"), /,reposts,1,1,0/);
 });
+
+test("Omitir sin clic permite continuar y tres omisiones seguidas detienen la cola", async () => {
+  const queue = new Queue();
+  const results = { removed: [], skipped: [], failed: [] };
+  const items = Array.from({ length: 7 }, (_, i) => ({
+    id: String(i + 1),
+    authorName: "a",
+    desc: "test",
+    url: "",
+  }));
+  const seen = [];
+  await assert.rejects(
+    queue.run(items, {
+      results,
+      wait: async () => {},
+      remove: async (id) => (id === "3" ? undefined : { skipped: "covered" }),
+      onChange: (item) => seen.push(item.id),
+    }),
+    /noControls/,
+  );
+  assert.deepEqual(seen, ["1", "2", "3", "4", "5", "6"]);
+  assert.deepEqual(results.removed, [items[2]]);
+  assert.equal(results.failed.length, 0);
+  assert.equal(results.skipped.length, 5);
+  assert.match(report(results, "csv"), /"covered","skipped"/);
+  assert.deepEqual(JSON.parse(report(results, "json")), results);
+});

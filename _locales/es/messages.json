@@ -318,7 +318,7 @@
     "message": "Deshacer republicación"
   },
   "noControls": {
-    "message": "No se encontró un botón de retirada inequívoco en TikTok."
+    "message": "No se pudo confirmar el botón en tres vídeos seguidos."
   },
   "confirmChanges": {
     "message": "Confirmar cambios"
@@ -382,5 +382,23 @@
   },
   "sectionMissing": {
     "message": "TikTok no muestra esta sección o no permite identificarla."
+  },
+  "skipped": {
+    "message": "Omitidos"
+  },
+  "skippedHint": {
+    "message": "La extensión no pulsó el botón en los vídeos omitidos. Descarga el informe para consultar el motivo."
+  },
+  "challenge": {
+    "message": "TikTok pide una verificación. Revisa la pestaña de TikTok."
+  },
+  "checkHeart": {
+    "message": "Comprobar el corazón del primer vídeo sin quitarlo"
+  },
+  "heartActive": {
+    "message": "Corazón activo detectado"
+  },
+  "heartUnavailable": {
+    "message": "No se pudo confirmar el corazón activo"
   }
 }

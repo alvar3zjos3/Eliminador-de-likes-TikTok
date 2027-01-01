@@ -6,7 +6,9 @@ Gestiona **Me gusta, Compartidos y Favoritos** en la web de TikTok. Elige una ca
   <img src="docs/ventana.png" alt="Ventana de la extensión con el modo automático seleccionado" width="390">
 </p>
 
-## Versión 3.2.2
+## Versión 3.2.3
+
+TikTok también identifica el reproductor principal como `recommend-list-item-container`. La versión anterior lo descartaba junto con las recomendaciones. Esta versión distingue el control del artículo actual de los vídeos precargados, permite comprobar el corazón sin pulsarlo y espera más tiempo a que la página termine de mostrar los controles.
 
 1. Inicia sesión en [TikTok](https://www.tiktok.com/) y abre la extensión desde esa pestaña. Sirven el inicio, el perfil o un vídeo. Si hay varias pestañas de TikTok en la ventana, activa la que quieres usar. Guarda cualquier trabajo antes de empezar.
 2. Elige **Me gusta**, **Compartidos** (republicaciones propias) o **Favoritos** (vídeos guardados). Usa **Automático** para procesar la categoría tras una confirmación o **Manual** para elegir vídeos. Comprueba el usuario antes de confirmar.
@@ -44,7 +46,7 @@ Descarga el paquete de tu navegador desde la [última versión oficial](https://
 
 - **Escritorio**. Guarda el XPI sin descomprimirlo. En `about:addons`, abre el engranaje, elige **Instalar complemento desde archivo**, selecciona el XPI y comprueba el acceso a TikTok.
 - **Android**. En Firefox 142 o posterior, guarda el XPI. En **Ajustes → Acerca de Firefox** toca el logotipo cinco veces. Vuelve a Ajustes y elige **Instalar extensión desde archivo** si está disponible. Comprueba el resultado en el navegador.
-- **Prueba temporal de la 3.2.2 en escritorio**. En un perfil de prueba abre `about:debugging#/runtime/this-firefox`, pulsa **Cargar complemento temporal** y selecciona `tiktok-3.2.2-firefox.zip`. La carga temporal se pierde al reiniciar.
+- **Prueba temporal de la 3.2.3 en escritorio**. En un perfil de prueba abre `about:debugging#/runtime/this-firefox`, pulsa **Cargar complemento temporal** y selecciona `tiktok-3.2.3-firefox.zip`. La carga temporal se pierde al reiniciar.
 - **Actualizaciones**. La 3.0.0 necesita una primera actualización manual al nuevo XPI firmado. Desde la 3.2.0, Firefox podrá consultar [el catálogo de GitHub](firefox/updates.json) para las versiones firmadas posteriores. El ZIP de pruebas no sirve para una instalación permanente.
 
 Después de actualizar, recarga la pestaña de TikTok antes de empezar. En móviles, el sistema puede suspender pestañas en segundo plano y TikTok puede mostrar una versión distinta de la web. Las pruebas en ordenador no garantizan la ejecución en un teléfono.
@@ -79,7 +81,9 @@ Filtra por fecha de **publicación del vídeo** (ambos días incluidos, UTC), cr
 - Si no detienes el modo Automático, sigue vigente la confirmación inicial y los Me gusta se quitan al terminar la lectura completa.
 - **Detener durante la retirada** cancela las operaciones siguientes y conserva el informe parcial. Una solicitud que TikTok ya haya recibido puede completarse. Si cierras o recargas el panel se pierde el informe y la extensión no reanuda el trabajo por sí sola.
 
-**Descargar informe** aparece al procesar el primer vídeo. El JSON contiene `removed` y `failed`. El CSV incluye `id`, `authorName`, `desc`, `url` y `status`. El estado `failed` indica que la operación quedó sin confirmar. Comprueba ese vídeo en TikTok antes de repetir. Para conservar los identificadores largos en una hoja de cálculo importa la columna `id` como texto.
+**Omitidos** cuenta los vídeos para los que la extensión no pudo identificar una acción de retirada segura antes de hacer clic. Continúa con el siguiente y se detiene tras tres omisiones consecutivas. Si guardas el progreso, los omitidos siguen pendientes de revisión manual. Si TikTok pide iniciar sesión o muestra un desafío, se interrumpe el proceso. Si el resultado de un clic no se confirma, comprueba el vídeo en TikTok antes de repetir.
+
+**Descargar informe** aparece al procesar el primer vídeo. El JSON contiene `removed`, `failed` y `skipped`. El CSV incluye `id`, `authorName`, `desc`, `url`, `reason` y `status`. Importa `id` como texto para conservar todos los dígitos. El motivo distingue el control ausente (`missing`), tapado (`covered`), inactivo (`inactive`), ambiguo (`ambiguous`) o sin estado fiable (`unknownState`). El estado `failed` indica una interrupción o una operación sin confirmar.
 
 | Si ocurre esto                                                    | Qué hacer                                                                                        |
 | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
@@ -102,7 +106,7 @@ Exporta un CSV con una fila por proceso o un JSON con el desglose diario y el re
 
 ## Privacidad y compatibilidad
 
-Proyecto independiente para cuentas propias. Usa funciones internas de la web de TikTok, que pueden cambiar o limitar el uso automatizado. Consulta las condiciones de la plataforma. La comprobación de conexión lee la primera página sin retirar nada. Si falla, revisa tu sesión y el acceso al sitio antes de seguir.
+Proyecto independiente para cuentas propias. Usa funciones internas de la web de TikTok, que pueden cambiar o limitar el uso automatizado. Consulta las condiciones de la plataforma. **Comprobar conexión** lee la primera página sin retirar nada. Si incluye un vídeo con enlace, pulsa **Comprobar el corazón del primer vídeo sin quitarlo**. La extensión lo abre en la misma pestaña de TikTok y comprueba el estado del botón. Si ves **Corazón activo detectado**, puedes empezar con una selección pequeña en Manual. La prueba de lectura no garantiza que TikTok acepte la retirada.
 
 La extensión solo solicita `storage`, `scripting` y acceso a `https://www.tiktok.com/*`. No requiere claves de desarrollador, servidores propios ni bibliotecas externas en ejecución. [Política de privacidad](PRIVACY.md).
 
@@ -147,4 +151,4 @@ La versión 3.0.0 carece de `update_url`. Instala una vez el nuevo XPI firmado s
 
 ## Licencia
 
-[Licencia de uso](LICENSE) de Jose Alvarez para las aportaciones nuevas desde la v2.1.1. Consulta los permisos de uso de los paquetes oficiales en la licencia. El código publicado previamente bajo [MIT](LICENSE-MIT) mantiene sus permisos.
+[Licencia de uso](LICENSE) de Jose Alvarez para las aportaciones nuevas desde la v2.1.1. Consulta los permisos de uso de los paquetes oficiales en la licencia. El código publicado previamente bajo [MIT](LICENSE) mantiene sus permisos.

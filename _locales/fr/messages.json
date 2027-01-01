@@ -318,7 +318,7 @@
     "message": "Annuler la republication"
   },
   "noControls": {
-    "message": "Aucun bouton de retrait clairement identifié."
+    "message": "Bouton non confirmé pour trois vidéos de suite."
   },
   "confirmChanges": {
     "message": "Confirmer les modifications"
@@ -382,5 +382,23 @@
   },
   "sectionMissing": {
     "message": "Cette section est absente ou impossible à identifier."
+  },
+  "skipped": {
+    "message": "Ignorés"
+  },
+  "skippedHint": {
+    "message": "Aucun clic de retrait sur les vidéos ignorées. Téléchargez le rapport pour voir la raison."
+  },
+  "challenge": {
+    "message": "TikTok demande une vérification. Consultez son onglet."
+  },
+  "checkHeart": {
+    "message": "Vérifier le cœur de la première vidéo sans le retirer"
+  },
+  "heartActive": {
+    "message": "Cœur actif détecté"
+  },
+  "heartUnavailable": {
+    "message": "Impossible de confirmer le cœur actif"
   }
 }

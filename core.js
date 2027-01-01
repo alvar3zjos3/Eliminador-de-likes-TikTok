@@ -137,8 +137,9 @@ export async function collect({
   }
 }
 
-export function report({ removed, failed }, format) {
-  if (format === "json") return JSON.stringify({ removed, failed }, null, 2);
+export function report({ removed, failed, skipped }, format) {
+  if (format === "json")
+    return JSON.stringify({ removed, failed, skipped }, null, 2);
   function cell(text) {
     const line = text.replace(/[\r\n\t]/g, " ");
     const safe = /^[\s\u200B-\u200F\uFEFF]*[=+\-@＝＋－＠]/u.test(line)
@@ -146,14 +147,22 @@ export function report({ removed, failed }, format) {
       : line;
     return '"' + safe.replaceAll('"', '""') + '"';
   }
-  const lines = ["id,authorName,desc,url,status"];
+  const lines = ["id,authorName,desc,url,reason,status"];
   for (const [status, rows] of [
     ["removed", removed],
     ["failed", failed],
+    ["skipped", skipped ?? []],
   ]) {
     for (const item of rows)
       lines.push(
-        [item.id, item.authorName, item.desc, item.url, status]
+        [
+          item.id,
+          item.authorName,
+          item.desc,
+          item.url,
+          item.reason ?? "",
+          status,
+        ]
           .map(cell)
           .join(","),
       );
@@ -205,20 +214,30 @@ export class Queue {
     this.signal.throwIfAborted();
   }
   async run(items, { remove, wait, results, onChange }) {
+    let consecutive = 0;
     for (const [index, item] of items.entries()) {
       if (index) await wait();
       await this.ready();
+      let result;
       try {
-        await remove(item.id);
-        results.removed.push(item);
+        result = await remove(item.id);
       } catch (error) {
-        if (!this.signal.aborted || error !== this.signal.reason)
+        if (!this.signal.aborted || error !== this.signal.reason) {
           results.failed.push(item);
-        throw error;
-      } finally {
-        if (results.removed.at(-1) === item || results.failed.at(-1) === item)
           await onChange(item);
+        }
+        throw error;
       }
+      if (result?.skipped) {
+        item.reason = result.skipped;
+        results.skipped.push(item);
+        consecutive++;
+      } else {
+        results.removed.push(item);
+        consecutive = 0;
+      }
+      await onChange(item);
+      if (consecutive >= 3) throw new Error("noControls");
     }
   }
 }

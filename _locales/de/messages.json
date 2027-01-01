@@ -318,7 +318,7 @@
     "message": "Erneute Veröffentlichung entfernen"
   },
   "noControls": {
-    "message": "Keine eindeutige Schaltfläche zum Entfernen gefunden."
+    "message": "Bei drei Videos in Folge war die Schaltfläche nicht eindeutig."
   },
   "confirmChanges": {
     "message": "Änderungen bestätigen"
@@ -382,5 +382,23 @@
   },
   "sectionMissing": {
     "message": "Dieser Bereich ist nicht sichtbar oder nicht eindeutig erkennbar."
+  },
+  "skipped": {
+    "message": "Übersprungen"
+  },
+  "skippedHint": {
+    "message": "Bei übersprungenen Videos wurde nichts entfernt. Der Bericht enthält den Grund."
+  },
+  "challenge": {
+    "message": "TikTok verlangt eine Überprüfung. Öffne den TikTok-Tab."
+  },
+  "checkHeart": {
+    "message": "Herz beim ersten Video prüfen, ohne es zu entfernen"
+  },
+  "heartActive": {
+    "message": "Aktives Herz erkannt"
+  },
+  "heartUnavailable": {
+    "message": "Aktives Herz nicht bestätigt"
   }
 }
