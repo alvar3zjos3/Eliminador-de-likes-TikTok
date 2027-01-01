@@ -282,7 +282,7 @@ test("La lectura automática exige la cuenta y sección correctas y se detiene a
   );
   assert.equal(
     (await page.evaluate(() => readGrid("reposts", "test"))).error,
-    "verifyResult",
+    "challenge",
   );
 });
 test("Nunca se pulsa Compartir ni una retirada ambigua, desactivada o sustituida", async (t) => {

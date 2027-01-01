@@ -198,7 +198,7 @@
     "message": "Confira o último vídeo antes de tentar novamente. Não haverá mais alterações."
   },
   "restart": {
-    "message": "Abra a extensão novamente mais tarde."
+    "message": "Volte ao menu para verificar a conexão ou escolher outra categoria."
   },
   "auto": {
     "message": "Automático"
@@ -366,7 +366,7 @@
     "message": "A aba do TikTok mudou ou parou de responder."
   },
   "tabNotice": {
-    "message": "Os vídeos serão abertos nessa aba. Mantenha o painel e o TikTok abertos."
+    "message": "Mantenha o painel e o TikTok abertos. A extensão pode abrir vídeos na mesma aba."
   },
   "reviewCollections": {
     "message": "Ver coleções"
@@ -400,5 +400,20 @@
   },
   "heartUnavailable": {
     "message": "Não foi possível confirmar o coração ativo"
+  },
+  "menu": {
+    "message": "Voltar ao menu"
+  },
+  "fast": {
+    "message": "Modo rápido · Remover curtidas sem abrir cada vídeo e verificar por grupos. Em caso de falha, os próximos usam o player."
+  },
+  "verifying": {
+    "message": "Conferindo alterações na lista do TikTok…"
+  },
+  "partialDone": {
+    "message": "Algumas alterações ficaram sem confirmação"
+  },
+  "uncertainHint": {
+    "message": "Confira no TikTok os vídeos sem confirmação indicados no relatório antes de repetir."
   }
 }

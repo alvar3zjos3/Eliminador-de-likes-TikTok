@@ -6,16 +6,18 @@ Gestiona **Me gusta, Compartidos y Favoritos** en la web de TikTok. Elige una ca
   <img src="docs/ventana.png" alt="Ventana de la extensión con el modo automático seleccionado" width="390">
 </p>
 
-## Versión 3.2.3
+## Versión 3.2.4
 
-TikTok también identifica el reproductor principal como `recommend-list-item-container`. La versión anterior lo descartaba junto con las recomendaciones. Esta versión distingue el control del artículo actual de los vídeos precargados, permite comprobar el corazón sin pulsarlo y espera más tiempo a que la página termine de mostrar los controles.
+**Volver al menú** permite regresar desde el diagnóstico, la selección y los resultados en el mismo panel. **Comprobar conexión** usa la categoría elegida. En Compartidos y Favoritos muestra los primeros vídeos de la lista en modo de lectura. En Me gusta puedes comprobar el corazón del primer vídeo sin pulsarlo.
+
+**Modo rápido para Me gusta** aparece activado en la confirmación si TikTok ofrece la información de sesión necesaria. Puedes desmarcarlo para usar el reproductor. La extensión envía una retirada por vídeo desde la página de TikTok y comprueba la primera por separado. Después verifica la lista en grupos de hasta seis. No abre un reproductor por vídeo mientras funcione este modo. Los intervalos entre acciones se mantienen.
 
 1. Inicia sesión en [TikTok](https://www.tiktok.com/) y abre la extensión desde esa pestaña. Sirven el inicio, el perfil o un vídeo. Si hay varias pestañas de TikTok en la ventana, activa la que quieres usar. Guarda cualquier trabajo antes de empezar.
 2. Elige **Me gusta**, **Compartidos** (republicaciones propias) o **Favoritos** (vídeos guardados). Usa **Automático** para procesar la categoría tras una confirmación o **Manual** para elegir vídeos. Comprueba el usuario antes de confirmar.
-3. Mantén abiertos el panel de la extensión y la pestaña de TikTok. La extensión navega por esa misma pestaña. Puedes quedarte en el panel mientras se leen los vídeos y se retiran uno a uno. Evita cambiar la página o la cuenta durante el proceso.
-4. Mientras se lee la lista, **Retirados** permanece en cero. **Detener** permite revisar y confirmar una selección parcial. Cada retirada usa el control de TikTok y solo cuenta si la extensión comprueba el estado contrario al recargar el vídeo. Si el resultado es incierto, se detiene sin repetir el clic.
+3. Mantén abiertos el panel de la extensión y la pestaña de TikTok. Puedes quedarte en el panel durante la lectura y la retirada. La extensión puede navegar por esa misma pestaña. Evita cambiar la página o la cuenta durante el proceso.
+4. Mientras se lee la lista, **Retirados** permanece en cero. **Detener** permite revisar y confirmar una selección parcial. Solo se cuentan los cambios verificados. El modo rápido vuelve a consultar la lista y comprueba qué identificadores desaparecieron. El modo de reproductor recarga el vídeo y comprueba su estado.
 
-Para **Compartidos y Favoritos**, la extensión abre tu perfil, cambia a la sección elegida y desplaza la cuadrícula. TikTok puede ocultar vídeos o cargar solo una parte. El resultado se refiere a los vídeos detectados. Quedan fuera las fotos, los mensajes privados, los enlaces enviados a terceros y los controles exclusivos de la aplicación móvil.
+Para **Compartidos y Favoritos**, la extensión consulta directamente las páginas de la lista elegida. Si la primera página no se puede leer o llega vacía, intenta localizar la sección en tu perfil. La retirada utiliza el reproductor de cada vídeo. TikTok puede ocultar vídeos o cargar solo una parte. El resultado se refiere a los vídeos detectados. Quedan fuera las fotos, los mensajes privados, los enlaces enviados a terceros y los controles exclusivos de la aplicación móvil.
 
 **Me gusta** corresponde a los corazones que tú diste en la sección **Perfil → Me gusta**. El contador al lado de tus seguidores indica los Me gusta recibidos y no cambia con esta acción. La extensión consulta tu lista por páginas. Si la primera consulta falla por conexión o tarda demasiado y no hay filtros, intenta leer la sección Me gusta del perfil. Solo esta categoría admite los filtros y excepciones.
 
@@ -46,7 +48,7 @@ Descarga el paquete de tu navegador desde la [última versión oficial](https://
 
 - **Escritorio**. Guarda el XPI sin descomprimirlo. En `about:addons`, abre el engranaje, elige **Instalar complemento desde archivo**, selecciona el XPI y comprueba el acceso a TikTok.
 - **Android**. En Firefox 142 o posterior, guarda el XPI. En **Ajustes → Acerca de Firefox** toca el logotipo cinco veces. Vuelve a Ajustes y elige **Instalar extensión desde archivo** si está disponible. Comprueba el resultado en el navegador.
-- **Prueba temporal de la 3.2.3 en escritorio**. En un perfil de prueba abre `about:debugging#/runtime/this-firefox`, pulsa **Cargar complemento temporal** y selecciona `tiktok-3.2.3-firefox.zip`. La carga temporal se pierde al reiniciar.
+- **Prueba temporal de la 3.2.4 en escritorio**. En un perfil de prueba abre `about:debugging#/runtime/this-firefox`, pulsa **Cargar complemento temporal** y selecciona `tiktok-3.2.4-firefox.zip`. La carga temporal se pierde al reiniciar.
 - **Actualizaciones**. La 3.0.0 necesita una primera actualización manual al nuevo XPI firmado. Desde la 3.2.0, Firefox podrá consultar [el catálogo de GitHub](firefox/updates.json) para las versiones firmadas posteriores. El ZIP de pruebas no sirve para una instalación permanente.
 
 Después de actualizar, recarga la pestaña de TikTok antes de empezar. En móviles, el sistema puede suspender pestañas en segundo plano y TikTok puede mostrar una versión distinta de la web. Las pruebas en ordenador no garantizan la ejecución en un teléfono.
@@ -65,7 +67,7 @@ Después de actualizar, recarga la pestaña de TikTok antes de empezar. En móvi
 
 - **Filtrar por palabras** funciona en ambos modos. Se procesa un vídeo si su descripción incluye cualquiera de las palabras o frases separadas por comas. Se ignoran las mayúsculas. Se admiten tildes y emojis. Un filtro vacío bloquea el inicio.
 - **Manual** muestra la lista antes de hacer cambios. Desmarca los vídeos que quieras conservar o desactiva **Seleccionar todo** y marca solo los que quieras quitar. La selección se mantiene al cambiar de página. Pulsa **Continuar**, revisa la cuenta y la cantidad y confirma.
-- **Tiempos e informe** permite elegir un intervalo de 1 a 10 segundos o una lista de valores entre los que se elige al azar. Con un único valor, el intervalo es fijo. La pausa entre páginas admite de 0 a 120 segundos.
+- **Tiempos e informe** permite elegir un intervalo de 1 a 10 segundos o una lista de valores entre los que se elige al azar. Con un único valor, el intervalo es fijo. La pausa entre páginas admite de 0 a 120 segundos. El valor inicial es de un segundo. Las preferencias existentes se conservan.
 
 ### Filtros avanzados
 
@@ -80,6 +82,8 @@ Filtra por fecha de **publicación del vídeo** (ambos días incluidos, UTC), cr
 - Comprueba la cuenta y la cantidad en el diálogo. **Quitar Me gusta** procesa únicamente esa selección. **Volver a la lista** permite corregirla y **Cancelar** termina sin cambios. Si la selección está vacía, el proceso termina directamente.
 - Si no detienes el modo Automático, sigue vigente la confirmación inicial y los Me gusta se quitan al terminar la lectura completa.
 - **Detener durante la retirada** cancela las operaciones siguientes y conserva el informe parcial. Una solicitud que TikTok ya haya recibido puede completarse. Si cierras o recargas el panel se pierde el informe y la extensión no reanuda el trabajo por sí sola.
+
+Si el modo rápido no puede verificar el grupo, los intentos sin confirmar quedan en el informe. Los vídeos que aún no se han enviado pasan al reproductor. Allí un fallo aislado de verificación permite seguir con el siguiente vídeo. Tres incidencias seguidas, un cambio de cuenta, una verificación de TikTok o un límite de solicitudes detienen el proceso. La extensión nunca reenvía automáticamente un intento incierto en la misma tarea.
 
 **Omitidos** cuenta los vídeos para los que la extensión no pudo identificar una acción de retirada segura antes de hacer clic. Continúa con el siguiente y se detiene tras tres omisiones consecutivas. Si guardas el progreso, los omitidos siguen pendientes de revisión manual. Si TikTok pide iniciar sesión o muestra un desafío, se interrumpe el proceso. Si el resultado de un clic no se confirma, comprueba el vídeo en TikTok antes de repetir.
 
@@ -96,7 +100,7 @@ Filtra por fecha de **publicación del vídeo** (ambos días incluidos, UTC), cr
 
 Activa **Guardar progreso e historial en este dispositivo** en la confirmación. Si cierras el panel durante la retirada, abre **Historial → Revisar pendientes** con la misma cuenta. La extensión vuelve a leer la categoría guardada y ofrece solo los pendientes que todavía existen. Revisa la selección antes de confirmar. Al continuar se sustituye la cola anterior por la nueva selección. Una operación interrumpida en pleno envío nunca se reintenta automáticamente. Puedes guardar otra selección aunque haya listas pendientes. Las anteriores se mantienen por separado en Historial.
 
-El tiempo estimado refleja las pausas configuradas. La velocidad de TikTok y el tiempo que dejes la tarea en pausa pueden alargarlo.
+El tiempo estimado parte de las pausas configuradas y se ajusta al tiempo observado. La velocidad de TikTok y el tiempo que dejes la tarea en pausa pueden alargarlo.
 
 ### Actividad e informes
 
@@ -106,7 +110,7 @@ Exporta un CSV con una fila por proceso o un JSON con el desglose diario y el re
 
 ## Privacidad y compatibilidad
 
-Proyecto independiente para cuentas propias. Usa funciones internas de la web de TikTok, que pueden cambiar o limitar el uso automatizado. Consulta las condiciones de la plataforma. **Comprobar conexión** lee la primera página sin retirar nada. Si incluye un vídeo con enlace, pulsa **Comprobar el corazón del primer vídeo sin quitarlo**. La extensión lo abre en la misma pestaña de TikTok y comprueba el estado del botón. Si ves **Corazón activo detectado**, puedes empezar con una selección pequeña en Manual. La prueba de lectura no garantiza que TikTok acepte la retirada.
+Proyecto independiente para cuentas propias. Usa funciones internas de la web de TikTok, que pueden cambiar o limitar el uso automatizado. Consulta las condiciones de la plataforma. **Comprobar conexión** consulta la lista elegida sin retirar nada. Si la primera página de Me gusta incluye un vídeo con enlace, pulsa **Comprobar el corazón del primer vídeo sin quitarlo**. La extensión lo abre en la misma pestaña de TikTok y comprueba el estado del botón. Si ves **Corazón activo detectado**, puedes empezar con una selección pequeña en Manual. La prueba de lectura no garantiza que TikTok acepte la retirada.
 
 La extensión solo solicita `storage`, `scripting` y acceso a `https://www.tiktok.com/*`. No requiere claves de desarrollador, servidores propios ni bibliotecas externas en ejecución. [Política de privacidad](PRIVACY.md).
 

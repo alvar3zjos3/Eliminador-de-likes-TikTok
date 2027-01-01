@@ -4,6 +4,11 @@ import { byId as el, t } from "./common.js";
 import { defaults, keywords, preferences } from "./core.js";
 
 import { rules } from "./rules.js";
+const inTab = location.hash === "#menu";
+const previous = inTab
+  ? JSON.parse(sessionStorage.getItem("returnMenu") || "null")
+  : null;
+if (inTab) document.body.classList.add("standalone");
 let advanced = {};
 const fields = ["after", "before", "authors", "tags", "exclude"];
 el("openRules").onclick = () => {
@@ -88,7 +93,13 @@ function showError(message) {
 }
 
 async function launch(job) {
-  const sourceId = await sourceTab();
+  const bound = previous?.sourceId;
+  const original = Number.isInteger(bound)
+    ? await webext.tabs.get(bound).catch(() => null)
+    : null;
+  const sourceId = original?.url?.startsWith("https://www.tiktok.com/")
+    ? bound
+    : await sourceTab();
   if (sourceId === null) {
     showError("openTab");
     el("review").disabled = el("inspect").disabled = false;
@@ -99,9 +110,12 @@ async function launch(job) {
     [key]: { ...job, sourceId, created: Date.now() },
   });
   try {
-    await webext.tabs.create({
-      url: webext.runtime.getURL("review.html") + "#" + key,
-    });
+    const url = webext.runtime.getURL("review.html") + "#" + key;
+    if (inTab) {
+      location.replace(url);
+      return;
+    }
+    await webext.tabs.create({ url });
   } catch (error) {
     await webext.storage.session.remove(key);
     throw error;
@@ -122,7 +136,11 @@ el("reviewCollections").onclick = async () => {
 el("inspect").onclick = async () => {
   el("inspect").disabled = true;
   try {
-    await launch({ strategy: "inspect" });
+    await launch({
+      strategy: "inspect",
+      kind: form.elements.kind.value,
+      mode: "all",
+    });
   } catch {
     showError("unavailable");
     el("inspect").disabled = false;
@@ -183,6 +201,9 @@ try {
       tlvrConfig: { ...config, useKeywords: !!tlvrConfig.useKeywords },
     });
   }
+  if (["likes", "bookmarks", "reposts"].includes(previous?.kind))
+    form.elements.kind.value = previous.kind;
+  if (previous?.strategy === "manual") form.elements.strategy.value = "manual";
   el("mode").value = config.requestIntervalMode;
   el("min").value = config.requestIntervalRange.min;
   el("max").value = config.requestIntervalRange.max;

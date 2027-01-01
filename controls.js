@@ -429,7 +429,8 @@ export async function inspectControl(
   let since = null;
   for (let i = 0; i < 24; i++) {
     await new Promise((resolve) => setTimeout(resolve, 500));
-    if (!valid()) return false;
+    if (!valid())
+      return challenge() ? "challenge" : login() ? "loginRequired" : false;
     const original = matches(0, true),
       inverse = matches(1, true);
     if (original.length > 1 || inverse.length > 1) return false;
@@ -452,6 +453,7 @@ export async function inspect(tab, kind, expected) {
   const target = { tabId: tab.id };
   const frame = await execute(target, readContext, [], "MAIN");
   const account = frame.result;
+  if (account?.error === "challenge") throw new Error("challenge");
   if (
     typeof account?.uniqueId !== "string" ||
     !/^[a-z0-9._]{1,64}$/i.test(account.uniqueId) ||
@@ -493,6 +495,8 @@ export async function inspect(tab, kind, expected) {
         ...args,
         expected ? "automatic" : true,
       ]);
+      if (["challenge", "loginRequired"].includes(outcome.result))
+        throw new Error(outcome.result);
       if (expected && outcome.result === "refresh") return;
       if (outcome.result !== true) throw new Error("verifyResult");
     },

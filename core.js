@@ -2,7 +2,7 @@ export const defaults = {
   requestIntervalMode: "range",
   requestIntervalRange: { min: 2, max: 4 },
   requestIntervalSet: [1, 3, 5],
-  pagePauseSeconds: 5,
+  pagePauseSeconds: 1,
   exportFileType: "csv",
 };
 
@@ -225,6 +225,12 @@ export class Queue {
         if (!this.signal.aborted || error !== this.signal.reason) {
           results.failed.push(item);
           await onChange(item);
+          if (
+            error.message === "verifyResult" &&
+            ++consecutive < 3 &&
+            index + 1 < items.length
+          )
+            continue;
         }
         throw error;
       }

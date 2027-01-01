@@ -198,7 +198,7 @@
     "message": "Tekrar denemeden önce son videoyu kontrol et. Başka değişiklik yapılmayacak."
   },
   "restart": {
-    "message": "Uzantıyı daha sonra tekrar aç."
+    "message": "Bağlantıyı kontrol etmek veya başka kategori seçmek için menüye dön."
   },
   "auto": {
     "message": "Otomatik"
@@ -366,7 +366,7 @@
     "message": "TikTok sekmesi değişti veya yanıt vermiyor."
   },
   "tabNotice": {
-    "message": "Videolar bu sekmede açılacak. Paneli ve TikTok'u açık tut."
+    "message": "Paneli ve TikTok’u açık tut. Eklenti videoları aynı sekmede açabilir."
   },
   "reviewCollections": {
     "message": "Koleksiyonları incele"
@@ -400,5 +400,20 @@
   },
   "heartUnavailable": {
     "message": "Etkin kalp doğrulanamadı"
+  },
+  "menu": {
+    "message": "Menüye dön"
+  },
+  "fast": {
+    "message": "Hızlı mod · Her videoyu açmadan beğenileri kaldır ve gruplar halinde doğrula. Başarısız olursa sıradaki videolar oynatıcıda açılır."
+  },
+  "verifying": {
+    "message": "TikTok listesindeki değişiklikler kontrol ediliyor…"
+  },
+  "partialDone": {
+    "message": "Bazı değişiklikler doğrulanamadı"
+  },
+  "uncertainHint": {
+    "message": "Tekrar denemeden önce rapordaki doğrulanmamış videoları TikTok’ta kontrol et."
   }
 }

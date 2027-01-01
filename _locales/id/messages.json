@@ -198,7 +198,7 @@
     "message": "Periksa video terakhir sebelum mencoba lagi. Tidak ada perubahan lain."
   },
   "restart": {
-    "message": "Buka lagi ekstensi nanti."
+    "message": "Kembali ke menu untuk memeriksa koneksi atau memilih kategori lain."
   },
   "auto": {
     "message": "Otomatis"
@@ -366,7 +366,7 @@
     "message": "Tab TikTok berubah atau tidak merespons."
   },
   "tabNotice": {
-    "message": "Video dibuka di tab ini. Biarkan panel dan TikTok terbuka."
+    "message": "Biarkan panel dan TikTok terbuka. Ekstensi dapat membuka video pada tab yang sama."
   },
   "reviewCollections": {
     "message": "Tinjau koleksi"
@@ -400,5 +400,20 @@
   },
   "heartUnavailable": {
     "message": "Hati aktif tidak dapat dikonfirmasi"
+  },
+  "menu": {
+    "message": "Kembali ke menu"
+  },
+  "fast": {
+    "message": "Mode cepat · Hapus suka tanpa membuka setiap video dan periksa per grup. Jika gagal, video berikutnya menggunakan pemutar."
+  },
+  "verifying": {
+    "message": "Memeriksa perubahan di daftar TikTok…"
+  },
+  "partialDone": {
+    "message": "Ada perubahan yang belum dikonfirmasi"
+  },
+  "uncertainHint": {
+    "message": "Periksa video yang belum dikonfirmasi di laporan dan di TikTok sebelum mencoba lagi."
   }
 }

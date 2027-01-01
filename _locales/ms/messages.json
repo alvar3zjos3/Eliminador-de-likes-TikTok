@@ -198,7 +198,7 @@
     "message": "Semak video terakhir sebelum mencuba lagi. Tiada perubahan lanjut."
   },
   "restart": {
-    "message": "Buka sambungan semula nanti."
+    "message": "Kembali ke menu untuk menyemak sambungan atau memilih kategori lain."
   },
   "auto": {
     "message": "Automatik"
@@ -366,7 +366,7 @@
     "message": "Tab TikTok berubah atau tidak bertindak balas."
   },
   "tabNotice": {
-    "message": "Video dibuka pada tab ini. Biarkan panel dan TikTok terbuka."
+    "message": "Biarkan panel dan TikTok terbuka. Sambungan boleh membuka video pada tab yang sama."
   },
   "reviewCollections": {
     "message": "Semak koleksi"
@@ -400,5 +400,20 @@
   },
   "heartUnavailable": {
     "message": "Hati aktif tidak dapat disahkan"
+  },
+  "menu": {
+    "message": "Kembali ke menu"
+  },
+  "fast": {
+    "message": "Mod pantas · Alih keluar suka tanpa membuka setiap video dan semak mengikut kumpulan. Jika gagal, video berikutnya menggunakan pemain."
+  },
+  "verifying": {
+    "message": "Menyemak perubahan dalam senarai TikTok…"
+  },
+  "partialDone": {
+    "message": "Sesetengah perubahan belum disahkan"
+  },
+  "uncertainHint": {
+    "message": "Semak video yang belum disahkan dalam laporan dan di TikTok sebelum mencuba lagi."
   }
 }

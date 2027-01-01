@@ -21,6 +21,7 @@ const files = [
   "history.js",
   "controls.js",
   "automation.js",
+  "batches.js",
   "activity.js",
   "common.js",
   "core.js",

@@ -79,11 +79,11 @@ export async function begin(
     },
     async reserve() {
       current.next++;
-      entry.uncertain = 1;
+      entry.uncertain++;
       await storage.set({ batch: current, timeline: history });
     },
     async confirm() {
-      entry.uncertain = 0;
+      entry.uncertain--;
       entry.done++;
       if (entry.done === entry.size && !deferred.length)
         await storage.set({ timeline: history, batch: null, ids: [] });

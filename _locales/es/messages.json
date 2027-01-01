@@ -195,10 +195,10 @@
     "message": "TikTok tardó demasiado en responder"
   },
   "check": {
-    "message": "La cola se ha detenido. Revisa el último vídeo antes de repetir la operación."
+    "message": "Revisa en el informe los vídeos sin confirmar. No se volverán a enviar automáticamente."
   },
   "restart": {
-    "message": "Para volver a intentarlo, abre la extensión más tarde."
+    "message": "Vuelve al menú para comprobar la conexión o elegir otra categoría."
   },
   "auto": {
     "message": "Automático"
@@ -261,7 +261,7 @@
     "message": "No hay procesos guardados."
   },
   "interrupted": {
-    "message": "Comprueba en TikTok la última operación sin confirmar. Se excluye al reanudar."
+    "message": "Revisa las operaciones sin confirmar en TikTok. Se excluyen al reanudar."
   },
   "advanced": {
     "message": "Filtros avanzados"
@@ -351,7 +351,7 @@
     "message": "Favoritos"
   },
   "gridHint": {
-    "message": "La extensión busca los vídeos en esta sección de tu perfil."
+    "message": "La extensión consulta esta lista de tu cuenta y puede abrir tu perfil si hace falta."
   },
   "gridNotice": {
     "message": "Tras confirmar, se quitarán los elementos detectados en esta sección de tu perfil. TikTok puede ocultar vídeos. Mantén las pestañas abiertas."
@@ -366,7 +366,7 @@
     "message": "La pestaña de TikTok cambió o dejó de responder."
   },
   "tabNotice": {
-    "message": "La extensión usará esa pestaña para navegar por los vídeos. Mantén el panel y TikTok abiertos."
+    "message": "Mantén el panel y TikTok abiertos. La extensión puede navegar por los vídeos en esa misma pestaña."
   },
   "reviewCollections": {
     "message": "Revisar colecciones"
@@ -381,7 +381,7 @@
     "message": "Quitar un vídeo de Favoritos también puede sacarlo de tus colecciones."
   },
   "sectionMissing": {
-    "message": "TikTok no muestra esta sección o no permite identificarla."
+    "message": "No se pudo leer la lista ni identificar la sección en el perfil."
   },
   "skipped": {
     "message": "Omitidos"
@@ -400,5 +400,20 @@
   },
   "heartUnavailable": {
     "message": "No se pudo confirmar el corazón activo"
+  },
+  "menu": {
+    "message": "Volver al menú"
+  },
+  "fast": {
+    "message": "Modo rápido · Quitar Me gusta sin abrir cada vídeo y verificar por grupos. Si falla, los siguientes se procesarán en el reproductor."
+  },
+  "verifying": {
+    "message": "Comprobando los cambios en la lista de TikTok…"
+  },
+  "partialDone": {
+    "message": "Quedaron cambios sin confirmar"
+  },
+  "uncertainHint": {
+    "message": "Revisa en TikTok los vídeos sin confirmar antes de repetir. Puedes identificarlos en el informe."
   }
 }

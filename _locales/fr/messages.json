@@ -198,7 +198,7 @@
     "message": "Vérifiez la dernière vidéo sur TikTok avant de réessayer. Aucune autre modification."
   },
   "restart": {
-    "message": "Rouvrez l’extension plus tard."
+    "message": "Retournez au menu pour vérifier la connexion ou changer de catégorie."
   },
   "auto": {
     "message": "Automatique"
@@ -366,7 +366,7 @@
     "message": "L’onglet TikTok a changé ou ne répond plus."
   },
   "tabNotice": {
-    "message": "Les vidéos défileront dans cet onglet. Garde TikTok et le panneau ouverts."
+    "message": "Gardez le panneau et TikTok ouverts. L’extension peut parcourir les vidéos dans cet onglet."
   },
   "reviewCollections": {
     "message": "Consulter les collections"
@@ -400,5 +400,20 @@
   },
   "heartUnavailable": {
     "message": "Impossible de confirmer le cœur actif"
+  },
+  "menu": {
+    "message": "Retour au menu"
+  },
+  "fast": {
+    "message": "Mode rapide · Retirer les mentions J’aime sans ouvrir chaque vidéo et vérifier par groupes. En cas d’échec, les suivantes passent par le lecteur."
+  },
+  "verifying": {
+    "message": "Vérification dans la liste TikTok…"
+  },
+  "partialDone": {
+    "message": "Certaines modifications restent à confirmer"
+  },
+  "uncertainHint": {
+    "message": "Consultez les vidéos non confirmées dans le rapport et vérifiez-les sur TikTok avant de réessayer."
   }
 }

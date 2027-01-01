@@ -341,7 +341,7 @@ test("Firefox solo anuncia XPI firmados con versión, ID y huella coincidentes",
 });
 
 import { request } from "../tiktok.js";
-test("La API interna solo lee la lista y no envía retiradas", async (t) => {
+test("La consulta de Me gusta solo lee la lista y no envía retiradas", async (t) => {
   const original = globalThis.location;
   t.after(() => {
     if (original === undefined) delete globalThis.location;
@@ -396,4 +396,108 @@ test("Omitir sin clic permite continuar y tres omisiones seguidas detienen la co
   assert.equal(results.skipped.length, 5);
   assert.match(report(results, "csv"), /"covered","skipped"/);
   assert.deepEqual(JSON.parse(report(results, "json")), results);
+});
+
+import { comparePage, runBatches } from "../batches.js";
+test("Un desplazamiento de la página nunca confirma un Me gusta", () => {
+  const before = { ids: ["1", "2", "3", "4"], more: true };
+  const sent = new Set(["1", "2"]);
+  assert.ok(
+    comparePage(before, { ids: ["3", "4", "5", "6"], more: true }, sent),
+  );
+  assert.ok(
+    comparePage(before, { ids: ["2", "3", "4", "5"], more: true }, sent),
+  );
+  assert.ok(!comparePage(before, { ids: ["4", "5", "6"], more: true }, sent));
+  assert.ok(!comparePage(before, { ids: [], more: false }, sent));
+});
+
+test("Una verificación aislada fallida sigue con el siguiente ID sin repetirlo", async () => {
+  const results = { removed: [], failed: [], skipped: [] };
+  const writes = [];
+  await new Queue().run([{ id: "1" }, { id: "2" }], {
+    results,
+    wait: async () => {},
+    onChange: async () => {},
+    remove: async (id) => {
+      writes.push(id);
+      if (id === "1") throw new Error("verifyResult");
+    },
+  });
+  assert.deepEqual(writes, ["1", "2"]);
+  assert.deepEqual(results.removed, [{ id: "2" }]);
+  assert.deepEqual(results.failed, [{ id: "1" }]);
+});
+
+test("El modo rápido conserva los resultados parciales y solo reintenta lecturas", async (t) => {
+  const results = { removed: [], failed: [], skipped: [] };
+  const writes = [];
+  let reads = 0;
+  const queue = new Queue();
+  const api = {
+    ensure: async () => {},
+    unlike: async (id) => writes.push(id),
+    list: async () => ({
+      hasMore: false,
+      itemList: (reads++ === 0
+        ? ["1", "2", "3", "4"]
+        : writes.length === 1
+          ? ["2", "3", "4"]
+          : ["3", "4"]
+      ).map((id) => ({ id })),
+    }),
+  };
+  const count = await runBatches([{ id: "1" }, { id: "2" }, { id: "3" }], {
+    api,
+    queue,
+    results,
+    progress: () => {},
+    wait: async () => {},
+    reserve: async () => {},
+    onChange: async () => {},
+    verifying: () => {},
+  });
+  assert.equal(count, 3);
+  assert.deepEqual(writes, ["1", "2", "3"]);
+  assert.deepEqual(
+    results.removed.map((item) => item.id),
+    ["1", "2"],
+  );
+  assert.deepEqual(
+    results.failed.map((item) => item.id),
+    ["3"],
+  );
+  assert.equal(reads, 5);
+});
+
+test("Un límite de TikTok detiene el modo rápido y no permite una segunda escritura", async () => {
+  const writes = [];
+  const api = {
+    ensure: async () => {},
+    list: async () => ({
+      hasMore: false,
+      itemList: [{ id: "1" }, { id: "2" }],
+    }),
+    unlike: async (id) => {
+      writes.push(id);
+      throw new Error("rateLimited");
+    },
+  };
+  const results = { removed: [], failed: [], skipped: [] };
+  await assert.rejects(
+    runBatches([{ id: "1" }, { id: "2" }], {
+      api,
+      queue: new Queue(),
+      results,
+      wait: async () => {},
+      progress: () => {},
+      onChange: async () => {},
+      reserve: async () => {},
+      verifying: () => {},
+    }),
+    /rateLimited/,
+  );
+  assert.deepEqual(writes, ["1"]);
+  assert.deepEqual(results.removed, []);
+  assert.equal(results.failed[0].reason, "rateLimited");
 });

@@ -364,3 +364,146 @@ test("Sin conexión a la lista, Manual lee únicamente los vídeos de la pestañ
   );
   assert.deepEqual(paths, ["/foryou", "/api/favorite/item_list/", "/@test"]);
 });
+
+test("Comprobar conexión distingue las tres listas y permite volver sin abrir otra pestaña", async (t) => {
+  const pattern = "https://www.tiktok.com/**";
+  const paths = [];
+  await context.route(pattern, (route) => {
+    const url = new URL(route.request().url());
+    paths.push(url.pathname);
+    if (url.pathname === "/foryou")
+      return route.fulfill({
+        contentType: "text/html",
+        body: '<script>window.__$UNIVERSAL_DATA$__={__DEFAULT_SCOPE__:{"webapp.app-context":{user:{uniqueId:"test",secUid:"one"}}}}</script>',
+      });
+    return route.fulfill({
+      json: {
+        status_code: 0,
+        itemList: [
+          {
+            id: url.pathname.includes("repost") ? "88" : "99",
+            author: { uniqueId: "a" },
+            desc: "prueba",
+          },
+        ],
+        hasMore: false,
+      },
+    });
+  });
+  t.after(() => context.unroute(pattern));
+  const original = await context.newPage();
+  await original.goto("https://www.tiktok.com/foryou");
+  await popup.bringToFront();
+  const next = context.waitForEvent("page", {
+    predicate: (p) => p.url().startsWith(extension + "review"),
+  });
+  await popup.click("#inspect");
+  const panel = await next;
+  await panel.waitForSelector("#checkHeart");
+  for (const [kind, id] of [
+    ["reposts", "88"],
+    ["bookmarks", "99"],
+  ]) {
+    await panel.click("#menu");
+    await panel.waitForSelector("#inspect:enabled");
+    await panel.check('input[value="' + kind + '"]');
+    await panel.click("#inspect");
+    await panel.waitForSelector("#list a");
+    assert.ok(
+      (await panel.locator("#list a").first().getAttribute("href")).endsWith(
+        "/" + id,
+      ),
+    );
+    assert.equal(await panel.locator("#stop").isVisible(), false);
+    assert.equal(await panel.locator("#checkHeart").isVisible(), false);
+    assert.equal(
+      context.pages().filter((p) => p.url().startsWith(extension + "review"))
+        .length,
+      1,
+    );
+  }
+  await panel.click("#menu");
+  await panel.waitForSelector("#review:enabled");
+  assert.ok(await panel.isChecked('input[value="bookmarks"]'));
+  assert.deepEqual(paths, [
+    "/foryou",
+    "/api/favorite/item_list/",
+    "/api/repost/item_list/",
+    "/api/user/collect/item_list/",
+  ]);
+});
+
+test(
+  "Modo rápido instalado verifica grupos y no abre reproductores",
+  { timeout: 45000 },
+  async (t) => {
+    const pattern = "https://www.tiktok.com/**";
+    const ids = ["11", "22", "33", "44"];
+    const posts = [],
+      lists = [],
+      views = [];
+    await context.route(pattern, (route) => {
+      const request = route.request(),
+        url = new URL(request.url());
+      if (url.pathname === "/api/favorite/item_list/") {
+        lists.push(ids.slice());
+        return route.fulfill({
+          json: {
+            status_code: 0,
+            itemList: ids.map((id) => ({ id, author: { uniqueId: "a" } })),
+            hasMore: false,
+          },
+        });
+      }
+      if (url.pathname === "/api/commit/item/digg/") {
+        const id = url.searchParams.get("aweme_id");
+        posts.push([
+          request.method(),
+          id,
+          url.searchParams.get("type"),
+          request.headers()["tt-csrf-token"] === "test-only",
+        ]);
+        if (ids.includes(id)) ids.splice(ids.indexOf(id), 1);
+        return route.fulfill({ json: { status_code: 0, is_digg: 0 } });
+      }
+      views.push(url.pathname);
+      return route.fulfill({
+        contentType: "text/html",
+        body: '<script>window.__$UNIVERSAL_DATA$__={__DEFAULT_SCOPE__:{"webapp.app-context":{csrfToken:"test-only",user:{uniqueId:"test",secUid:"one"}}}}</script>',
+      });
+    });
+    t.after(() => context.unroute(pattern));
+    const source = await context.newPage();
+    await source.goto("https://www.tiktok.com/foryou");
+    await popup.bringToFront();
+    await popup.click("summary");
+    await popup.fill("#min", "1");
+    await popup.fill("#max", "1");
+    const next = context.waitForEvent("page", {
+      predicate: (p) => p.url().startsWith(extension + "review"),
+    });
+    await popup.click("#review");
+    const panel = await next;
+    await panel.waitForSelector("#fastAuto");
+    assert.deepEqual(posts, []);
+    await panel.check("#keepAuto");
+    await panel.click("#startAuto");
+    await panel.waitForSelector("#stop[hidden]", {
+      state: "attached",
+      timeout: 30000,
+    });
+    assert.equal(await panel.textContent("#done"), "4");
+    assert.equal(await panel.textContent("#failed"), "0");
+    assert.deepEqual(views, ["/foryou"]);
+    assert.deepEqual(
+      posts,
+      ["11", "22", "33", "44"].map((id) => ["POST", id, "0", true]),
+    );
+    assert.deepEqual(lists.slice(-2), [["22", "33", "44"], []]);
+    const saved = await panel.evaluate(() => chrome.storage.local.get(null));
+    assert.equal(saved.timeline[0].done, 4);
+    assert.equal(saved.timeline[0].uncertain, 0);
+    assert.equal(saved.batch, null);
+    assert.ok(!JSON.stringify(saved).includes("test-only"));
+  },
+);

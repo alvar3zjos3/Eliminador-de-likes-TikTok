@@ -27,7 +27,7 @@ export function readGrid(kind, handle, identity, activate) {
       '[id^="captcha-"],[role="dialog"] img[alt="Captcha" i],[data-e2e="captcha"],iframe[src*="captcha"]',
     )
   )
-    return { error: "verifyResult" };
+    return { error: "challenge" };
   const visible = (el) =>
     el.getClientRects().length &&
     !el.closest(
@@ -49,7 +49,11 @@ export function readGrid(kind, handle, identity, activate) {
   // TikTok a veces coloca el identificador dentro del elemento con rol de pestaña.
   const tabs = [
     ...new Set(
-      [...document.querySelectorAll('[role=tab],[data-e2e^="user-tab-"]')]
+      [
+        ...document.querySelectorAll(
+          '[role=tab],[data-e2e^="user-tab-"],[data-e2e="repost-tab"],[data-e2e="favorites-tab"],[data-e2e="liked-tab"]',
+        ),
+      ]
         .filter(visible)
         .map((el) => el.closest("[role=tab]") ?? el),
     ),
@@ -82,8 +86,25 @@ export function readGrid(kind, handle, identity, activate) {
   const activeList = [
     ...document.querySelectorAll('[data-e2e="' + currentList + '"]'),
   ].find(visible);
+  const aliases = repost
+    ? ["repost-item-list", "user-reposted-item-list", "reposts-item-list"]
+    : folders
+      ? ["user-collection-item-list"]
+      : liked
+        ? ["liked-item-list"]
+        : [
+            "user-favorites-item-list",
+            "favorite-item-list",
+            "user-collect-item-list",
+          ];
+  const alternative = [
+    ...document.querySelectorAll(
+      aliases.map((name) => '[data-e2e="' + name + '"]').join(","),
+    ),
+  ].filter(visible);
   const panel =
     activeList ||
+    (alternative.length === 1 && alternative[0]) ||
     [
       ...document.querySelectorAll(
         '[data-e2e="user-' +
@@ -160,14 +181,28 @@ export function readGrid(kind, handle, identity, activate) {
     posts &&
     !collections.contains(posts) &&
     !posts.contains(collections);
+  const main = tab.closest("main") || document.querySelector("main");
+  const groups = new Set(
+    [
+      ...(main?.querySelectorAll(
+        '[data-e2e="user-post-item"],[data-e2e="user-repost-item"],[data-e2e="user-favorite-item"]',
+      ) ?? []),
+    ]
+      .filter(visible)
+      .map((card) => card.parentElement),
+  );
+  const cardGrid = groups.size === 1 && !liked ? [...groups][0] : null;
   if (activate && !selected(tab) && !panel && !submenu) {
     if (tab.matches("[disabled],[aria-disabled=true]"))
       return { error: "noControls" };
     // No mezclar los vídeos de la sección anterior con la primera página nueva.
     globalThis.__previousGrid = {
       kind,
-      grid: generic[0],
-      links: [...(generic[0]?.querySelectorAll('a[href*="/video/"]') ?? [])],
+      grid: generic[0] ?? cardGrid,
+      links: [
+        ...((generic[0] ?? cardGrid)?.querySelectorAll('a[href*="/video/"]') ??
+          []),
+      ],
     };
     tab.click();
     return { activated: true };
@@ -198,7 +233,7 @@ export function readGrid(kind, handle, identity, activate) {
     )
   )
     return { waiting: true };
-  if (liked && !activeList) return { waiting: true };
+  if (liked && !panel) return { waiting: true };
   if (folders && !submenu) return { waiting: true };
   if (submenu) {
     const target = folders ? collections : posts;
@@ -234,7 +269,9 @@ export function readGrid(kind, handle, identity, activate) {
       ? panels[0]
       : generic.length === 1
         ? generic[0]
-        : null);
+        : selected(tab)
+          ? cardGrid
+          : null);
   if (
     !panel &&
     !controlled &&
@@ -342,10 +379,11 @@ export async function collectGrid({ api, kind, scan, onPage, accept, wait }) {
       // La primera renderización del perfil puede restaurar la pestaña Vídeos.
       if (!pages && waiting === 6 && result.waiting) activate = true;
       if (result.activated) activate = false;
-      if (pages || ++waiting > 24) throw new Error("sectionMissing");
+      if (++waiting > (pages ? 8 : 48)) throw new Error("sectionMissing");
       await delay(500, scan.signal);
       continue;
     }
+    waiting = 0;
     if (!Array.isArray(result?.urls)) throw new Error("incomplete");
     activate = false;
     const added = [];
@@ -406,7 +444,7 @@ async function findControl(api, kind, item, queue) {
   for (let i = 0; i < 48; i++) {
     await queue.ready();
     record = await inspect(current, kind, account);
-    if (record?.apply) break;
+    if (record?.apply || (i >= 8 && record?.reason === "inactive")) break;
     await delay(500, queue.signal);
   }
   await queue.ready();

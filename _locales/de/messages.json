@@ -198,7 +198,7 @@
     "message": "Prüfe das letzte Video vor dem nächsten Versuch. Keine weiteren Änderungen."
   },
   "restart": {
-    "message": "Öffne die Erweiterung später erneut."
+    "message": "Prüfe im Menü die Verbindung oder wähle eine andere Kategorie."
   },
   "auto": {
     "message": "Automatisch"
@@ -366,7 +366,7 @@
     "message": "Der TikTok-Tab hat sich geändert oder reagiert nicht."
   },
   "tabNotice": {
-    "message": "Dieser Tab zeigt die Videos nacheinander. Lass ihn und das Bedienfeld geöffnet."
+    "message": "Lass das Panel und TikTok geöffnet. Die Erweiterung kann Videos im selben Tab öffnen."
   },
   "reviewCollections": {
     "message": "Sammlungen ansehen"
@@ -400,5 +400,20 @@
   },
   "heartUnavailable": {
     "message": "Aktives Herz nicht bestätigt"
+  },
+  "menu": {
+    "message": "Zurück zum Menü"
+  },
+  "fast": {
+    "message": "Schnellmodus · Likes ohne Öffnen der Videos entfernen und gruppenweise prüfen. Bei Problemen wird für weitere Videos der Player verwendet."
+  },
+  "verifying": {
+    "message": "Änderungen in der TikTok-Liste werden geprüft…"
+  },
+  "partialDone": {
+    "message": "Einige Änderungen sind unbestätigt"
+  },
+  "uncertainHint": {
+    "message": "Prüfe unbestätigte Videos im Bericht vor einem neuen Versuch auf TikTok."
   }
 }

@@ -4,15 +4,17 @@ Esta extensión está diseñada para navegadores con extensiones web. Al iniciar
 
 ## Datos que utiliza
 
-- **Cuenta y sesión.** Para mostrar la cuenta, la extensión lee su nombre de usuario y su identificador desde la página de TikTok. La extensión no lee cookies ni solicita tu contraseña. El navegador gestiona la sesión al consultar la lista de Me gusta en el propio sitio.
+- **Cuenta y sesión.** Para mostrar la cuenta, la extensión lee su nombre de usuario y su identificador desde la página de TikTok. La extensión no lee cookies ni solicita tu contraseña. El navegador gestiona la sesión. En modo rápido, el código que se ejecuta en TikTok utiliza la protección CSRF que la página proporciona para una solicitud al mismo sitio. El valor permanece en la página y se envía únicamente a TikTok. La extensión no lo guarda, no lo devuelve al panel y no lo incluye en los informes.
 - **Actividad.** TikTok recibe las consultas de la lista y las solicitudes para retirar los Me gusta. La extensión procesa en memoria el identificador de cada vídeo, su descripción, el nombre público del autor y un enlace al vídeo cuando se puede construir de forma segura.
 - **Filtro.** Los criterios se comparan localmente con la fecha de publicación, el creador, el ID y la descripción. Los criterios y el identificador de la pestaña elegida se transfieren a la pestaña de control mediante el almacenamiento temporal de la extensión y se borran de él al recoger la solicitud. Si la pestaña no llega a abrirse, el encargo caduca en un minuto y los datos temporales pendientes desaparecen como máximo al finalizar la sesión del navegador.
 
 ## Procesamiento por categoría
 
-La extensión localiza la pestaña activa de TikTok o la única de TikTok abierta en la ventana. En Compartidos y Favoritos, visita el perfil propio en esa pestaña y desplaza la sección elegida para leer enlaces. Al revisar colecciones, muestra en memoria sus nombres y enlaces visibles sin modificar tu cuenta. En Me gusta, consulta la lista paginada. La prueba opcional del corazón abre el primer vídeo con enlace en esa misma pestaña para comprobar el estado del botón sin pulsarlo. Tras tu confirmación, abre los vídeos en esa misma pestaña, usa el control correspondiente de TikTok y recarga para comprobar cada cambio. Estas visitas pueden quedar en el historial del navegador o de TikTok y afectar a las recomendaciones. No se leen conversaciones.
+La extensión localiza la pestaña activa de TikTok o la única de TikTok abierta en la ventana. En Compartidos y Favoritos consulta directamente la lista elegida. Si hace falta, visita el perfil propio en esa pestaña y desplaza la sección elegida para leer enlaces. Al revisar colecciones, muestra en memoria sus nombres y enlaces visibles sin modificar tu cuenta. En Me gusta, consulta la lista paginada. La prueba opcional del corazón abre el primer vídeo con enlace en esa misma pestaña para comprobar el estado del botón sin pulsarlo. Tras tu confirmación, el modo rápido de Me gusta envía la retirada desde la pestaña de TikTok y vuelve a consultar la lista para verificar el resultado. En modo de reproductor abre los vídeos en esa misma pestaña, usa el control correspondiente de TikTok y recarga para comprobar cada cambio. Estas visitas pueden quedar en el historial del navegador o de TikTok y afectar a las recomendaciones. No se leen conversaciones.
 
 ## Conservación y control
+
+Mientras el panel está abierto, la sesión de esa pestaña recuerda la categoría, el modo y el identificador de la pestaña de TikTok para volver al menú. Al cerrar el panel se descarta esa información.
 
 La configuración local conserva los intervalos, la pausa entre páginas, el formato de descarga y si el filtro está activo. Al abrir la nueva versión se descartan las palabras que pudieran quedar guardadas por la anterior. Al desinstalar la extensión, el navegador elimina sus preferencias.
 

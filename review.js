@@ -1,3 +1,4 @@
+import { runBatches } from "./batches.js";
 import { webext } from "./platform.js";
 import { byId as el, t } from "./common.js";
 import {
@@ -18,7 +19,8 @@ import { rules } from "./rules.js";
 const queue = new Queue();
 const { signal } = queue;
 const results = { removed: [], failed: [], skipped: [] };
-const processed = () => results.removed.length + results.skipped.length;
+const processed = () =>
+  results.removed.length + results.skipped.length + results.failed.length;
 const selected = new Set();
 const pageSize = 10;
 let page = 0;
@@ -236,6 +238,15 @@ async function run({
       throw new Error("invalidFilter");
     document.querySelector('[value="remove"]').textContent = t(kind);
   }
+  sessionStorage.setItem(
+    "returnMenu",
+    JSON.stringify({
+      sourceId,
+      kind: strategy === "collections" ? "bookmarks" : kind,
+      strategy,
+    }),
+  );
+  el("menu").hidden = false;
   if (strategy === "collections") {
     const api = await connect(signal, sourceId);
     el("handle").textContent = api.handle;
@@ -282,6 +293,57 @@ async function run({
   if (strategy === "inspect") {
     const api = await connect(signal, sourceId);
     el("handle").textContent = api.handle;
+    if (grid) {
+      const samples = [];
+      const preview = new Queue();
+      el("workspace").hidden = true;
+      document.querySelector("[data-login]").hidden = true;
+      try {
+        const page = await api.list("0", kind);
+        if (page.itemList?.length === 0) throw new Error("emptySection");
+        samples.push(...pageItems(page));
+      } catch (error) {
+        if (
+          ![
+            "network",
+            "invalidData",
+            "timeout",
+            "incomplete",
+            "emptySection",
+          ].includes(error.message)
+        )
+          throw error;
+        try {
+          await collectGrid({
+            api,
+            kind,
+            scan: preview,
+            accept: () => true,
+            wait: () => delay(600, preview.signal),
+            onPage: (_, added) => {
+              samples.push(...added);
+              if (added.length) preview.stop();
+            },
+          });
+        } catch (e) {
+          if (e !== preview.signal.reason) throw e;
+        }
+      }
+      items = samples;
+      status(items.length ? "connected" : "none", "noChanges");
+      if (items.length) {
+        el("workspace").hidden = false;
+        el("workspace").classList.add("preview");
+        el("stop").hidden = true;
+        el("collection").hidden = false;
+        el("choose").hidden = true;
+        el("processing").hidden = false;
+        el("total").textContent = items.length;
+        el("pages").textContent = 1;
+        render();
+      }
+      return;
+    }
     const first = pageItems(await api.list("0")).find((item) => item.url);
     signal.throwIfAborted();
     el("workspace").hidden = true;
@@ -329,6 +391,9 @@ async function run({
     el("keepManual").disabled = true;
     el("scope").textContent = t("recover");
   }
+  const fastAvailable = !grid && api.canUnlike;
+  for (const id of ["fastAuto", "fastManual"])
+    el(id).parentElement.hidden = !fastAvailable;
   if (automatic) await confirmAutomatic(summary);
   function allowPause(phase, detail, task = queue) {
     el("pause").hidden = false;
@@ -360,7 +425,7 @@ async function run({
       once: true,
     });
   });
-  let profileGrid = grid;
+  let profileGrid = false;
   let receivedPage = false;
   const options = {
     kind,
@@ -368,16 +433,16 @@ async function run({
     api,
     list: async (cursor) => {
       await scan.ready();
-      return api.list(cursor);
+      const page = await api.list(cursor, kind);
+      if (grid && cursor === "0" && page.itemList?.length === 0)
+        throw new Error("emptySection");
+      return page;
     },
     terms,
     accept: (item) => (!pending || pending.has(item.id)) && accept(item),
     signal: scan.signal,
     wait: () =>
-      delay(
-        Math.max(profileGrid ? 1200 : 0, config.pagePauseSeconds * 1000),
-        scan.signal,
-      ),
+      delay(profileGrid ? 900 : config.pagePauseSeconds * 1000, scan.signal),
     onPage: ({ pages, listed }, added) => {
       receivedPage = true;
       el("pages").textContent = pages;
@@ -394,16 +459,25 @@ async function run({
     },
   };
   async function readList() {
-    if (grid) return collectGrid(options);
     try {
       return await collect(options);
     } catch (error) {
-      // Si falla la primera lectura sin filtros, usar solo la sección Me gusta del perfil.
+      // La cuadrícula se usa únicamente antes de recibir páginas de la lista.
       if (
         scan.signal.aborted ||
         summary.length ||
         receivedPage ||
-        !["network", "timeout"].includes(error.message)
+        !(
+          grid
+            ? [
+                "network",
+                "timeout",
+                "invalidData",
+                "incomplete",
+                "emptySection",
+              ]
+            : ["network", "timeout"]
+        ).includes(error.message)
       )
         throw error;
       profileGrid = true;
@@ -426,6 +500,8 @@ async function run({
   }
   let targets = items;
   if (!automatic || partial) {
+    el("fastManual").parentElement.hidden = !fastAvailable || profileGrid;
+    if (automatic) el("fastManual").checked = el("fastAuto").checked;
     if (automatic) el("keepManual").checked = el("keepAuto").checked;
     status(partial ? "partial" : "selection", grid ? "gridHint" : "selectHint");
     targets = await confirmSelection(api.handle, partial);
@@ -435,6 +511,11 @@ async function run({
   el("choose").hidden = true;
   el("processing").hidden = false;
   render();
+  el("menu").hidden = true;
+  const fast =
+    fastAvailable &&
+    !profileGrid &&
+    el(automatic && !partial ? "fastAuto" : "fastManual").checked;
   status("running", "pending");
   el("progress").hidden = false;
   el("progress").max = targets.length;
@@ -455,32 +536,53 @@ async function run({
     config.requestIntervalMode === "range"
       ? Object.values(config.requestIntervalRange)
       : config.requestIntervalSet;
-  const seconds = times.reduce((a, b) => a + b) / times.length + 5;
+  const started = Date.now();
+  const baseTime =
+    times.reduce((a, b) => a + b) / times.length + (fast ? 0.5 : 5);
   const estimate = () => {
     const left = targets.length - processed();
+    const seconds =
+      processed() > 1 ? (Date.now() - started) / 1000 / processed() : baseTime;
     el("eta").hidden = left < 2;
     el("eta").textContent = t("estimate") + " · " + eta((left - 1) * seconds);
   };
   estimate();
   allowPause("running", "pending");
   const index = new Map(targets.map((item) => [item.id, item]));
-  await queue.run(targets, {
+  const progress = (id, n) => {
+    el("detail").textContent =
+      label() + " · " + n + " / " + targets.length + " · " + id;
+  };
+  const wait = () => delay(interval(config), signal);
+  const onChange = async (item) => {
+    updateResults(item);
+    estimate();
+    if (results.removed.at(-1) === item) await journal?.confirm();
+    if (results.skipped.at(-1) === item) await journal?.skip();
+  };
+  let offset = 0;
+  if (fast) {
+    offset = await runBatches(targets, {
+      api,
+      queue,
+      results,
+      wait,
+      progress,
+      onChange,
+      reserve: () => journal?.reserve(),
+      verifying: () => {
+        el("detail").textContent = t("verifying");
+      },
+    });
+    if (results.failed.length && offset === targets.length)
+      throw new Error("verifyResult");
+    if (offset && offset < targets.length) await wait();
+  }
+  await queue.run(targets.slice(offset), {
     results,
-    onChange: async (item) => {
-      updateResults(item);
-      estimate();
-      if (results.removed.at(-1) === item) await journal?.confirm();
-      if (results.skipped.at(-1) === item) await journal?.skip();
-    },
+    onChange,
     remove: async (id) => {
-      el("detail").textContent =
-        label() +
-        " · " +
-        (processed() + 1) +
-        " / " +
-        targets.length +
-        " · " +
-        id;
+      progress(id, processed() + 1);
       const item = index.get(id);
       try {
         return await removeItem(api, kind, item, queue, () =>
@@ -501,11 +603,19 @@ async function run({
         throw error;
       }
     },
-    wait: () => delay(interval(config), signal),
+    wait,
   });
   status(
-    profileGrid ? "gridFinished" : "finished",
-    results.skipped.length ? "skippedHint" : "reload",
+    results.failed.length
+      ? "partialDone"
+      : grid || profileGrid
+        ? "gridFinished"
+        : "finished",
+    results.failed.length
+      ? "uncertainHint"
+      : results.skipped.length
+        ? "skippedHint"
+        : "reload",
   );
 }
 
@@ -570,6 +680,7 @@ try {
           : "restart",
   );
 } finally {
+  el("menu").hidden = false;
   editable = false;
   el("eta").hidden = true;
   el("pause").hidden = el("confirm").hidden = el("stop").hidden = true;

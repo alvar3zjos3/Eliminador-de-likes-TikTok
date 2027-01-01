@@ -10,6 +10,20 @@ export function readContext() {
     /^\/login(\/|$)/.test(location.pathname)
   )
     return null;
+  if (
+    document.querySelector(
+      '[id^="captcha-"],[role="dialog"] img[alt="Captcha" i],[data-e2e=captcha],iframe[src*="captcha"]',
+    )
+  )
+    return { error: "challenge" };
+  if (
+    [...document.querySelectorAll('[data-e2e="login-modal"]')].some(
+      (el) =>
+        el.getClientRects().length &&
+        getComputedStyle(el).visibility === "visible",
+    )
+  )
+    return { error: "loginRequired" };
   let data = window.__$UNIVERSAL_DATA$__;
   if (!data?.__DEFAULT_SCOPE__?.["webapp.app-context"]?.user) {
     const source = document.getElementById(
@@ -34,16 +48,30 @@ export function readContext() {
   return {
     secUid,
     uniqueId,
+    canUnlike: typeof context.csrfToken === "string" && !!context.csrfToken,
   };
 }
 
 // El navegador ejecuta esta función en el mundo aislado del documento elegido.
-export async function request({ secUid, cursor, identity }) {
+export async function request({ secUid, cursor, identity, kind = "likes" }) {
   if (identity && globalThis.__likesDocument !== identity)
     return { error: "sessionChanged" };
   if (location.origin !== "https://www.tiktok.com")
     return { error: "sessionChanged" };
-  const url = new URL("/api/favorite/item_list/", location.origin);
+  if (
+    typeof document !== "undefined" &&
+    document.querySelector(
+      '[id^="captcha-"],[data-e2e=captcha],iframe[src*="captcha"]',
+    )
+  )
+    return { error: "challenge" };
+  const lists = {
+    likes: "/api/favorite/item_list/",
+    reposts: "/api/repost/item_list/",
+    bookmarks: "/api/user/collect/item_list/",
+  };
+  if (!Object.hasOwn(lists, kind)) return { error: "invalidData" };
+  const url = new URL(lists[kind], location.origin);
   const headers = { accept: "application/json" };
   const params = {
     aid: "1988",
@@ -70,10 +98,13 @@ export async function request({ secUid, cursor, identity }) {
     if ([401, 403].includes(response.status)) return { error: "loginRequired" };
     if (!response.ok) return { error: "network" };
     const json = await response.json();
-    if (json?.status_code !== 0 || json.verifyConfig || json.verify_config)
+    if (json?.verifyConfig || json?.verify_config)
+      return { error: "challenge" };
+    if ((json?.status_code ?? json?.statusCode) !== 0)
       return { error: "invalidData" };
-    const itemList = Array.isArray(json.itemList)
-      ? json.itemList.map((item) => ({
+    const entries = json.itemList ?? json.item_list;
+    const itemList = Array.isArray(entries)
+      ? entries.map((item) => ({
           id: item?.id,
           isPhoto: Boolean(
             item?.imagePost?.images?.length ||
@@ -84,7 +115,12 @@ export async function request({ secUid, cursor, identity }) {
           author: { uniqueId: item?.author?.uniqueId },
         }))
       : null;
-    return { ok: true, itemList, hasMore: json.hasMore, cursor: json.cursor };
+    return {
+      ok: true,
+      itemList,
+      hasMore: json.hasMore ?? json.has_more,
+      cursor: json.cursor,
+    };
   } catch (error) {
     if (signal.aborted) return { error: "timeout" };
     return { error: error instanceof SyntaxError ? "invalidData" : "network" };
@@ -146,6 +182,7 @@ export async function connect(signal, sourceId) {
   async function verifyAccount(destination = target) {
     signal.throwIfAborted();
     const { result } = await execute(destination, readContext, [], "MAIN");
+    if (result?.error === "challenge") throw new Error("challenge");
     if (
       !result?.secUid ||
       result.secUid.length > 512 ||
@@ -242,13 +279,106 @@ export async function connect(signal, sourceId) {
       if (path.toLowerCase() === own.toLowerCase()) return ensure();
       return navigate(own, gate);
     },
-    async list(cursor) {
+    canUnlike: account.canUnlike === true,
+    async unlike(id) {
+      const tab = await ensure();
+      signal.throwIfAborted();
+      const { result } = await execute(
+        target,
+        unlikeOnPage,
+        [account.uniqueId, account.secUid, new URL(tab.url).pathname, id],
+        "MAIN",
+      );
+      if (result?.ok !== true) throw new Error(result?.error ?? "verifyResult");
+    },
+    async list(cursor, kind = "likes") {
       await ensure();
       const { result } = await execute(target, request, [
-        { secUid: account.secUid, cursor, identity },
+        { secUid: account.secUid, cursor, identity, kind },
       ]);
       if (result?.ok !== true) throw new Error(result?.error ?? "invalidData");
       return result;
     },
   };
+}
+
+// Solo se inyecta después de la confirmación. La protección CSRF se usa en
+// el mismo sitio. La página devuelve un estado, nunca el valor de la sesión.
+export async function unlikeOnPage(handle, account, path, id) {
+  if (
+    location.origin !== "https://www.tiktok.com" ||
+    location.pathname !== path ||
+    !/^[1-9]\d{0,19}$/.test(id)
+  )
+    return { error: "tabUnavailable" };
+  if (
+    document.querySelector(
+      '[id^="captcha-"],[data-e2e=captcha],iframe[src*="captcha"]',
+    )
+  )
+    return { error: "challenge" };
+  if (
+    [...document.querySelectorAll('[data-e2e="login-modal"]')].some(
+      (el) => el.getClientRects().length,
+    )
+  )
+    return { error: "loginRequired" };
+  let data = window.__$UNIVERSAL_DATA$__;
+  if (!data?.__DEFAULT_SCOPE__?.["webapp.app-context"]?.user) {
+    try {
+      data = JSON.parse(
+        document.getElementById("__UNIVERSAL_DATA_FOR_REHYDRATION__")
+          ?.textContent,
+      );
+    } catch {
+      return { error: "loginRequired" };
+    }
+  }
+  const context = data?.__DEFAULT_SCOPE__?.["webapp.app-context"];
+  if (
+    !context?.csrfToken ||
+    context.isLogin === false ||
+    context.isLoggedIn === false
+  )
+    return { error: "loginRequired" };
+  if (context.user?.uniqueId !== handle || context.user?.secUid !== account)
+    return { error: "sessionChanged" };
+  const url = new URL("/api/commit/item/digg/", location.origin);
+  url.search = new URLSearchParams({
+    aid: "1988",
+    app_name: "tiktok_web",
+    device_platform: "web_pc",
+    aweme_id: id,
+    type: "0",
+  });
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      mode: "same-origin",
+      credentials: "same-origin",
+      redirect: "error",
+      cache: "no-store",
+      headers: {
+        "tt-csrf-token": context.csrfToken,
+        "content-type": "application/x-www-form-urlencoded",
+      },
+      body: "",
+      signal: AbortSignal.timeout(15000),
+    });
+    if (response.status === 429) return { error: "rateLimited" };
+    if ([401, 403].includes(response.status)) return { error: "loginRequired" };
+    if (!response.ok) return { error: "verifyResult" };
+    const text = await response.text();
+    if (text.trim()) {
+      const json = JSON.parse(text);
+      if (json?.verifyConfig || json?.verify_config)
+        return { error: "challenge" };
+      if (json?.status_code !== 0 || json?.is_digg === 1)
+        return { error: "verifyResult" };
+    }
+    // Incluso un HTTP 200 vacío queda pendiente de verificación con la lista.
+    return { ok: true };
+  } catch {
+    return { error: "verifyResult" };
+  }
 }
