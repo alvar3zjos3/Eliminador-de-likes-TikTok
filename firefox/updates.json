@@ -3,6 +3,16 @@
     "likes-tiktok@alvarezjose.me": {
       "updates": [
         {
+          "version": "3.2.5",
+          "update_link": "https://raw.githubusercontent.com/alvar3zjos3/Eliminador-de-likes-TikTok/main/firefox/tiktok-3.2.5-firefox.xpi",
+          "update_hash": "sha256:98e6ff2dc56ea4ff0bdb2ff3193529a592c08afad008b2d384cda6b97f7d1ba4",
+          "applications": {
+            "gecko": {
+              "strict_min_version": "140.0"
+            }
+          }
+        },
+        {
           "version": "3.2.4",
           "update_link": "https://raw.githubusercontent.com/alvar3zjos3/Eliminador-de-likes-TikTok/main/firefox/tiktok-3.2.4-firefox.xpi",
           "update_hash": "sha256:565b2b3cd151031c5defee6c316167fbc2a5c107f2987342758395aaa5c3b7f0",
