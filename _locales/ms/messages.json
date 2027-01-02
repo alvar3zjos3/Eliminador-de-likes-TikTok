@@ -405,7 +405,7 @@
     "message": "Kembali ke menu"
   },
   "fast": {
-    "message": "Mod pantas · Alih keluar suka tanpa membuka setiap video dan semak mengikut kumpulan. Jika gagal, video berikutnya menggunakan pemain."
+    "message": "Mod pantas · Semak dalam kumpulan tanpa membuka video. Nyahtanda untuk menggunakan pemain."
   },
   "verifying": {
     "message": "Menyemak perubahan dalam senarai TikTok…"
@@ -415,5 +415,38 @@
   },
   "uncertainHint": {
     "message": "Semak video yang belum disahkan dalam laporan dan di TikTok sebelum mencuba lagi."
+  },
+  "directReady": {
+    "message": "Mod pantas tanpa pemain"
+  },
+  "directMissing": {
+    "message": "Mod pantas tidak tersedia pada halaman ini"
+  },
+  "directHelp": {
+    "message": "Muat semula TikTok selepas log masuk atau matikan mod pantas untuk menggunakan pemain."
+  },
+  "batchLabel": {
+    "message": "Kumpulan"
+  },
+  "sent": {
+    "message": "Dihantar"
+  },
+  "awaiting": {
+    "message": "Untuk disemak"
+  },
+  "batchStalled": {
+    "message": "TikTok masih menunjukkan sekurang-kurangnya tiga suka berturut-turut"
+  },
+  "playerStalled": {
+    "message": "Pemain tidak mengesahkan tiga perubahan berturut-turut"
+  },
+  "resumeHint": {
+    "message": "Teruskan dengan baki. Percubaan yang belum disahkan kekal dalam laporan dan tidak diulang."
+  },
+  "resumeRemaining": {
+    "message": "Teruskan baki"
+  },
+  "pendingCount": {
+    "message": "Baki"
   }
 }

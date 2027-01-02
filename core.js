@@ -225,12 +225,10 @@ export class Queue {
         if (!this.signal.aborted || error !== this.signal.reason) {
           results.failed.push(item);
           await onChange(item);
-          if (
-            error.message === "verifyResult" &&
-            ++consecutive < 3 &&
-            index + 1 < items.length
-          )
-            continue;
+          if (error.message === "verifyResult") {
+            if (++consecutive >= 3) throw new Error("playerStalled");
+            if (index + 1 < items.length) continue;
+          }
         }
         throw error;
       }

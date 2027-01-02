@@ -349,6 +349,8 @@ async function run({
     el("workspace").hidden = true;
     document.querySelector("[data-login]").hidden = true;
     status("connected", "readOnlyHint");
+    el("detail").textContent +=
+      " · " + t(api.canUnlike ? "directReady" : "directMissing");
     if (!first) return;
     const button = el("checkHeart");
     button.hidden = false;
@@ -391,10 +393,12 @@ async function run({
     el("keepManual").disabled = true;
     el("scope").textContent = t("recover");
   }
-  const fastAvailable = !grid && api.canUnlike;
+  const fastAvailable = !grid;
   for (const id of ["fastAuto", "fastManual"])
     el(id).parentElement.hidden = !fastAvailable;
   if (automatic) await confirmAutomatic(summary);
+  if (automatic && !grid && el("fastAuto").checked)
+    await api.prepareFast(queue);
   function allowPause(phase, detail, task = queue) {
     el("pause").hidden = false;
     el("pause").textContent = t("pause");
@@ -500,7 +504,7 @@ async function run({
   }
   let targets = items;
   if (!automatic || partial) {
-    el("fastManual").parentElement.hidden = !fastAvailable || profileGrid;
+    el("fastManual").parentElement.hidden = !fastAvailable;
     if (automatic) el("fastManual").checked = el("fastAuto").checked;
     if (automatic) el("keepManual").checked = el("keepAuto").checked;
     status(partial ? "partial" : "selection", grid ? "gridHint" : "selectHint");
@@ -514,9 +518,10 @@ async function run({
   el("menu").hidden = true;
   const fast =
     fastAvailable &&
-    !profileGrid &&
     el(automatic && !partial ? "fastAuto" : "fastManual").checked;
-  status("running", "pending");
+  if (fast && (!automatic || partial)) await api.prepareFast(queue);
+  const phase = fast ? "directReady" : "running";
+  status(phase, "pending");
   el("progress").hidden = false;
   el("progress").max = targets.length;
   el("stop").textContent = t("stop");
@@ -547,7 +552,7 @@ async function run({
     el("eta").textContent = t("estimate") + " · " + eta((left - 1) * seconds);
   };
   estimate();
-  allowPause("running", "pending");
+  allowPause(phase, "pending");
   const index = new Map(targets.map((item) => [item.id, item]));
   const progress = (id, n) => {
     el("detail").textContent =
@@ -560,51 +565,95 @@ async function run({
     if (results.removed.at(-1) === item) await journal?.confirm();
     if (results.skipped.at(-1) === item) await journal?.skip();
   };
-  let offset = 0;
-  if (fast) {
-    offset = await runBatches(targets, {
-      api,
-      queue,
-      results,
-      wait,
-      progress,
-      onChange,
-      reserve: () => journal?.reserve(),
-      verifying: () => {
-        el("detail").textContent = t("verifying");
-      },
-    });
-    if (results.failed.length && offset === targets.length)
-      throw new Error("verifyResult");
-    if (offset && offset < targets.length) await wait();
-  }
-  await queue.run(targets.slice(offset), {
-    results,
-    onChange,
-    remove: async (id) => {
-      progress(id, processed() + 1);
-      const item = index.get(id);
-      try {
-        return await removeItem(api, kind, item, queue, () =>
-          journal?.reserve(),
-        );
-      } catch (error) {
-        item.reason = [
-          "challenge",
-          "loginRequired",
-          "sessionChanged",
-          "verifyResult",
-          "tabUnavailable",
-          "timeout",
-          "invalidData",
-        ].includes(error.message)
-          ? error.message
-          : "interrupted";
-        throw error;
+  let batchNumber = 0;
+  while (processed() < targets.length) {
+    const offset = processed();
+    try {
+      if (fast) {
+        await runBatches(targets.slice(offset), {
+          api,
+          queue,
+          results,
+          wait,
+          onChange,
+          reserve: () => journal?.reserve(),
+          progress: (_, n, inBatch) => {
+            if (inBatch === 1) batchNumber++;
+            if (queue.paused || signal.aborted) return;
+            el("detail").textContent =
+              t("batchLabel") +
+              " " +
+              batchNumber +
+              " · " +
+              t("sent") +
+              " " +
+              (offset + n - results.skipped.length) +
+              " · " +
+              t("awaiting") +
+              " " +
+              inBatch;
+          },
+          verifying: (count) => {
+            if (queue.paused || signal.aborted) return;
+            el("detail").textContent = t("verifying") + " · " + count;
+          },
+        });
+      } else {
+        await queue.run(targets.slice(offset), {
+          results,
+          onChange,
+          remove: async (id) => {
+            progress(id, processed() + 1);
+            const item = index.get(id);
+            try {
+              return await removeItem(api, kind, item, queue, () =>
+                journal?.reserve(),
+              );
+            } catch (error) {
+              item.reason = [
+                "challenge",
+                "loginRequired",
+                "sessionChanged",
+                "verifyResult",
+                "tabUnavailable",
+                "timeout",
+                "invalidData",
+              ].includes(error.message)
+                ? error.message
+                : "interrupted";
+              throw error;
+            }
+          },
+          wait,
+        });
       }
-    },
-    wait,
-  });
+    } catch (error) {
+      const left = targets.length - processed();
+      const recoverable = fast
+        ? ["batchStalled", "incomplete", "invalidData", "network", "timeout"]
+        : ["playerStalled", "noControls"];
+      if (signal.aborted || !left || !recoverable.includes(error.message))
+        throw error;
+      status(error.message, "resumeHint");
+      el("menu").hidden = false;
+      el("eta").hidden = true;
+      el("pause").textContent = t("resumeRemaining") + " · " + left;
+      await new Promise((resolve, reject) => {
+        const abort = () => reject(signal.reason);
+        signal.addEventListener("abort", abort, { once: true });
+        el("pause").onclick = () => {
+          signal.removeEventListener("abort", abort);
+          queue.resume();
+          resolve();
+        };
+      });
+      el("menu").hidden = true;
+      status(phase, "pending");
+      allowPause(phase, "pending");
+      await wait();
+      await api.ensure();
+    }
+  }
   status(
     results.failed.length
       ? "partialDone"
@@ -651,6 +700,9 @@ try {
     "tabUnavailable",
     "verifyResult",
     "noControls",
+    "directMissing",
+    "batchStalled",
+    "playerStalled",
     "challenge",
     "sectionMissing",
     "rateLimited",
@@ -671,14 +723,19 @@ try {
     document.querySelector("[data-login]").hidden = false;
   status(
     known.includes(code) ? code : "unavailable",
-    code === "noControls"
-      ? "skippedHint"
-      : results.failed.length
-        ? "check"
-        : code === "openTab" || code === "tabUnavailable"
-          ? "keep"
-          : "restart",
+    code === "directMissing"
+      ? "directHelp"
+      : code === "noControls"
+        ? "skippedHint"
+        : results.failed.length
+          ? "check"
+          : code === "openTab" || code === "tabUnavailable"
+            ? "keep"
+            : "restart",
   );
+  if (processed())
+    el("detail").textContent +=
+      " · " + t("pendingCount") + " " + (selected.size - processed());
 } finally {
   el("menu").hidden = false;
   editable = false;

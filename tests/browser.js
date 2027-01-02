@@ -239,6 +239,7 @@ for (const [kind, label, rollback] of [
       await page.waitForSelector("#startAuto", { timeout: 15000 });
       assert.equal(await page.textContent("#handle"), "@test");
       assert.deepEqual(writes, []);
+      if (kind === "likes") await page.uncheck("#fastAuto");
       await page.check("#keepAuto");
       await page.click("#startAuto");
       await page.waitForSelector("#stop[hidden]", {
@@ -505,5 +506,78 @@ test(
     assert.equal(saved.timeline[0].uncertain, 0);
     assert.equal(saved.batch, null);
     assert.ok(!JSON.stringify(saved).includes("test-only"));
+  },
+);
+
+test(
+  "Tres Me gusta aún presentes pausan la cola. Continuar excluye los intentos previos",
+  { timeout: 80000 },
+  async (t) => {
+    const pattern = "https://www.tiktok.com/**";
+    const posts = [],
+      views = [];
+    const ids = ["1", "2", "3", "4", "5"];
+    await context.route(pattern, (route) => {
+      const url = new URL(route.request().url());
+      if (url.pathname === "/api/favorite/item_list/")
+        return route.fulfill({
+          json: {
+            status_code: 0,
+            itemList: ids.map((id) => ({ id, author: { uniqueId: "test" } })),
+            hasMore: false,
+          },
+        });
+      if (url.pathname === "/api/commit/item/digg/") {
+        const id = url.searchParams.get("aweme_id");
+        posts.push(id);
+        if (Number(id) > 3) ids.splice(ids.indexOf(id), 1);
+        return route.fulfill({ body: "" });
+      }
+      views.push(url.pathname);
+      const token = url.pathname === "/@test" ? 'csrfToken:"test-only",' : "";
+      return route.fulfill({
+        contentType: "text/html",
+        body:
+          '<script>window.__$UNIVERSAL_DATA$__={__DEFAULT_SCOPE__:{"webapp.app-context":{' +
+          token +
+          'user:{uniqueId:"test",secUid:"one"}}}}</script>',
+      });
+    });
+    t.after(() => context.unroute(pattern));
+    const source = await context.newPage();
+    await source.goto("https://www.tiktok.com/foryou");
+    await popup.bringToFront();
+    await popup.click("summary");
+    await popup.fill("#min", "1");
+    await popup.fill("#max", "1");
+    const next = context.waitForEvent("page", {
+      predicate: (p) => p.url().startsWith(extension + "review"),
+    });
+    await popup.click("#review");
+    const panel = await next;
+    await panel.check("#keepAuto");
+    await panel.click("#startAuto");
+    await panel.waitForFunction(
+      () =>
+        document.querySelector("#status").textContent ===
+        chrome.i18n.getMessage("batchStalled"),
+      undefined,
+      { timeout: 48000 },
+    );
+    assert.deepEqual(posts, ["1", "2", "3"]);
+    assert.equal(await panel.textContent("#failed"), "3");
+    assert.match(await panel.textContent("#pause"), /· 2$/);
+    await panel.click("#pause");
+    await panel.waitForSelector("#stop[hidden]", {
+      state: "attached",
+      timeout: 20000,
+    });
+    assert.deepEqual(views, ["/foryou", "/@test"]);
+    assert.deepEqual(posts, ["1", "2", "3", "4", "5"]);
+    assert.equal(await panel.textContent("#done"), "2");
+    const saved = await panel.evaluate(() => chrome.storage.local.get(null));
+    assert.equal(saved.timeline[0].done, 2);
+    assert.equal(saved.timeline[0].uncertain, 3);
+    assert.equal(saved.batch.next, 5);
   },
 );

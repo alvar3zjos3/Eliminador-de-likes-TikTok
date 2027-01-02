@@ -405,7 +405,7 @@
     "message": "Kembali ke menu"
   },
   "fast": {
-    "message": "Mode cepat · Hapus suka tanpa membuka setiap video dan periksa per grup. Jika gagal, video berikutnya menggunakan pemutar."
+    "message": "Mode cepat · Periksa per grup tanpa membuka video. Hapus centang untuk menggunakan pemutar."
   },
   "verifying": {
     "message": "Memeriksa perubahan di daftar TikTok…"
@@ -415,5 +415,38 @@
   },
   "uncertainHint": {
     "message": "Periksa video yang belum dikonfirmasi di laporan dan di TikTok sebelum mencoba lagi."
+  },
+  "directReady": {
+    "message": "Mode cepat tanpa pemutar"
+  },
+  "directMissing": {
+    "message": "Mode cepat tidak tersedia di halaman ini"
+  },
+  "directHelp": {
+    "message": "Muat ulang TikTok setelah masuk atau nonaktifkan mode cepat untuk memakai pemutar."
+  },
+  "batchLabel": {
+    "message": "Grup"
+  },
+  "sent": {
+    "message": "Terkirim"
+  },
+  "awaiting": {
+    "message": "Akan diperiksa"
+  },
+  "batchStalled": {
+    "message": "TikTok masih menampilkan setidaknya tiga suka berturut-turut"
+  },
+  "playerStalled": {
+    "message": "Pemutar tidak mengonfirmasi tiga perubahan berturut-turut"
+  },
+  "resumeHint": {
+    "message": "Lanjutkan item tersisa. Upaya yang belum dikonfirmasi tetap dilaporkan dan tidak diulang."
+  },
+  "resumeRemaining": {
+    "message": "Lanjutkan sisanya"
+  },
+  "pendingCount": {
+    "message": "Tersisa"
   }
 }

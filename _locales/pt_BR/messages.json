@@ -405,7 +405,7 @@
     "message": "Voltar ao menu"
   },
   "fast": {
-    "message": "Modo rápido · Remover curtidas sem abrir cada vídeo e verificar por grupos. Em caso de falha, os próximos usam o player."
+    "message": "Modo rápido · Verificar em lotes sem abrir vídeos. Desmarque para usar o player."
   },
   "verifying": {
     "message": "Conferindo alterações na lista do TikTok…"
@@ -415,5 +415,38 @@
   },
   "uncertainHint": {
     "message": "Confira no TikTok os vídeos sem confirmação indicados no relatório antes de repetir."
+  },
+  "directReady": {
+    "message": "Modo rápido sem player"
+  },
+  "directMissing": {
+    "message": "Modo rápido indisponível nesta página"
+  },
+  "directHelp": {
+    "message": "Recarregue o TikTok com a sessão iniciada ou desmarque o modo rápido para usar o player."
+  },
+  "batchLabel": {
+    "message": "Lote"
+  },
+  "sent": {
+    "message": "Enviados"
+  },
+  "awaiting": {
+    "message": "A verificar"
+  },
+  "batchStalled": {
+    "message": "O TikTok ainda exibe pelo menos três curtidas seguidas"
+  },
+  "playerStalled": {
+    "message": "O player não confirmou três alterações seguidas"
+  },
+  "resumeHint": {
+    "message": "Continue com os pendentes. As tentativas não confirmadas ficam no relatório e não serão repetidas."
+  },
+  "resumeRemaining": {
+    "message": "Continuar pendentes"
+  },
+  "pendingCount": {
+    "message": "Pendentes"
   }
 }

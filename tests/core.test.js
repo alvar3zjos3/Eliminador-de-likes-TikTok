@@ -501,3 +501,109 @@ test("Un límite de TikTok detiene el modo rápido y no permite una segunda escr
   assert.deepEqual(results.removed, []);
   assert.equal(results.failed[0].reason, "rateLimited");
 });
+
+test("242 Me gusta con páginas que se contraen, filtros y una respuesta perdida", async (t) => {
+  // El reloj solo se acelera en esta prueba de la cola.
+  t.mock.method(globalThis, "setTimeout", (fn) => {
+    queueMicrotask(fn);
+    return 0;
+  });
+  const targets = Array.from({ length: 242 }, (_, i) => ({
+    id: String(i + 1),
+  }));
+  const keep = { id: "900" };
+  const live = [keep, ...targets, { id: "901", isPhoto: true }];
+  const writes = [],
+    groups = [];
+  let reads = 0;
+  const results = { removed: [], failed: [], skipped: [] };
+  const api = {
+    ensure: async () => {},
+    list: async (cursor) => {
+      if (++reads === 2) throw new Error("network");
+      const start = Number(cursor);
+      return {
+        itemList: live.slice(start, start + 30),
+        hasMore: live.length > start + 30,
+        cursor: String(start + 30),
+      };
+    },
+    unlike: async (id) => {
+      writes.push(id);
+      live.splice(
+        live.findIndex((item) => item.id === id),
+        1,
+      );
+      if (id === "1") throw new Error("verifyResult");
+    },
+  };
+  await runBatches(targets, {
+    api,
+    results,
+    queue: new Queue(),
+    wait: async () => {},
+    reserve: async () => {},
+    onChange: async () => {},
+    progress: () => {},
+    verifying: (n) => groups.push(n),
+  });
+  assert.deepEqual(
+    writes,
+    targets.map((item) => item.id),
+  );
+  assert.deepEqual(results.removed, targets);
+  assert.deepEqual(live, [keep, { id: "901", isPhoto: true }]);
+  assert.equal(groups[0], 1);
+  assert.ok(groups.length <= 11);
+  assert.ok(reads <= 13);
+});
+
+test("Una lista desordenada exige una lectura completa para confirmar", async (t) => {
+  t.mock.method(globalThis, "setTimeout", (fn) => {
+    queueMicrotask(fn);
+    return 0;
+  });
+  let reads = 0;
+  const writes = [];
+  const results = { removed: [], failed: [], skipped: [] };
+  const api = {
+    ensure: async () => {},
+    list: async () => ({
+      itemList: (++reads === 1 ? ["1", "2", "3"] : ["3", "2"]).map((id) => ({
+        id,
+      })),
+      hasMore: false,
+    }),
+    unlike: async (id) => writes.push(id),
+  };
+  await runBatches([{ id: "1" }], {
+    api,
+    results,
+    queue: new Queue(),
+    wait: async () => {},
+    reserve: async () => {},
+    onChange: async () => {},
+    progress: () => {},
+    verifying: () => {},
+  });
+  assert.equal(reads, 5);
+  assert.deepEqual(writes, ["1"]);
+  assert.deepEqual(results.removed, [{ id: "1" }]);
+});
+
+test("El reproductor distingue una interrupción tras tres cambios sin confirmar", async () => {
+  const results = { removed: [], failed: [], skipped: [] };
+  const items = ["1", "2", "3", "4"].map((id) => ({ id }));
+  await assert.rejects(
+    new Queue().run(items, {
+      results,
+      wait: async () => {},
+      onChange: async () => {},
+      remove: async () => {
+        throw new Error("verifyResult");
+      },
+    }),
+    /playerStalled/,
+  );
+  assert.deepEqual(results.failed, items.slice(0, 3));
+});

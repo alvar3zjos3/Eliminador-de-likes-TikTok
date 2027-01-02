@@ -405,7 +405,7 @@
     "message": "Retour au menu"
   },
   "fast": {
-    "message": "Mode rapide · Retirer les mentions J’aime sans ouvrir chaque vidéo et vérifier par groupes. En cas d’échec, les suivantes passent par le lecteur."
+    "message": "Mode rapide · Vérifier par groupes sans ouvrir les vidéos. Décochez pour utiliser le lecteur."
   },
   "verifying": {
     "message": "Vérification dans la liste TikTok…"
@@ -415,5 +415,38 @@
   },
   "uncertainHint": {
     "message": "Consultez les vidéos non confirmées dans le rapport et vérifiez-les sur TikTok avant de réessayer."
+  },
+  "directReady": {
+    "message": "Mode rapide sans lecteur"
+  },
+  "directMissing": {
+    "message": "Mode rapide indisponible sur cette page"
+  },
+  "directHelp": {
+    "message": "Rechargez TikTok en restant connecté ou décochez le mode rapide pour utiliser le lecteur."
+  },
+  "batchLabel": {
+    "message": "Lot"
+  },
+  "sent": {
+    "message": "Envoyés"
+  },
+  "awaiting": {
+    "message": "À vérifier"
+  },
+  "batchStalled": {
+    "message": "TikTok affiche toujours au moins trois J’aime de suite"
+  },
+  "playerStalled": {
+    "message": "Le lecteur n’a pas confirmé trois changements de suite"
+  },
+  "resumeHint": {
+    "message": "Continuez avec les éléments restants. Les tentatives non confirmées restent dans le rapport et ne seront pas répétées."
+  },
+  "resumeRemaining": {
+    "message": "Continuer le reste"
+  },
+  "pendingCount": {
+    "message": "Restants"
   }
 }

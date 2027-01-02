@@ -117,7 +117,10 @@ async function setup(t, strategy, options = {}) {
   await page.goto("https://extension.test/review.html#" + key, {
     waitUntil: "commit",
   });
-  if (strategy === "auto") await page.click("#startAuto");
+  if (strategy === "auto") {
+    await page.uncheck("#fastAuto");
+    await page.click("#startAuto");
+  }
   return page;
 }
 const status = (page, key) =>
@@ -146,6 +149,7 @@ for (const strategy of ["auto", "manual"]) {
       if (strategy === "auto")
         await page.locator("#list input").first().uncheck();
       await page.click("#confirm");
+      await page.uncheck("#fastManual");
       await page.click('[value="remove"]');
       await status(page, "finished");
       assert.deepEqual(await page.evaluate(() => [reads, writes]), [
@@ -181,6 +185,7 @@ test("Se vuelve a comprobar la cuenta al confirmar", async (t) => {
   await page.click("#stop");
   await page.waitForSelector("#dialog[open]");
   await page.evaluate(() => (window.switched = true));
+  await page.uncheck("#fastManual");
   await page.click('[value="remove"]');
   await status(page, "sessionChanged");
   assert.deepEqual(await page.evaluate(() => writes), []);
@@ -208,6 +213,7 @@ test("Bloque manual pendiente, protege la parte sin leer al retomar", async (t) 
   await page.click("#stop");
   await page.waitForSelector("dialog[open]");
   assert.equal(await page.textContent("#quantity"), "@test · 1 Me gusta");
+  await page.uncheck("#fastManual");
   await page.click('[value="remove"]');
   await status(page, "finished");
   assert.deepEqual(
@@ -368,6 +374,7 @@ test("Guardar una selección nueva conserva la cola pendiente anterior", async (
   await page.click("#stop");
   await page.waitForSelector("#dialog[open]");
   await page.check("#keepManual");
+  await page.uncheck("#fastManual");
   await page.click('[value="remove"]');
   await status(page, "finished");
   assert.deepEqual(
@@ -515,4 +522,15 @@ test("Comprobar el corazón solo lee el primer vídeo, sin aplicar la retirada",
   await status(page, "heartActive");
   assert.deepEqual(await page.evaluate(() => [reads, writes]), [["0"], []]);
   assert.equal(await page.locator("#startAuto").isVisible(), false);
+});
+
+test("Sin contexto de modo rápido no abre vídeos ni usa el reproductor por su cuenta", async (t) => {
+  const page = await setup(t, "manual", { single: true });
+  await status(page, "selection");
+  await page.click("#confirm");
+  assert.ok(await page.isChecked("#fastManual"));
+  await page.click('[value="remove"]');
+  await status(page, "directMissing");
+  assert.ok(await page.isVisible("#menu"));
+  assert.deepEqual(await page.evaluate(() => writes), []);
 });

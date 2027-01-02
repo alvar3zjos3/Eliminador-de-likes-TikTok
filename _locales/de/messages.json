@@ -405,7 +405,7 @@
     "message": "Zurück zum Menü"
   },
   "fast": {
-    "message": "Schnellmodus · Likes ohne Öffnen der Videos entfernen und gruppenweise prüfen. Bei Problemen wird für weitere Videos der Player verwendet."
+    "message": "Schnellmodus · Gruppenweise prüfen, ohne Videos zu öffnen. Nur für den Player deaktivieren."
   },
   "verifying": {
     "message": "Änderungen in der TikTok-Liste werden geprüft…"
@@ -415,5 +415,38 @@
   },
   "uncertainHint": {
     "message": "Prüfe unbestätigte Videos im Bericht vor einem neuen Versuch auf TikTok."
+  },
+  "directReady": {
+    "message": "Schnellmodus ohne Player"
+  },
+  "directMissing": {
+    "message": "Schnellmodus hier nicht verfügbar"
+  },
+  "directHelp": {
+    "message": "Lade TikTok angemeldet neu oder deaktiviere den Schnellmodus für den Player."
+  },
+  "batchLabel": {
+    "message": "Gruppe"
+  },
+  "sent": {
+    "message": "Gesendet"
+  },
+  "awaiting": {
+    "message": "Zu prüfen"
+  },
+  "batchStalled": {
+    "message": "TikTok zeigt mindestens drei Likes in Folge weiter an"
+  },
+  "playerStalled": {
+    "message": "Der Player hat drei Änderungen in Folge nicht bestätigt"
+  },
+  "resumeHint": {
+    "message": "Offene Einträge können fortgesetzt werden. Unbestätigte Versuche bleiben im Bericht und werden nicht erneut gesendet."
+  },
+  "resumeRemaining": {
+    "message": "Mit offenen fortfahren"
+  },
+  "pendingCount": {
+    "message": "Offen"
   }
 }

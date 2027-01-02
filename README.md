@@ -6,11 +6,13 @@ Gestiona **Me gusta, Compartidos y Favoritos** en la web de TikTok. Elige una ca
   <img src="docs/ventana.png" alt="Ventana de la extensión con el modo automático seleccionado" width="390">
 </p>
 
-## Versión 3.2.4
+## Versión 3.2.5
 
 **Volver al menú** permite regresar desde el diagnóstico, la selección y los resultados en el mismo panel. **Comprobar conexión** usa la categoría elegida. En Compartidos y Favoritos muestra los primeros vídeos de la lista en modo de lectura. En Me gusta puedes comprobar el corazón del primer vídeo sin pulsarlo.
 
-**Modo rápido para Me gusta** aparece activado en la confirmación si TikTok ofrece la información de sesión necesaria. Puedes desmarcarlo para usar el reproductor. La extensión envía una retirada por vídeo desde la página de TikTok y comprueba la primera por separado. Después verifica la lista en grupos de hasta seis. No abre un reproductor por vídeo mientras funcione este modo. Los intervalos entre acciones se mantienen.
+**Modo rápido para Me gusta** está marcado por defecto en Firefox y Chromium. Mantén la casilla marcada para trabajar sin abrir vídeos. Si hace falta, la extensión consulta tu perfil una vez para obtener el contexto de la sesión. Si el modo rápido no está disponible, se muestra el motivo. El reproductor solo se usa para los Me gusta si desmarcas la casilla antes de confirmar.
+
+TikTok recibe una solicitud por Me gusta, con el intervalo que hayas elegido. La primera retirada se verifica por separado. Después se comprueban lotes de hasta 30 según los elementos disponibles en cada página. **Enviados** cuenta las solicitudes, **Por verificar** indica el tamaño del lote actual y **Retirados** solo aumenta al comprobar la lista. Una respuesta vacía por sí sola no acredita una retirada.
 
 1. Inicia sesión en [TikTok](https://www.tiktok.com/) y abre la extensión desde esa pestaña. Sirven el inicio, el perfil o un vídeo. Si hay varias pestañas de TikTok en la ventana, activa la que quieres usar. Guarda cualquier trabajo antes de empezar.
 2. Elige **Me gusta**, **Compartidos** (republicaciones propias) o **Favoritos** (vídeos guardados). Usa **Automático** para procesar la categoría tras una confirmación o **Manual** para elegir vídeos. Comprueba el usuario antes de confirmar.
@@ -48,7 +50,7 @@ Descarga el paquete de tu navegador desde la [última versión oficial](https://
 
 - **Escritorio**. Guarda el XPI sin descomprimirlo. En `about:addons`, abre el engranaje, elige **Instalar complemento desde archivo**, selecciona el XPI y comprueba el acceso a TikTok.
 - **Android**. En Firefox 142 o posterior, guarda el XPI. En **Ajustes → Acerca de Firefox** toca el logotipo cinco veces. Vuelve a Ajustes y elige **Instalar extensión desde archivo** si está disponible. Comprueba el resultado en el navegador.
-- **Prueba temporal de la 3.2.4 en escritorio**. En un perfil de prueba abre `about:debugging#/runtime/this-firefox`, pulsa **Cargar complemento temporal** y selecciona `tiktok-3.2.4-firefox.zip`. La carga temporal se pierde al reiniciar.
+- **Prueba temporal de la 3.2.5 en escritorio**. En un perfil de prueba abre `about:debugging#/runtime/this-firefox`, pulsa **Cargar complemento temporal** y selecciona `tiktok-3.2.5-firefox.zip`. La carga temporal se pierde al reiniciar.
 - **Actualizaciones**. La 3.0.0 necesita una primera actualización manual al nuevo XPI firmado. Desde la 3.2.0, Firefox podrá consultar [el catálogo de GitHub](firefox/updates.json) para las versiones firmadas posteriores. El ZIP de pruebas no sirve para una instalación permanente.
 
 Después de actualizar, recarga la pestaña de TikTok antes de empezar. En móviles, el sistema puede suspender pestañas en segundo plano y TikTok puede mostrar una versión distinta de la web. Las pruebas en ordenador no garantizan la ejecución en un teléfono.
@@ -83,18 +85,20 @@ Filtra por fecha de **publicación del vídeo** (ambos días incluidos, UTC), cr
 - Si no detienes el modo Automático, sigue vigente la confirmación inicial y los Me gusta se quitan al terminar la lectura completa.
 - **Detener durante la retirada** cancela las operaciones siguientes y conserva el informe parcial. Una solicitud que TikTok ya haya recibido puede completarse. Si cierras o recargas el panel se pierde el informe y la extensión no reanuda el trabajo por sí sola.
 
-Si el modo rápido no puede verificar el grupo, los intentos sin confirmar quedan en el informe. Los vídeos que aún no se han enviado pasan al reproductor. Allí un fallo aislado de verificación permite seguir con el siguiente vídeo. Tres incidencias seguidas, un cambio de cuenta, una verificación de TikTok o un límite de solicitudes detienen el proceso. La extensión nunca reenvía automáticamente un intento incierto en la misma tarea.
+El modo rápido reintenta las lecturas si falla la red o la lista tarda en actualizarse. Si cambia el orden, puede volver a consultarla desde el principio. Cuando un Me gusta sigue apareciendo, se registra como **Sin confirmar**. Un fallo aislado permite seguir con el siguiente. Al terminar un lote con tres o más resultados consecutivos sin confirmar, el proceso se pausa.
 
-**Omitidos** cuenta los vídeos para los que la extensión no pudo identificar una acción de retirada segura antes de hacer clic. Continúa con el siguiente y se detiene tras tres omisiones consecutivas. Si guardas el progreso, los omitidos siguen pendientes de revisión manual. Si TikTok pide iniciar sesión o muestra un desafío, se interrumpe el proceso. Si el resultado de un clic no se confirma, comprueba el vídeo en TikTok antes de repetir.
+**Continuar con pendientes** aparece si quedan elementos por procesar después de esa pausa, de ciertos fallos de lectura o de tres incidencias consecutivas del reproductor. Revisa el motivo y el informe antes de continuar. El botón procesa solo lo que falta en esa sesión, incluso si desactivaste el historial. No repite los intentos inciertos. Un cambio de cuenta, una verificación de TikTok o un límite de solicitudes detienen el proceso.
 
-**Descargar informe** aparece al procesar el primer vídeo. El JSON contiene `removed`, `failed` y `skipped`. El CSV incluye `id`, `authorName`, `desc`, `url`, `reason` y `status`. Importa `id` como texto para conservar todos los dígitos. El motivo distingue el control ausente (`missing`), tapado (`covered`), inactivo (`inactive`), ambiguo (`ambiguous`) o sin estado fiable (`unknownState`). El estado `failed` indica una interrupción o una operación sin confirmar.
+**Omitidos** incluye los vídeos que ya no aparecen en la lista al verificar la selección y aquellos sin un control de retirada inequívoco en el reproductor. Si guardas el progreso, los omitidos siguen pendientes de revisión manual.
+
+**Descargar informe** aparece al procesar el primer vídeo. El JSON contiene `removed`, `failed` y `skipped`. El CSV incluye `id`, `authorName`, `desc`, `url`, `reason` y `status`. Importa `id` como texto para conservar todos los dígitos. El motivo distingue el control ausente (`missing`), tapado (`covered`), inactivo (`inactive`), ambiguo (`ambiguous`) o sin estado fiable (`unknownState`). En modo rápido, `notListed` indica que el vídeo ya no aparecía antes del envío y `stillListed` que seguía presente después. El estado `failed` indica una interrupción o una operación sin confirmar.
 
 | Si ocurre esto                                                    | Qué hacer                                                                                        |
 | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | No aparece la cuenta correcta                                     | Cancela, verifica tu sesión en TikTok y vuelve a abrir la extensión.                             |
 | La sesión cambia o se cierra la pestaña                           | Revisa la cuenta antes de iniciar otro proceso.                                                  |
 | TikTok limita las solicitudes o devuelve una respuesta inesperada | Espera y revisa el resultado en TikTok. La extensión se detiene sin repetir escrituras.          |
-| La lista queda incompleta                                         | No se empieza a retirar ningún Me gusta de esa lista. Comprueba que TikTok muestra tu historial. |
+| La lectura inicial queda incompleta                               | No se empieza a retirar ningún Me gusta de esa lista. Comprueba que TikTok muestra tu historial. |
 
 ### Reanudar una lista
 

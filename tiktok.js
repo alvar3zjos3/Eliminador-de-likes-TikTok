@@ -280,6 +280,15 @@ export async function connect(signal, sourceId) {
       return navigate(own, gate);
     },
     canUnlike: account.canUnlike === true,
+    async prepareFast(gate) {
+      await gate.ready();
+      if (!(await verifyAccount()).canUnlike) {
+        // La página inicial puede omitir el contexto que aporta el perfil.
+        await this.profile(gate);
+        if (!(await verifyAccount()).canUnlike)
+          throw new Error("directMissing");
+      }
+    },
     async unlike(id) {
       const tab = await ensure();
       signal.throwIfAborted();
@@ -335,18 +344,20 @@ export async function unlikeOnPage(handle, account, path, id) {
     }
   }
   const context = data?.__DEFAULT_SCOPE__?.["webapp.app-context"];
-  if (
-    !context?.csrfToken ||
-    context.isLogin === false ||
-    context.isLoggedIn === false
-  )
+  if (!context || context.isLogin === false || context.isLoggedIn === false)
     return { error: "loginRequired" };
   if (context.user?.uniqueId !== handle || context.user?.secUid !== account)
     return { error: "sessionChanged" };
+  if (typeof context.csrfToken !== "string" || !context.csrfToken)
+    return { error: "directMissing" };
   const url = new URL("/api/commit/item/digg/", location.origin);
   url.search = new URLSearchParams({
     aid: "1988",
     app_name: "tiktok_web",
+    channel: "tiktok_web",
+    app_language: context.language || navigator.language,
+    browser_language: navigator.language,
+    user_is_login: "true",
     device_platform: "web_pc",
     aweme_id: id,
     type: "0",
@@ -373,7 +384,10 @@ export async function unlikeOnPage(handle, account, path, id) {
       const json = JSON.parse(text);
       if (json?.verifyConfig || json?.verify_config)
         return { error: "challenge" };
-      if (json?.status_code !== 0 || json?.is_digg === 1)
+      if (
+        (json?.status_code ?? json?.statusCode) !== 0 ||
+        [1, "1", true].includes(json?.is_digg)
+      )
         return { error: "verifyResult" };
     }
     // Incluso un HTTP 200 vacío queda pendiente de verificación con la lista.

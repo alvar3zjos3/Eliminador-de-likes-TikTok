@@ -405,7 +405,7 @@
     "message": "Menüye dön"
   },
   "fast": {
-    "message": "Hızlı mod · Her videoyu açmadan beğenileri kaldır ve gruplar halinde doğrula. Başarısız olursa sıradaki videolar oynatıcıda açılır."
+    "message": "Hızlı mod · Videoları açmadan gruplar halinde doğrula. Oynatıcı için işareti kaldır."
   },
   "verifying": {
     "message": "TikTok listesindeki değişiklikler kontrol ediliyor…"
@@ -415,5 +415,38 @@
   },
   "uncertainHint": {
     "message": "Tekrar denemeden önce rapordaki doğrulanmamış videoları TikTok’ta kontrol et."
+  },
+  "directReady": {
+    "message": "Oynatıcısız hızlı mod"
+  },
+  "directMissing": {
+    "message": "Hızlı mod bu sayfada kullanılamıyor"
+  },
+  "directHelp": {
+    "message": "Oturum açıkken TikTok’u yenile veya oynatıcı için hızlı modu kapat."
+  },
+  "batchLabel": {
+    "message": "Grup"
+  },
+  "sent": {
+    "message": "Gönderilen"
+  },
+  "awaiting": {
+    "message": "Doğrulanacak"
+  },
+  "batchStalled": {
+    "message": "TikTok hâlâ art arda en az üç beğeniyi gösteriyor"
+  },
+  "playerStalled": {
+    "message": "Oynatıcı art arda üç değişikliği doğrulamadı"
+  },
+  "resumeHint": {
+    "message": "Kalanlardan devam edebilirsin. Doğrulanmamış denemeler raporda kalır ve tekrarlanmaz."
+  },
+  "resumeRemaining": {
+    "message": "Kalanlarla devam et"
+  },
+  "pendingCount": {
+    "message": "Kalan"
   }
 }

@@ -183,10 +183,10 @@
     "message": "La cuenta o la página de TikTok cambió"
   },
   "invalidData": {
-    "message": "Respuesta de TikTok sin confirmar"
+    "message": "TikTok devolvió una respuesta que no se pudo validar"
   },
   "incomplete": {
-    "message": "Lista incompleta"
+    "message": "La lista de TikTok cambió o llegó incompleta"
   },
   "loginRequired": {
     "message": "Comprueba tu sesión en TikTok"
@@ -324,7 +324,7 @@
     "message": "Confirmar cambios"
   },
   "verifyResult": {
-    "message": "Comprueba el resultado en TikTok antes de repetir."
+    "message": "El reproductor no confirmó el cambio al recargar el vídeo."
   },
   "partialQuestion": {
     "message": "¿Quitar solo los Me gusta seleccionados hasta ahora?"
@@ -366,7 +366,7 @@
     "message": "La pestaña de TikTok cambió o dejó de responder."
   },
   "tabNotice": {
-    "message": "Mantén el panel y TikTok abiertos. La extensión puede navegar por los vídeos en esa misma pestaña."
+    "message": "Mantén abiertos el panel y TikTok. La extensión puede ir a tu perfil. El modo de reproductor abre cada vídeo en esa pestaña."
   },
   "reviewCollections": {
     "message": "Revisar colecciones"
@@ -405,7 +405,7 @@
     "message": "Volver al menú"
   },
   "fast": {
-    "message": "Modo rápido · Quitar Me gusta sin abrir cada vídeo y verificar por grupos. Si falla, los siguientes se procesarán en el reproductor."
+    "message": "Modo rápido · Verificar por lotes sin abrir vídeos. Desmárcalo solo si quieres usar el reproductor."
   },
   "verifying": {
     "message": "Comprobando los cambios en la lista de TikTok…"
@@ -415,5 +415,38 @@
   },
   "uncertainHint": {
     "message": "Revisa en TikTok los vídeos sin confirmar antes de repetir. Puedes identificarlos en el informe."
+  },
+  "directReady": {
+    "message": "Modo rápido sin abrir vídeos"
+  },
+  "directMissing": {
+    "message": "Modo rápido no disponible en esta página"
+  },
+  "directHelp": {
+    "message": "Recarga TikTok con la sesión iniciada y vuelve al menú. Si sigue sin estar disponible, puedes desmarcar Modo rápido para usar el reproductor."
+  },
+  "batchLabel": {
+    "message": "Lote"
+  },
+  "sent": {
+    "message": "Enviados"
+  },
+  "awaiting": {
+    "message": "Por verificar"
+  },
+  "batchStalled": {
+    "message": "TikTok sigue mostrando al menos tres Me gusta seguidos"
+  },
+  "playerStalled": {
+    "message": "El reproductor no confirmó tres cambios seguidos"
+  },
+  "resumeHint": {
+    "message": "Puedes continuar con los pendientes. Los intentos sin confirmar quedan en el informe y se excluyen al continuar."
+  },
+  "resumeRemaining": {
+    "message": "Continuar con pendientes"
+  },
+  "pendingCount": {
+    "message": "Pendientes"
   }
 }
